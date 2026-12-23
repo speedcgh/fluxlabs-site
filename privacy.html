@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — FluxBridge</title>
+  <meta name="description" content="FluxBridge Privacy Policy: what the app and website process, how license verification with Creem works, and your choices.">
+  <link rel="canonical" href="https://getfluxlabs.com/privacy.html">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="bolt" aria-hidden="true">⚡</span>FluxBridge</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-cta" href="index.html#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="legal">
+  <h1>Privacy Policy</h1>
+  <p class="updated">Effective date: December 19, 2026 · Operator: FluxLabs ("we", "us", "FluxBridge") · Contact: <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a></p>
+
+  <p>This Privacy Policy explains what information is processed when you use the FluxBridge Windows application, the FluxBridge Android engine application, and the website at <a href="https://getfluxlabs.com/">getfluxlabs.com</a> (together, the "Software").</p>
+
+  <h2>1. Summary</h2>
+  <ul>
+    <li>FluxBridge does not operate relay servers and does not collect or store your browsing history or the contents of your traffic.</li>
+    <li>No account is required to use the Software.</li>
+    <li>The website has no analytics, no advertising pixels, no cookies, and loads no external fonts or scripts.</li>
+    <li>License activation and validation use the Creem License API, which receives your license key and a device instance label. Payments are handled by Creem as Merchant of Record.</li>
+  </ul>
+
+  <h2>2. Information processed by the Windows application</h2>
+  <h3>2.1 Local settings and files</h3>
+  <p>FluxBridge stores the following locally on your own computer:</p>
+  <ul>
+    <li>your selected interface language and application preferences;</li>
+    <li>your license record (license key, Creem instance ID, product ID, plan and last validation time);</li>
+    <li>a snapshot of your original network settings (proxy, NCSI/DNS policy values, and Wi-Fi profile name), used only to restore your settings after disconnecting;</li>
+    <li>the bundled engine files and the Android engine app installed by FluxBridge.</li>
+  </ul>
+  <p>These files stay on your device. You can delete them at any time (deactivate the device first if you want to free the license activation).</p>
+
+  <h3>2.2 License activation and validation</h3>
+  <p>When you enter a Pro license key, the app sends a request to the Creem License API (<code>api.creem.io/v1/client/licenses/activate</code>, then <code>/validate</code> about once a day and <code>/deactivate</code> if you deactivate a device). The request contains:</p>
+  <ul>
+    <li>your license key;</li>
+    <li>a device label (for example, <code>FluxBridge-YOUR-PC-NAME</code>) when activating, and the instance ID returned by Creem for later checks.</li>
+  </ul>
+  <p>Creem returns the license status, product ID, and expiration date. FluxBridge does not send customer names, email addresses, or payment details in these requests. Creem processes this information as described in the <a href="https://docs.creem.io/" rel="noopener">Creem documentation</a> and Creem's own privacy policy.</p>
+
+  <h3>2.3 Connection checks and network traffic</h3>
+  <p>To verify that a connection is working before switching your laptop over, FluxBridge sends standard connectivity requests (for example, <code>https://www.google.com/generate_204</code> and <code>http://www.msftconnecttest.com/connecttest.txt</code>) and refreshes Windows network status (NCSI). While connected, your traffic passes over the USB cable to your phone and out through your phone's network connection, as configured on your device. FluxBridge does not inspect, log, or upload that traffic.</p>
+
+  <h3>2.4 No telemetry</h3>
+  <p>FluxBridge does not include analytics or crash-reporting SDKs and does not send usage statistics to us.</p>
+
+  <h2>3. The Android engine application</h2>
+  <p>The Android app runs a local proxy engine on your phone for the USB connection. It does not have location permission and does not read your contacts, photos, or files. It requests the permissions it needs to keep the connection alive: internet access, network state, wake lock, foreground service, notifications, and battery-optimization exemption (optional).</p>
+
+  <h2>4. Payments</h2>
+  <p>Paid plans are sold and processed by <strong>Creem</strong>, which acts as Merchant of Record. Creem collects the information needed to complete your purchase and issue receipts (such as your email address, billing country, and payment details). We do not receive or store your full card number. Creem's privacy policy applies to that processing.</p>
+
+  <h2>5. The website</h2>
+  <p>The <a href="https://getfluxlabs.com/">getfluxlabs.com</a> website is a static site. It sets no cookies, runs no tracking scripts, and loads no third-party resources. If you click a link to a partner or external site (including Creem checkout), that site's privacy policy applies. Our web host may keep standard server logs (such as IP address, user agent, and requested URL) for security and operations.</p>
+
+  <h2>6. Third-party links and sponsor offers</h2>
+  <p>Ads and sponsor links shown in the free plan open external websites. We do not control those websites and are not responsible for their privacy practices. Please review their policies before providing information.</p>
+
+  <h2>7. Legal bases and your rights</h2>
+  <p>Where applicable law (such as the GDPR or similar laws) requires a legal basis, we process the information described above to perform our contract with you (license verification and providing the Software), to comply with legal obligations, and for our legitimate interests in operating and securing the Software. Depending on where you live, you may have the right to access, correct, delete, or restrict the processing of your personal information, to object to processing, and to lodge a complaint with your local data protection authority. To exercise these rights, contact us at <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>.</p>
+  <p>To remove your local license record, choose <strong>Deactivate this device</strong> in the app's Pro dialog or delete the files listed in section 2.1. To request deletion of purchase-related data held by Creem, contact us or Creem using the details in your receipt.</p>
+
+  <h2>8. Data retention</h2>
+  <p>Local files listed in section 2.1 remain on your device until you delete them or uninstall the Software. Creem retains license and purchase records according to its own retention policy and applicable law.</p>
+
+  <h2>9. Children</h2>
+  <p>The Software is not directed to children under 13 (or the minimum age required in your jurisdiction), and we do not knowingly collect personal information from children.</p>
+
+  <h2>10. Changes to this Policy</h2>
+  <p>We may update this Privacy Policy from time to time. We will post the updated policy on this page and change the effective date above. Material changes will be highlighted on this page.</p>
+
+  <h2>11. Contact</h2>
+  <p>Questions about this Privacy Policy? Email <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>.</p>
+
+  <a class="back-link" href="index.html">← Back to FluxBridge</a>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav class="footer-links" aria-label="Legal">
+      <a href="index.html">Home</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+      <a href="sponsors.html">Partners</a>
+    </nav>
+    <p class="compliance-note">© 2026 FluxLabs. FluxBridge is a local device-to-device bridge utility built on standard network protocols. You are responsible for using FluxBridge in compliance with your network provider's terms of service and all applicable local laws.</p>
+  </div>
+</footer>
+
+</body>
+</html>

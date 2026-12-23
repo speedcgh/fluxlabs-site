@@ -1,0 +1,9 @@
+{
+  "version": "1.5.0",
+  "apkVersionCode": 8,
+  "downloadUrl": "https://getfluxlabs.com/download/FluxBridge.exe",
+  "size": 8335872,
+  "sha256": "07801a4779adaf43a4baa82f0ac0fd93570046837dba685822a31fa73a8afa95",
+  "updatedAt": "2026-12-23",
+  "builtFrom": "c7636dd1f08eb008ac03c452ba8875dc62fd2877"
+}

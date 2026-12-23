@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /sponsors.html
+Disallow: /404.html
+Disallow: /download/
+
+Sitemap: https://getfluxlabs.com/sitemap.xml

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "rotateSeconds": 25,
+  "rechargeUrl": "https://getfluxlabs.com/sponsors.html",
+  "items": [
+    {
+      "id": "fluxbridge-pro",
+      "slot": "pro",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/#pricing",
+      "badge": "FLUXBRIDGE PRO",
+      "bg": "#1E3A8A",
+      "accent": "#FACC15",
+      "title": "Unlimited, ad-free usage",
+      "subtitle": "Monthly $4.99 · Yearly $29.99 (50% off)",
+      "cta": "Upgrade to Pro",
+      "en": {
+        "title": "Unlimited, ad-free usage",
+        "subtitle": "Monthly $4.99 · Yearly $29.99 (50% off)",
+        "cta": "Upgrade to Pro"
+      },
+      "ko": {
+        "title": "시간 제한 · 광고 없이 무제한 사용",
+        "subtitle": "월 $4.99 · 연 $29.99 (50% 할인)",
+        "cta": "Pro 업그레이드"
+      },
+      "ja": {
+        "title": "時間制限・広告なしで無制限に利用",
+        "subtitle": "月 $4.99 · 年 $29.99 (50%オフ)",
+        "cta": "Proにアップグレード"
+      },
+      "es": {
+        "title": "Uso ilimitado, sin anuncios",
+        "subtitle": "Mensual $4.99 · Anual $29.99 (50% de descuento)",
+        "cta": "Mejorar a Pro"
+      }
+    },
+    {
+      "id": "fluxlabs-tools",
+      "slot": "fluxlabs",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/",
+      "badge": "FLUXLABS",
+      "bg": "#312E81",
+      "accent": "#A5B4FC",
+      "title": "More tools from FluxLabs",
+      "subtitle": "Handy utilities from the same studio — one hub for your PC",
+      "cta": "Explore FluxLabs",
+      "en": {
+        "title": "More tools from FluxLabs",
+        "subtitle": "Handy utilities from the same studio — one hub for your PC",
+        "cta": "Explore FluxLabs"
+      },
+      "ko": {
+        "title": "FluxLabs의 다른 도구도 만나보세요",
+        "subtitle": "같은 스튜디오의 편리한 유틸리티를 한곳에서",
+        "cta": "FluxLabs 둘러보기"
+      },
+      "ja": {
+        "title": "FluxLabsの他のツールもチェック",
+        "subtitle": "同じスタジオの便利なユーティリティをひとつのハブに",
+        "cta": "FluxLabsを見る"
+      },
+      "es": {
+        "title": "Más herramientas de FluxLabs",
+        "subtitle": "Utilidades prácticas del mismo estudio: un solo centro para tu PC",
+        "cta": "Explorar FluxLabs"
+      }
+    },
+    {
+      "id": "fluxmirror",
+      "slot": "fluxlabs",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/",
+      "badge": "FLUXMIRROR · COMING SOON",
+      "bg": "#4C1D95",
+      "accent": "#F0ABFC",
+      "title": "FluxMirror — Android & Smart TV on your PC",
+      "subtitle": "USB + wireless mirroring for Android and Smart TV — coming soon",
+      "cta": "Coming soon",
+      "en": {
+        "title": "FluxMirror — Android & Smart TV on your PC",
+        "subtitle": "USB + wireless mirroring for Android and Smart TV — coming soon",
+        "cta": "Coming soon"
+      },
+      "ko": {
+        "title": "FluxMirror — 안드로이드·스마트 TV를 PC로",
+        "subtitle": "안드로이드·스마트 TV USB·무선 미러링 — 곧 출시",
+        "cta": "곧 출시"
+      },
+      "ja": {
+        "title": "FluxMirror — Android・スマートTVをPCで",
+        "subtitle": "Android・スマートTVのUSB＋ワイヤレスミラーリング — 近日公開",
+        "cta": "近日公開"
+      },
+      "es": {
+        "title": "FluxMirror — Android y Smart TV en tu PC",
+        "subtitle": "Duplicación USB e inalámbrica para Android y Smart TV: muy pronto",
+        "cta": "Muy pronto"
+      }
+    },
+    {
+      "id": "travel-esim",
+      "slot": "partner",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/sponsors.html#esim",
+      "badge": "AIRALO · eSIM",
+      "bg": "#0F172A",
+      "accent": "#38BDF8",
+      "title": "Airalo eSIM for 200+ countries",
+      "subtitle": "No SIM swap — activate in 1 minute with a QR scan",
+      "cta": "Learn more",
+      "en": {
+        "title": "Airalo eSIM for 200+ countries",
+        "subtitle": "No SIM swap — activate in 1 minute with a QR scan",
+        "cta": "Learn more"
+      },
+      "ko": {
+        "title": "전 세계 200개국 Airalo eSIM 즉시 개통",
+        "subtitle": "유심 교체 없이 QR 스캔 1분 개통",
+        "cta": "자세히 보기"
+      },
+      "ja": {
+        "title": "200か国以上で即時開通 Airalo eSIM",
+        "subtitle": "SIM交換不要・QRスキャンで1分開通",
+        "cta": "詳しく見る"
+      },
+      "es": {
+        "title": "Airalo eSIM para más de 200 países",
+        "subtitle": "Sin cambiar la SIM: activa en 1 minuto con un código QR",
+        "cta": "Más información"
+      }
+    },
+    {
+      "id": "vpn",
+      "slot": "partner",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/sponsors.html#vpn",
+      "badge": "PRIVACY VPN",
+      "bg": "#134E4A",
+      "accent": "#2DD4BF",
+      "title": "Privacy VPN for public networks",
+      "subtitle": "Fast global servers · 30-day money-back guarantee",
+      "cta": "See offer",
+      "en": {
+        "title": "Privacy VPN for public networks",
+        "subtitle": "Fast global servers · 30-day money-back guarantee",
+        "cta": "See offer"
+      },
+      "ko": {
+        "title": "공용 네트워크 개인정보 보호 VPN",
+        "subtitle": "초고속 글로벌 서버 · 30일 환불 보장",
+        "cta": "프로모션 보기"
+      },
+      "ja": {
+        "title": "公共ネットワークのためのプライバシーVPN",
+        "subtitle": "高速グローバルサーバー・30日間返金保証",
+        "cta": "キャンペーンを見る"
+      },
+      "es": {
+        "title": "VPN de privacidad para redes públicas",
+        "subtitle": "Servidores globales rápidos · garantía de reembolso de 30 días",
+        "cta": "Ver oferta"
+      }
+    }
+  ]
+}
