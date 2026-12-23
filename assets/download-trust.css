@@ -6,7 +6,7 @@
 .download-trust { margin: 18px 0 0; }
 
 .dt-card {
-  max-width: 760px;
+  max-width: none;
   background: var(--surface, #ffffff);
   color: var(--ink, #0f172a);
   border: 1px solid var(--line, #e2e8f0);
