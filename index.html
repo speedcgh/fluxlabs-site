@@ -14,6 +14,7 @@
   <meta property="og:description" content="Share your phone's internet with your Windows laptop over a single USB cable. One button, automatic rollback, no runtime required.">
   <meta property="og:url" content="https://getfluxlabs.com/">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/download-trust.css">
 </head>
 <body>
 
@@ -40,7 +41,7 @@
         <h1>Stable internet on your laptop — through one USB cable.</h1>
         <p class="lead">FluxBridge is a tiny, one-button USB network bridge for Windows 10/11 and Android. Plug in your phone, press Connect, and let your laptop use your phone's connection — for travel, remote work, and testing on secure or unreliable Wi-Fi.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="download/FluxBridge.exe">Download for Windows</a>
+          <a class="btn btn-primary" href="https://github.com/speedcgh/fluxlabs-site/releases/download/bridge-v1.5.0/FluxBridge-v1.5.0-win64.zip">Download for Windows</a>
           <a class="btn btn-ghost" href="#pricing">See Pro plans</a>
         </div>
         <p class="hero-note">Free plan included · Windows 10/11 (64-bit) · Android 8.0+ · USB data cable required</p>
@@ -212,10 +213,28 @@
           <p>Windows 10/11 (64-bit) · Android 8.0 or newer · A USB data cable. The Android engine app is installed automatically on first connect.</p>
         </div>
         <div class="hero-actions tight">
-          <a class="btn btn-primary" href="download/FluxBridge.exe">Download FluxBridge.exe</a>
+          <a class="btn btn-primary" href="https://github.com/speedcgh/fluxlabs-site/releases/download/bridge-v1.5.0/FluxBridge-v1.5.0-win64.zip">Download FluxBridge v1.5.0 (ZIP)</a>
         </div>
       </div>
-      <p class="plan-note">Windows SmartScreen may show a warning for a new app. Choose <strong>More info → Run anyway</strong>. FluxBridge needs administrator rights to create a virtual network adapter. Supported: Windows 10/11 on x64 and Android 8.0+ (phones without root).</p>
+      <div class="download-trust"
+           data-download-trust
+           data-product="FluxBridge"
+           data-version="1.5.0"
+           data-exe="FluxBridge.exe"
+           data-exe-size="8335872"
+           data-exe-sha256="07801a4779adaf43a4baa82f0ac0fd93570046837dba685822a31fa73a8afa95"
+           data-zip="FluxBridge-v1.5.0-win64.zip"
+           data-zip-size="8075225"
+           data-zip-sha256="a61ab4579e402940dd5bc0acf59fb78d951244e064150af3d097a471ff30fc54"
+           data-release-url="https://github.com/speedcgh/fluxlabs-site/releases/tag/bridge-v1.5.0"
+           data-virustotal-url="https://www.virustotal.com/gui/file/07801a4779adaf43a4baa82f0ac0fd93570046837dba685822a31fa73a8afa95">
+        <noscript>
+          <div class="dt-card">
+            <p class="dt-tip"><strong>FluxBridge v1.5.0</strong> — SHA-256 (FluxBridge.exe): <code>07801a4779adaf43a4baa82f0ac0fd93570046837dba685822a31fa73a8afa95</code> · <a href="https://www.virustotal.com/gui/file/07801a4779adaf43a4baa82f0ac0fd93570046837dba685822a31fa73a8afa95">VirusTotal</a> · <a href="https://github.com/speedcgh/fluxlabs-site/releases/tag/bridge-v1.5.0">GitHub Release</a></p>
+          </div>
+        </noscript>
+      </div>
+      <p class="plan-note">FluxBridge needs administrator rights to create a virtual network adapter. Supported: Windows 10/11 on x64 and Android 8.0+ (phones without root). Release metadata: <a href="version.json">version.json</a>.</p>
     </div>
   </section>
 
@@ -278,5 +297,6 @@
   </div>
 </footer>
 
+<script src="assets/download-trust.js" defer></script>
 </body>
 </html>
