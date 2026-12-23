@@ -1,10 +1,8 @@
 {
   "version": "1.0.0",
-  "downloadUrl": "https://github.com/speedcgh/fluxlabs-site/releases/download/mirror-v1.0.0/FluxLabsMirror-v1.0.0-win64.zip",
+  "downloadUrl": "https://github.com/speedcgh/fluxlabs-site/releases/download/mirror-v1.0.0/FluxLabsMirror.exe",
   "size": 821760,
   "sha256": "a7e799b80ee6a19acc8f557ecd33d499b074cf2388f4a6feeed412af6bef02cf",
-  "zipSize": 448016,
-  "zipSha256": "5f00bbd18fba4fd5700fcda88464d0d584e83b4ee98739393bb082432e68adf7",
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "builtFrom": "81a3589b0d096bfeb5c4d86bb7a9cba000600d60"
 }
