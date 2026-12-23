@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — FluxLabs Mirror</title>
+  <meta name="description" content="FluxLabs Mirror Privacy Policy: serverless local-only design, no telemetry, local DPAPI-encrypted storage, limited outbound requests, GDPR rights and contact.">
+  <link rel="canonical" href="https://getfluxlabs.com/mirror/privacy.html">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs Mirror</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-cta" href="index.html#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="legal">
+  <h1>Privacy Policy</h1>
+  <p class="updated">Software: FluxLabs Mirror (<code>FluxLabsMirror.exe</code>) · Operator: FluxLabs ("we", "us") · Effective date: December 23, 2026 · Contact: <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a> · Product page: <a href="https://getfluxlabs.com/mirror/">https://getfluxlabs.com/mirror/</a></p>
+
+  <h2>1. Zero Telemetry &amp; Serverless Architecture</h2>
+  <p>We respect your privacy by design. This Software runs <strong>without any proprietary telemetry, analytics, or tracking backend server</strong>:</p>
+  <ul>
+    <li>We do <strong>not</strong> collect usage analytics, behavioral metrics, keystrokes, device screen video, audio, clipboard contents, transferred files, screenshots, or MP4 recordings.</li>
+    <li>All screen mirroring, keyboard/mouse input, clipboard sync, file transfers, screenshots, and recordings remain <strong>100% local</strong> between your Windows PC and your Android device (over USB or your local Wi-Fi network).</li>
+  </ul>
+
+  <h2>2. Local Storage &amp; Encryption</h2>
+  <p>The Software stores configuration and state strictly on your local Windows PC:</p>
+  <ul>
+    <li>User preferences and local diagnostic logs: <code>%LOCALAPPDATA%\FluxLabsMirror\</code></li>
+    <li>License activation record and Free-session timer state: encrypted locally on your PC using <strong>Windows DPAPI (<code>CurrentUser</code> scope)</strong> so the data is bound to your local Windows user profile.</li>
+    <li>Pending on-screen keyboard restore state: a local file in the same folder so the original Android keyboard setting can be restored after a reconnect.</li>
+    <li>Screenshots &amp; MP4 recordings: saved locally to your PC <code>Downloads\FluxLabsMirror</code> folder (or your custom folder).</li>
+  </ul>
+
+  <h2>3. Limited Outbound Network Connections</h2>
+  <p>The Software initiates outbound HTTPS connections only in the following transparent cases:</p>
+  <ol>
+    <li><strong>Official Runtime Download (User-Initiated)</strong>: Downloads the unmodified <code>scrcpy</code> release ZIP from <code>https://github.com/Genymobile/scrcpy/releases</code> when you choose to install the runtime.</li>
+    <li><strong>Pro License Validation (Only When Activating/Using a Pro Key)</strong>: Contacts the <strong>Creem License API</strong> (<code>https://api.creem.io</code>) to activate, validate, or deactivate your license key. Creem operates as our Merchant of Record and processes billing/payment data under Creem's Privacy Policy.</li>
+    <li><strong>Optional Static Update / Sponsor Feed</strong>: Fetches static read-only files (<code>https://getfluxlabs.com/mirror/version.json</code> and <code>https://getfluxlabs.com/mirror/sponsors.json</code>) without transmitting personal identifiers, device serial numbers, or hardware IDs.</li>
+  </ol>
+
+  <h2>4. GDPR &amp; International Data Rights</h2>
+  <p>Because FluxLabs does not collect or store personal data on backend servers:</p>
+  <ul>
+    <li><strong>Local Deletion</strong>: Uninstalling the Software and deleting <code>%LOCALAPPDATA%\FluxLabsMirror</code> permanently erases all local preferences, logs, and DPAPI-encrypted license tokens.</li>
+    <li><strong>Billing &amp; Purchase Data</strong>: If you purchased a Pro license through Creem, you may access, export, or request deletion of your purchase/billing records directly via Creem's customer portal or by contacting support.</li>
+  </ul>
+
+  <h2>5. Security Notice for Wireless Mode</h2>
+  <p>When using Wi-Fi / Android TV Wireless Debugging, traffic travels over your local network. We strongly recommend avoiding public Wi-Fi networks and disabling Android <strong>Wireless debugging</strong> after finishing your session.</p>
+
+  <h2>6. Contact</h2>
+  <p>Privacy questions or data-rights requests? Email <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a> or visit <a href="https://getfluxlabs.com/mirror/">https://getfluxlabs.com/mirror/</a> for the product, policy, and license pages.</p>
+
+  <a class="back-link" href="index.html">← Back to FluxLabs Mirror</a>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav class="footer-links" aria-label="Legal">
+      <a href="index.html">Home</a>
+      <a href="eula.html">EULA</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="licenses.html">Third-Party Licenses</a>
+      <a href="sponsors.html">Sponsors</a>
+      <a href="https://getfluxlabs.com/">FluxBridge</a>
+      <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>
+    </nav>
+    <p class="compliance-note">© 2026 FluxLabs. FluxLabs Mirror is an independent Windows desktop utility. Android and Google TV are trademarks of Google LLC. Windows is a registered trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Third-Party Open-Source Licenses — FluxLabs Mirror</title>
+  <meta name="description" content="FluxLabs Mirror third-party open-source notices: scrcpy 5.1 (Apache-2.0), Android SDK Platform-Tools (Apache-2.0), SDL (zlib), dav1d (BSD-2-Clause), FFmpeg and libusb (LGPL-2.1+, external runtime only).">
+  <link rel="canonical" href="https://getfluxlabs.com/mirror/licenses.html">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs Mirror</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-cta" href="index.html#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="legal">
+  <h1>Third-Party Open-Source Licenses</h1>
+  <p class="updated">Effective date: December 23, 2026 · Operator: FluxLabs ("we", "us") · Contact: <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a></p>
+
+  <div class="callout">
+    <p><strong>Binary purity — zero GPL/LGPL bundled.</strong> <code>FluxLabsMirror.exe</code> is compiled exclusively from original C# source against built-in .NET Framework 4.x assemblies. It contains zero GPL or LGPL code or binaries and does not bundle <code>scrcpy</code>, <code>FFmpeg</code>, <code>libusb</code>, <code>SDL</code>, or <code>adb</code>. With your confirmation, it downloads the unmodified official <code>Genymobile/scrcpy</code> release from GitHub (verified by SHA-256) and runs it strictly as a separate OS child process.</p>
+  </div>
+
+  <h2 id="summary">Summary</h2>
+  <div class="license-scroll">
+    <table class="license-table">
+      <thead>
+        <tr><th>Component</th><th>Version (scrcpy v5.1)</th><th>License</th><th>Bundled in FluxLabsMirror.exe?</th><th>Official source</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">scrcpy (client + scrcpy-server)</th><td>5.1</td><td>Apache License 2.0</td><td>No (downloaded on demand / user-supplied)</td><td><a href="https://github.com/Genymobile/scrcpy" rel="noopener">Genymobile/scrcpy</a></td></tr>
+        <tr><th scope="row">Android SDK Platform-Tools (ADB)</th><td>37.0.4</td><td>Apache License 2.0 (Android SDK License §3.5 open-source exception)</td><td>No (reuse system ADB or scrcpy ZIP)</td><td><a href="https://developer.android.com/tools/releases/platform-tools" rel="noopener">platform-tools</a></td></tr>
+        <tr><th scope="row">SDL</th><td>3.4.22</td><td>zlib License</td><td>No (part of external scrcpy ZIP)</td><td><a href="https://github.com/libsdl-org/SDL" rel="noopener">libsdl-org/SDL</a></td></tr>
+        <tr><th scope="row">dav1d</th><td>1.5.5</td><td>BSD 2-Clause License</td><td>No (part of external scrcpy ZIP)</td><td><a href="https://code.videolan.org/videolan/dav1d" rel="noopener">videolan/dav1d</a></td></tr>
+        <tr><th scope="row">FFmpeg (avcodec, avformat, avutil, swresample)</th><td>9.1</td><td>LGPL v2.1 or later (no <code>--enable-gpl</code>, no x264/x265)</td><td><strong>No</strong> (external runtime only)</td><td><a href="https://ffmpeg.org/" rel="noopener">ffmpeg.org</a></td></tr>
+        <tr><th scope="row">libusb</th><td>1.0.30</td><td>LGPL v2.1 or later</td><td><strong>No</strong> (external runtime only)</td><td><a href="https://github.com/libusb/libusb" rel="noopener">libusb/libusb</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The official Windows release ZIP <code>scrcpy-win64-v5.1.zip</code> is downloaded from <code>https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-win64-v5.1.zip</code> and verified against its SHA-256 checksum <code>c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4</code>. Questions about these notices? Email <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>.</p>
+
+  <h2 id="scrcpy">1. scrcpy v5.1 — Apache License 2.0</h2>
+  <p><strong>Copyright:</strong> Copyright (C) 2018 Genymobile · Copyright (C) 2018–2026 Romain Vimont<br>
+     <strong>Source:</strong> <a href="https://github.com/Genymobile/scrcpy" rel="noopener">https://github.com/Genymobile/scrcpy</a></p>
+  <p>Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">http://www.apache.org/licenses/LICENSE-2.0</a>. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</p>
+
+  <h2 id="adb">2. Android SDK Platform-Tools / ADB r37.0.4 — Apache License 2.0</h2>
+  <p><strong>Copyright:</strong> Copyright (C) The Android Open Source Project (Google LLC)<br>
+     <strong>Source:</strong> <a href="https://developer.android.com/tools/releases/platform-tools" rel="noopener">https://developer.android.com/tools/releases/platform-tools</a></p>
+  <p>Governed by the Apache License 2.0 pursuant to Section 3.5 (Open Source Components) of the Android SDK License Agreement, which states that open-source components are licensed under and governed solely by their open-source license.</p>
+
+  <h2 id="sdl">3. SDL 3.4.22 — zlib License</h2>
+  <p><strong>Copyright:</strong> Copyright (C) 1997–2026 Sam Lantinga &lt;slouken@libsdl.org&gt;<br>
+     <strong>Source:</strong> <a href="https://github.com/libsdl-org/SDL" rel="noopener">https://github.com/libsdl-org/SDL</a></p>
+  <pre class="license-text">This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not
+   be misrepresented as being the original software.
+3. This notice may not be removed or altered from any source
+   distribution.</pre>
+
+  <h2 id="dav1d">4. dav1d 1.5.5 — BSD 2-Clause License</h2>
+  <p><strong>Copyright:</strong> Copyright (c) 2018–2026, VideoLAN and dav1d Authors. All rights reserved.<br>
+     <strong>Source:</strong> <a href="https://code.videolan.org/videolan/dav1d" rel="noopener">https://code.videolan.org/videolan/dav1d</a></p>
+  <pre class="license-text">Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+
+  <h2 id="ffmpeg">5. FFmpeg 9.1 — LGPL v2.1 or later (external runtime only)</h2>
+  <p><strong>Copyright:</strong> Copyright (c) 2000–2026 the FFmpeg developers (<a href="https://ffmpeg.org/" rel="noopener">https://ffmpeg.org/</a>)<br>
+     <strong>Official FFmpeg 9.1 source:</strong> <a href="https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz" rel="noopener">https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz</a></p>
+  <p>Not bundled in <code>FluxLabsMirror.exe</code>. When the user downloads the official <code>scrcpy-win64-v5.1.zip</code> package from <code>Genymobile/scrcpy</code>, the FFmpeg shared libraries included in that official package are built without <code>--enable-gpl</code> and licensed under the GNU Lesser General Public License (LGPL) version 2.1 or later — <a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html" rel="noopener">https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html</a>.</p>
+
+  <h2 id="libusb">6. libusb 1.0.30 — LGPL v2.1 or later (external runtime only)</h2>
+  <p><strong>Copyright:</strong> Copyright (c) 2001–2026 libusb contributors (<a href="https://libusb.info/" rel="noopener">https://libusb.info/</a>)<br>
+     <strong>Official libusb 1.0.30 source:</strong> <a href="https://github.com/libusb/libusb/archive/refs/tags/v1.0.30.tar.gz" rel="noopener">https://github.com/libusb/libusb/archive/refs/tags/v1.0.30.tar.gz</a></p>
+  <p>Not bundled in <code>FluxLabsMirror.exe</code>. Included as a dynamically linked DLL inside the official <code>scrcpy-win64-v5.1.zip</code> release under LGPL v2.1 or later — <a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html" rel="noopener">https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html</a>.</p>
+
+  <h2 id="patents">7. Video Codec Patent (SEP) Separation Notice</h2>
+  <p>Open-source copyright licenses (Apache-2.0 / LGPL v2.1) grant copyright permissions and do not independently grant patent licenses for standard-essential patents (such as HEVC/H.265 patent pools). Because <code>FluxLabsMirror.exe</code> bundles zero FFmpeg or codec binaries and runs the user's separately downloaded open-source <code>scrcpy</code> runtime out-of-process, it does not distribute any software video decoder/encoder. FluxLabs Mirror defaults to H.264 and exposes H.265 (HEVC) and AV1 only as user-selectable pass-through flags to the external runtime.</p>
+
+  <h2 id="trademarks">8. Trademark &amp; Attribution Notice</h2>
+  <p>FluxLabs Mirror is an independent product by FluxLabs and is not affiliated with, endorsed by, or sponsored by Genymobile, Google LLC, Samsung Electronics, LG Electronics, or Microsoft Corporation. Android and Google TV are trademarks of Google LLC. Windows is a registered trademark of Microsoft Corporation.</p>
+
+  <p>License questions or support requests: <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a> · <a href="https://getfluxlabs.com/mirror/">https://getfluxlabs.com/mirror/</a></p>
+
+  <a class="back-link" href="index.html">← Back to FluxLabs Mirror</a>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav class="footer-links" aria-label="Legal">
+      <a href="index.html">Home</a>
+      <a href="eula.html">EULA</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="licenses.html">Third-Party Licenses</a>
+      <a href="sponsors.html">Sponsors</a>
+      <a href="https://getfluxlabs.com/">FluxBridge</a>
+      <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>
+    </nav>
+    <p class="compliance-note">© 2026 FluxLabs. FluxLabs Mirror is an independent Windows desktop utility. Android and Google TV are trademarks of Google LLC. Windows is a registered trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+</body>
+</html>

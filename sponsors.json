@@ -72,32 +72,32 @@
       "id": "fluxmirror",
       "slot": "fluxlabs",
       "enabled": true,
-      "url": "https://getfluxlabs.com/",
-      "badge": "FLUXMIRROR · COMING SOON",
+      "url": "https://getfluxlabs.com/mirror/",
+      "badge": "FLUXLABS MIRROR",
       "bg": "#4C1D95",
       "accent": "#F0ABFC",
-      "title": "FluxMirror — Android & Smart TV on your PC",
-      "subtitle": "USB + wireless mirroring for Android and Smart TV — coming soon",
-      "cta": "Coming soon",
+      "title": "FluxLabs Mirror — Android & Android TV on your PC",
+      "subtitle": "One-click USB & wireless mirroring for Android phones, tablets, and Android TV",
+      "cta": "See FluxLabs Mirror",
       "en": {
-        "title": "FluxMirror — Android & Smart TV on your PC",
-        "subtitle": "USB + wireless mirroring for Android and Smart TV — coming soon",
-        "cta": "Coming soon"
+        "title": "FluxLabs Mirror — Android & Android TV on your PC",
+        "subtitle": "One-click USB & wireless mirroring for Android phones, tablets, and Android TV",
+        "cta": "See FluxLabs Mirror"
       },
       "ko": {
-        "title": "FluxMirror — 안드로이드·스마트 TV를 PC로",
-        "subtitle": "안드로이드·스마트 TV USB·무선 미러링 — 곧 출시",
-        "cta": "곧 출시"
+        "title": "FluxLabs Mirror — 안드로이드·Android TV를 PC로",
+        "subtitle": "안드로이드 폰·태블릿·Android TV 원클릭 USB·무선 미러링",
+        "cta": "FluxLabs Mirror 보기"
       },
       "ja": {
-        "title": "FluxMirror — Android・スマートTVをPCで",
-        "subtitle": "Android・スマートTVのUSB＋ワイヤレスミラーリング — 近日公開",
-        "cta": "近日公開"
+        "title": "FluxLabs Mirror — Android・Android TVをPCで",
+        "subtitle": "Androidスマホ・タブレット・Android TVのワンクリックUSB/ワイヤレスミラーリング",
+        "cta": "FluxLabs Mirrorを見る"
       },
       "es": {
-        "title": "FluxMirror — Android y Smart TV en tu PC",
-        "subtitle": "Duplicación USB e inalámbrica para Android y Smart TV: muy pronto",
-        "cta": "Muy pronto"
+        "title": "FluxLabs Mirror — Android y Android TV en tu PC",
+        "subtitle": "Duplicación USB e inalámbrica con un clic para Android, tabletas y Android TV",
+        "cta": "Ver FluxLabs Mirror"
       }
     },
     {

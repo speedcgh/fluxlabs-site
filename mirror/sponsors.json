@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "rotateSeconds": 25,
+  "rechargeUrl": "https://getfluxlabs.com/mirror/sponsors.html",
+  "items": [
+    {
+      "id": "fluxlabs-mirror-pro",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/mirror/#pricing",
+      "badge": "FLUXLABS MIRROR PRO",
+      "bg": "#1E1B4B",
+      "accent": "#38BDF8",
+      "title": "Unlock 1440p/native · 60-120fps & Unlimited Mirroring",
+      "subtitle": "Ad-free · USB & wireless Android TV · MP4 recording & screenshots",
+      "cta": "Upgrade Pro",
+      "en": {
+        "title": "Unlock 1440p/native · 60-120fps & Unlimited Mirroring",
+        "subtitle": "Ad-free · USB & wireless Android TV · MP4 recording & screenshots",
+        "cta": "Upgrade Pro"
+      },
+      "ko": {
+        "title": "1440p/원본 고화질 · 60~120fps · 무제한 미러링 해제",
+        "subtitle": "광고 제거 · USB·무선 Android TV · MP4 녹화 및 스크린샷",
+        "cta": "Pro 업그레이드"
+      },
+      "ja": {
+        "title": "1440p/ネイティブ高画質・60〜120fps・無制限ミラーリングを解放",
+        "subtitle": "広告なし・USB/ワイヤレスAndroid TV・MP4録画＆スクリーンショット",
+        "cta": "Proにする"
+      },
+      "es": {
+        "title": "Desbloquea 1440p/nativo · 60-120 fps y espejo ilimitado",
+        "subtitle": "Sin anuncios · Android TV por USB e inalámbrico · Grabación MP4 y capturas",
+        "cta": "Mejorar a Pro"
+      }
+    },
+    {
+      "id": "fluxbridge",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/",
+      "badge": "FLUXBRIDGE",
+      "bg": "#1E3A8A",
+      "accent": "#FACC15",
+      "title": "FluxBridge — Phone internet on your laptop over USB",
+      "subtitle": "From the same FluxLabs studio: one-button USB network bridge for Windows & Android",
+      "cta": "See FluxBridge",
+      "en": {
+        "title": "FluxBridge — Phone internet on your laptop over USB",
+        "subtitle": "From the same FluxLabs studio: one-button USB network bridge for Windows & Android",
+        "cta": "See FluxBridge"
+      },
+      "ko": {
+        "title": "FluxBridge — USB 한 가닥으로 노트북에서 폰 인터넷 사용",
+        "subtitle": "같은 FluxLabs 스튜디오의 원버튼 USB 네트워크 브리지 (Windows · Android)",
+        "cta": "FluxBridge 보기"
+      },
+      "ja": {
+        "title": "FluxBridge — USBケーブル1本でノートPCからスマホのネットを使う",
+        "subtitle": "同じFluxLabsスタジオのワンボタンUSBネットワークブリッジ（Windows・Android）",
+        "cta": "FluxBridgeを見る"
+      },
+      "es": {
+        "title": "FluxBridge — Internet del móvil en tu portátil por USB",
+        "subtitle": "Del mismo estudio FluxLabs: puente de red USB de un botón para Windows y Android",
+        "cta": "Ver FluxBridge"
+      }
+    },
+    {
+      "id": "usb-c-cable",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/mirror/sponsors.html#cables",
+      "badge": "SPONSOR · USB-C",
+      "bg": "#0F172A",
+      "accent": "#22D3EE",
+      "title": "Zero-lag USB-C 10Gbps Data Cable",
+      "subtitle": "Stable ADB mirroring connection · 100W fast charging · braided",
+      "cta": "See sponsor slot",
+      "en": {
+        "title": "Zero-lag USB-C 10Gbps Data Cable",
+        "subtitle": "Stable ADB mirroring connection · 100W fast charging · braided",
+        "cta": "See sponsor slot"
+      },
+      "ko": {
+        "title": "끊김 없는 10Gbps USB-C 데이터 케이블",
+        "subtitle": "안정적인 ADB 미러링 연결 · 100W 고속 충전 · 메쉬 케이블",
+        "cta": "스폰서 슬롯 보기"
+      },
+      "ja": {
+        "title": "遅延のない10Gbps USB-Cデータケーブル",
+        "subtitle": "安定したADBミラーリング接続・100W急速充電・編組ケーブル",
+        "cta": "スポンサー枠を見る"
+      },
+      "es": {
+        "title": "Cable de datos USB-C 10 Gbps sin latencia",
+        "subtitle": "Conexión ADB estable · carga rápida de 100 W · trenzado",
+        "cta": "Ver espacio de patrocinio"
+      }
+    },
+    {
+      "id": "tv-remote-pro",
+      "enabled": true,
+      "url": "https://getfluxlabs.com/mirror/#pricing",
+      "badge": "TV REMOTE PRO",
+      "bg": "#172554",
+      "accent": "#FACC15",
+      "title": "Control Android TV & Google TV from Your Desk",
+      "subtitle": "Pro unlocks media presets, input switch, and unlimited wireless sessions",
+      "cta": "Go Pro",
+      "en": {
+        "title": "Control Android TV & Google TV from Your Desk",
+        "subtitle": "Pro unlocks media presets, input switch, and unlimited wireless sessions",
+        "cta": "Go Pro"
+      },
+      "ko": {
+        "title": "PC에서 Android TV · Google TV 리모컨 제어",
+        "subtitle": "Pro에서는 미디어 프리셋, 외부입력 전환, 무제한 무선 미러링을 지원합니다",
+        "cta": "Pro 보기"
+      },
+      "ja": {
+        "title": "PCからAndroid TV・Google TVをリモコン操作",
+        "subtitle": "Proでメディアプリセット、入力切替、無制限のワイヤレスミラーリングを利用可能",
+        "cta": "Proを見る"
+      },
+      "es": {
+        "title": "Controla Android TV y Google TV desde tu escritorio",
+        "subtitle": "Pro desbloquea preajustes multimedia, cambio de entrada y sesiones inalámbricas ilimitadas",
+        "cta": "Ver Pro"
+      }
+    }
+  ]
+}
