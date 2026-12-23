@@ -390,3 +390,35 @@ section.alt { background: var(--surface); border-top: 1px solid var(--line); bor
   .hero { padding: 52px 0 48px; }
   .cta-band { padding: 28px 22px; }
 }
+
+/* Third-party open-source license notices page */
+.license-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: 16px 0 14px;
+}
+.license-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14.5px; }
+.license-table th, .license-table td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--muted); }
+.license-table thead th { background: var(--bg); color: var(--ink); font-size: 13.5px; letter-spacing: 0.01em; }
+.license-table tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
+.license-table tbody tr:last-child th, .license-table tbody tr:last-child td { border-bottom: 0; }
+.license-text {
+  margin: 14px 0 10px;
+  padding: 18px 20px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .license-table th, .license-table td { padding: 10px 12px; }
+  .license-text { padding: 14px; font-size: 12px; }
+}
