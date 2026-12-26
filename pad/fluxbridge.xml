@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XML_DIZ_INFO>
+  <MASTER_PAD_VERSION_INFO>
+    <MASTER_PAD_VERSION>3.11</MASTER_PAD_VERSION>
+    <MASTER_PAD_EDITOR>FluxLabs PAD Writer 1.0</MASTER_PAD_EDITOR>
+    <MASTER_PAD_INFO>Portable Application Description (PAD) file for this FluxLabs product. The PAD format is published by the Association of Software Professionals at http://pad.asp-software.org</MASTER_PAD_INFO>
+  </MASTER_PAD_VERSION_INFO>
+  <Company_Info>
+    <Company_Name>FluxLabs</Company_Name>
+    <Address_1></Address_1>
+    <Address_2></Address_2>
+    <City_Town></City_Town>
+    <State_Province></State_Province>
+    <Zip_Postal_Code></Zip_Postal_Code>
+    <Country></Country>
+    <Company_WebSite_URL>https://getfluxlabs.com/</Company_WebSite_URL>
+    <Contact_Info>
+      <Author_First_Name>Joe</Author_First_Name>
+      <Author_Last_Name>FluxLabs</Author_Last_Name>
+      <Author_Email>support@getfluxlabs.com</Author_Email>
+      <Contact_First_Name>Joe</Contact_First_Name>
+      <Contact_Last_Name>FluxLabs</Contact_Last_Name>
+      <Contact_Email>support@getfluxlabs.com</Contact_Email>
+    </Contact_Info>
+    <Support_Info>
+      <Sales_Email>support@getfluxlabs.com</Sales_Email>
+      <Support_Email>support@getfluxlabs.com</Support_Email>
+      <General_Email>support@getfluxlabs.com</General_Email>
+      <Sales_Phone></Sales_Phone>
+      <Support_Phone></Support_Phone>
+      <General_Phone></General_Phone>
+      <Fax_Phone></Fax_Phone>
+    </Support_Info>
+  </Company_Info>
+  <Program_Info>
+    <Program_Name>FluxBridge</Program_Name>
+    <Program_Version>1.5.0</Program_Version>
+    <Program_Release_Month>12</Program_Release_Month>
+    <Program_Release_Day>23</Program_Release_Day>
+    <Program_Release_Year>2026</Program_Release_Year>
+    <Program_Cost_Dollars>0.00</Program_Cost_Dollars>
+    <Program_Cost_Other_Code></Program_Cost_Other_Code>
+    <Program_Cost_Other></Program_Cost_Other>
+    <Program_Type>Freeware</Program_Type>
+    <Program_Release_Status>New Release</Program_Release_Status>
+    <Program_Install_Support>No Install Support</Program_Install_Support>
+    <Program_OS_Support>Win10x64,Win11</Program_OS_Support>
+    <Program_Language>English,Korean,Japanese,Spanish,Portuguese,French,German,Italian,Indonesian,Vietnamese,Thai,ChineseSimplified,ChineseTraditional,Russian,Turkish,Polish,Dutch</Program_Language>
+    <Program_Change_Info>Version 1.5.0: 17-language interface with English default, one-button connect, full-system WinTun routing, automatic rollback, bundled Android platform-tools, free 30-minute sessions, and optional Pro.</Program_Change_Info>
+    <Program_Specific_Category>Internet</Program_Specific_Category>
+    <Program_Category_Class>Communications::Dial Up &amp; Connection Tools</Program_Category_Class>
+    <Program_System_Requirements>Windows 10/11 64-bit; Android 8.0+; USB data cable; USB debugging; admin rights</Program_System_Requirements>
+    <File_Info>
+      <File_Size_Bytes>8335872</File_Size_Bytes>
+      <File_Size_K>8140.50</File_Size_K>
+      <File_Size_MB>7.95</File_Size_MB>
+    </File_Info>
+    <Expire_Info>
+      <Has_Expire_Info>N</Has_Expire_Info>
+      <Expire_Count></Expire_Count>
+      <Expire_Based_On></Expire_Based_On>
+      <Expire_Other_Info></Expire_Other_Info>
+      <Expire_Month></Expire_Month>
+      <Expire_Day></Expire_Day>
+      <Expire_Year></Expire_Year>
+    </Expire_Info>
+  </Program_Info>
+  <Program_Descriptions>
+    <English>
+      <Keywords>USB network bridge, Android internet sharing, share phone internet, USB cable, Windows 11, Windows 10, remote work, travel, connection sharing, WinTun, Android platform-tools, FluxBridge, FluxLabs</Keywords>
+      <Char_Desc_45>USB network bridge for Windows and Android</Char_Desc_45>
+      <Char_Desc_80>Share your Android phone's internet with a Windows PC over USB.</Char_Desc_80>
+      <Char_Desc_250>FluxBridge is a lightweight USB network bridge that shares your Android phone's internet connection with a Windows 10/11 PC over one USB data cable. Plug in, press Connect, and every Windows app goes online through your phone.</Char_Desc_250>
+      <Char_Desc_450>FluxBridge is a lightweight USB network bridge that shares your Android phone's internet connection with a Windows 10/11 PC over one USB data cable. Plug in the phone, press Connect, and a built-in WinTun virtual adapter routes the whole system through your phone, with no per-app proxy settings. Original network settings are snapshotted and restored on disconnect. The free plan includes full-speed 30-minute sessions; Pro is optional.</Char_Desc_450>
+      <Char_Desc_2000>FluxBridge is a lightweight USB network bridge for Windows 10/11 (64-bit) and Android 8.0 or newer. It lets a Windows laptop or desktop use an Android phone's internet connection over a single USB data cable - useful for travel, remote work, and testing on secure or unreliable Wi-Fi.
+One-button connect: plug in the phone, open FluxBridge.exe, and press Connect. The status panel shows when the connection is live and how fast it responded.
+Full-system routing: a built-in WinTun virtual adapter routes every Windows app (browsers, chat apps, game clients, and terminal tools) without per-app proxy settings.
+Automatic rollback: your original network settings are snapshotted before connecting. If the cable is unplugged or the connection drops, FluxBridge retries and then restores everything automatically.
+Nothing extra to download: the official Android platform-tools are included inside the single executable, so the phone-side engine app installs itself on first connect. No Python, no .NET, and no background services are required.
+Private by design: traffic goes directly from your laptop through your own phone's connection. FluxBridge does not run relay servers or collect browsing data.
+Free plan: full-speed 30-minute sessions; after each session you can watch an ad to add another 30 minutes. Pro is optional ($4.99/month or $29.99/year, activate on up to 2 devices per key) and removes ads and session limits.
+Requirements: Windows 10/11 64-bit, an Android 8.0+ phone, a USB data cable, USB debugging enabled once on the phone, and administrator rights to create the virtual network adapter. The interface is available in 17 languages with English as the default.
+FluxBridge is published by FluxLabs. Product page: https://getfluxlabs.com/</Char_Desc_2000>
+    </English>
+  </Program_Descriptions>
+  <Web_Info>
+    <Application_URLs>
+      <Application_Info_URL>https://getfluxlabs.com/</Application_Info_URL>
+      <Application_Order_URL></Application_Order_URL>
+      <Application_Screenshot_URL></Application_Screenshot_URL>
+      <Application_Icon_URL></Application_Icon_URL>
+      <Application_XML_File_URL>https://getfluxlabs.com/pad/fluxbridge.xml</Application_XML_File_URL>
+    </Application_URLs>
+    <Download_URLs>
+      <Primary_Download_URL>https://getfluxlabs.com/download/FluxBridge.exe</Primary_Download_URL>
+      <Secondary_Download_URL>https://github.com/speedcgh/fluxlabs-site/releases/download/bridge-v1.5.0/FluxBridge.exe</Secondary_Download_URL>
+      <Additional_Download_URL_1></Additional_Download_URL_1>
+      <Additional_Download_URL_2></Additional_Download_URL_2>
+    </Download_URLs>
+  </Web_Info>
+  <Permissions>
+    <Distribution_Permissions>Freeware. FluxBridge is free to download and use from the official website (https://getfluxlabs.com/). The optional Pro subscription adds unlimited, ad-free sessions. Redistribution, resale, or modification of the executable is not permitted without written permission from FluxLabs. See https://getfluxlabs.com/terms.html for the Terms of Service.</Distribution_Permissions>
+    <EULA></EULA>
+  </Permissions>
+</XML_DIZ_INFO>

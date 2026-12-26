@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XML_DIZ_INFO>
+  <MASTER_PAD_VERSION_INFO>
+    <MASTER_PAD_VERSION>3.11</MASTER_PAD_VERSION>
+    <MASTER_PAD_EDITOR>FluxLabs PAD Writer 1.0</MASTER_PAD_EDITOR>
+    <MASTER_PAD_INFO>Portable Application Description (PAD) file for this FluxLabs product. The PAD format is published by the Association of Software Professionals at http://pad.asp-software.org</MASTER_PAD_INFO>
+  </MASTER_PAD_VERSION_INFO>
+  <Company_Info>
+    <Company_Name>FluxLabs</Company_Name>
+    <Address_1></Address_1>
+    <Address_2></Address_2>
+    <City_Town></City_Town>
+    <State_Province></State_Province>
+    <Zip_Postal_Code></Zip_Postal_Code>
+    <Country></Country>
+    <Company_WebSite_URL>https://getfluxlabs.com/</Company_WebSite_URL>
+    <Contact_Info>
+      <Author_First_Name>Joe</Author_First_Name>
+      <Author_Last_Name>FluxLabs</Author_Last_Name>
+      <Author_Email>support@getfluxlabs.com</Author_Email>
+      <Contact_First_Name>Joe</Contact_First_Name>
+      <Contact_Last_Name>FluxLabs</Contact_Last_Name>
+      <Contact_Email>support@getfluxlabs.com</Contact_Email>
+    </Contact_Info>
+    <Support_Info>
+      <Sales_Email>support@getfluxlabs.com</Sales_Email>
+      <Support_Email>support@getfluxlabs.com</Support_Email>
+      <General_Email>support@getfluxlabs.com</General_Email>
+      <Sales_Phone></Sales_Phone>
+      <Support_Phone></Support_Phone>
+      <General_Phone></General_Phone>
+      <Fax_Phone></Fax_Phone>
+    </Support_Info>
+  </Company_Info>
+  <Program_Info>
+    <Program_Name>FluxLabs Mirror</Program_Name>
+    <Program_Version>1.0.0</Program_Version>
+    <Program_Release_Month>12</Program_Release_Month>
+    <Program_Release_Day>24</Program_Release_Day>
+    <Program_Release_Year>2026</Program_Release_Year>
+    <Program_Cost_Dollars>0.00</Program_Cost_Dollars>
+    <Program_Cost_Other_Code></Program_Cost_Other_Code>
+    <Program_Cost_Other></Program_Cost_Other>
+    <Program_Type>Freeware</Program_Type>
+    <Program_Release_Status>New Release</Program_Release_Status>
+    <Program_Install_Support>No Install Support</Program_Install_Support>
+    <Program_OS_Support>Win10x64,Win11</Program_OS_Support>
+    <Program_Language>English,Korean,Japanese,Spanish,Portuguese,French,German,Italian,Indonesian,Vietnamese,Thai,ChineseSimplified,ChineseTraditional,Russian,Turkish,Polish,Dutch</Program_Language>
+    <Program_Change_Info>Version 1.0.0: first public release. One-click USB mirroring, Android TV / Google TV over local Wi-Fi, 17-language interface with English default, free 30-minute sessions, and optional Pro.</Program_Change_Info>
+    <Program_Specific_Category>Utilities</Program_Specific_Category>
+    <Program_Category_Class>Network &amp; Internet::Remote Computing</Program_Category_Class>
+    <Program_System_Requirements>Windows 10/11 64-bit; Android 8.0+ or Android TV; USB cable or local Wi-Fi</Program_System_Requirements>
+    <File_Info>
+      <File_Size_Bytes>821760</File_Size_Bytes>
+      <File_Size_K>802.50</File_Size_K>
+      <File_Size_MB>0.78</File_Size_MB>
+    </File_Info>
+    <Expire_Info>
+      <Has_Expire_Info>N</Has_Expire_Info>
+      <Expire_Count></Expire_Count>
+      <Expire_Based_On></Expire_Based_On>
+      <Expire_Other_Info></Expire_Other_Info>
+      <Expire_Month></Expire_Month>
+      <Expire_Day></Expire_Day>
+      <Expire_Year></Expire_Year>
+    </Expire_Info>
+  </Program_Info>
+  <Program_Descriptions>
+    <English>
+      <Keywords>Android screen mirroring, screen mirror, Android TV control, Google TV, USB mirroring, phone screen on PC, keyboard and mouse control, scrcpy, Windows 11, Windows 10, FluxLabs Mirror, FluxLabs</Keywords>
+      <Char_Desc_45>One-click Android screen mirroring on Windows</Char_Desc_45>
+      <Char_Desc_80>Mirror and control Android phones, tablets, and Android TV on Windows.</Char_Desc_80>
+      <Char_Desc_250>FluxLabs Mirror is a lightweight Windows 10/11 utility for one-click USB and wireless screen mirroring and control of Android phones, tablets, and Android TV / Google TV. Use your PC keyboard and mouse on the device, with no root required.</Char_Desc_250>
+      <Char_Desc_450>FluxLabs Mirror is a lightweight Windows 10/11 utility for one-click USB and wireless screen mirroring and control of Android phones, tablets, and Android TV / Google TV. Connect a device, press Start Mirroring, and use your PC keyboard and mouse. It runs the official open-source scrcpy engine as a separate process, needs no root, and ships in 17 languages. The free plan includes 1080p / 30 fps 30-minute sessions; Pro is optional.</Char_Desc_450>
+      <Char_Desc_2000>FluxLabs Mirror is a lightweight Windows 10/11 (64-bit) utility that mirrors and controls Android phones, tablets, and Android TV / Google TV over USB or your local Wi-Fi. Connect a device, press one button, and use your PC keyboard and mouse on the screen.
+One-click USB mirroring: connect an Android phone or tablet with a USB data cable, press Start Mirroring, and the screen appears in a clean window on your PC. Mouse clicks, scrolling, and PC keyboard typing work right away. No root is required.
+Android TV and Google TV: connect TV boxes over your local Wi-Fi and control them from your desk with a D-pad, media keys, channel and input shortcuts, an app drawer, and a numeric keypad. Samsung Tizen and LG webOS TVs are not supported.
+Built on the official open-source scrcpy engine: FluxLabs Mirror bundles no GPL or LGPL binaries. With your confirmation, it downloads the unmodified official scrcpy release from GitHub, verifies its integrity, and runs it as a separate process.
+17 languages with English as the default: English, Korean, Japanese, Spanish, Portuguese, French, German, Italian, Indonesian, Vietnamese, Thai, Simplified Chinese, Traditional Chinese, Russian, Turkish, Polish, and Dutch.
+Clean keyboard experience: the Android on-screen keyboard is hidden while you type on the PC keyboard and restored when the session ends. Pro adds screenshots and background MP4 recording.
+Free plan: 1080p / 30 fps mirroring in 30-minute sessions with a sponsor card. Pro is optional ($4.99/month or $29.99/year, activate on up to 2 PCs per key) and adds up to 1440p or native resolution, 60-120 fps, up to 24 Mbps bitrate, screenshots, background MP4 recording, TV remote presets, and no sponsor card.
+Requirements: Windows 10/11 64-bit, Android 8.0 or newer (or an Android TV / Google TV device over local Wi-Fi), and a USB data cable for phones and tablets.
+FluxLabs Mirror is published by FluxLabs. Product page: https://getfluxlabs.com/mirror/</Char_Desc_2000>
+    </English>
+  </Program_Descriptions>
+  <Web_Info>
+    <Application_URLs>
+      <Application_Info_URL>https://getfluxlabs.com/mirror/</Application_Info_URL>
+      <Application_Order_URL></Application_Order_URL>
+      <Application_Screenshot_URL></Application_Screenshot_URL>
+      <Application_Icon_URL>https://getfluxlabs.com/mirror/icon.png</Application_Icon_URL>
+      <Application_XML_File_URL>https://getfluxlabs.com/pad/fluxlabs-mirror.xml</Application_XML_File_URL>
+    </Application_URLs>
+    <Download_URLs>
+      <Primary_Download_URL>https://getfluxlabs.com/mirror/download/FluxLabsMirror.exe</Primary_Download_URL>
+      <Secondary_Download_URL>https://github.com/speedcgh/fluxlabs-site/releases/download/mirror-v1.0.0/FluxLabsMirror.exe</Secondary_Download_URL>
+      <Additional_Download_URL_1></Additional_Download_URL_1>
+      <Additional_Download_URL_2></Additional_Download_URL_2>
+    </Download_URLs>
+  </Web_Info>
+  <Permissions>
+    <Distribution_Permissions>Freeware. FluxLabs Mirror is free to download and use from the official website (https://getfluxlabs.com/mirror/). The optional Pro subscription adds unlimited, ad-free sessions and higher quality options. Redistribution, resale, or repackaging of the executable is not permitted without written permission from FluxLabs. See https://getfluxlabs.com/mirror/eula.html for the full EULA.</Distribution_Permissions>
+    <EULA></EULA>
+  </Permissions>
+</XML_DIZ_INFO>
