@@ -438,6 +438,32 @@ code, .mono { font-family: var(--mono); }
   background: var(--danger-soft);
   color: var(--danger);
 }
+.badge-launch,
+.badge-for {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.badge-launch {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge-for { font-weight: 600; }
+.badge-free {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.badge-pro {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
 
 /* ==========================================================================
    Buttons & controls
@@ -1052,6 +1078,190 @@ input[type="color"] {
   white-space: nowrap;
 }
 .promo-link:hover { color: var(--accent-dark); text-decoration: underline; }
+
+/* ==========================================================================
+   ?from= context banner
+   ========================================================================== */
+
+.from-banner {
+  border-bottom: 1px solid var(--accent-line);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.from-banner-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.from-banner-main { min-width: 0; flex: 1 1 260px; }
+.from-banner-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.from-banner-desc {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.from-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Products / Pro plans section (FluxBridge · FluxLabs Mirror)
+   ========================================================================== */
+
+.pro-section { padding: 28px 0 4px; }
+.pro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.pro-head-main { min-width: 0; flex: 1 1 320px; }
+.pro-eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pro-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(21px, 2.6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.pro-title:focus,
+.pro-title:focus-visible { outline: none; }
+.pro-lead {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 640px;
+}
+.pro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.product-card.is-featured {
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+.product-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.product-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-top: 2px;
+  border-radius: var(--radius-ctl);
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+.product-mark svg { width: 22px; height: 22px; }
+.product-head-text { min-width: 0; flex: 1 1 auto; }
+.product-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.product-desc {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.product-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.product-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.product-plans .btn {
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+}
+.product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.pro-note {
+  margin: 10px 0 0;
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.pro-section.is-pro-focus {
+  padding: 24px 0 10px;
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.pro-section.is-pro-focus .pro-head { margin-bottom: 12px; }
+
+@media (prefers-color-scheme: dark) {
+  .pro-section.is-pro-focus {
+    background-color: #0f172a;
+    background-image: radial-gradient(620px 300px at 88% -20%, rgba(37, 99, 235, 0.32), transparent 70%);
+  }
+}
+
+@media (max-width: 420px) {
+  .product-plans { grid-template-columns: minmax(0, 1fr); }
+  .product-card { padding: 16px; }
+}
 
 /* ==========================================================================
    Tool detail page shell

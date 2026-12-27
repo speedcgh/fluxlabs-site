@@ -27,6 +27,46 @@
   var lastFocused = null;
   var menuToggle, mobileMenu;
 
+  var LICENSE_HINTS = {
+    fluxbridge: 'Enter your FluxBridge license key from your Creem receipt.',
+    mirror: 'Enter your FluxLabs Mirror license key from your Creem receipt.'
+  };
+
+  /* ------------------------------------------------------ ?from= / ?intent= */
+
+  function readContext() {
+    try {
+      var params = new URLSearchParams(global.location.search);
+      var from = String(params.get('from') || '').trim().toLowerCase();
+      if (['fluxbridge', 'mirror', 'mic', 'hub'].indexOf(from) === -1) from = '';
+      var intent = String(params.get('intent') || '').trim().toLowerCase();
+      if (intent !== 'pro') intent = '';
+      return { from: from, intent: intent };
+    } catch (e) {
+      return { from: '', intent: '' };
+    }
+  }
+
+  /* Carry ?from= / ?intent= into internal /tools/ links so the context is not
+     lost when moving between the hub and tool detail pages. */
+  function appendContextToInternalLinks() {
+    var ctx = readContext();
+    if (!ctx.from && !ctx.intent) return;
+    var origin = global.location.origin;
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var raw = links[i].getAttribute('href');
+      if (!raw || raw.charAt(0) === '#' || /^(?:mailto:|tel:|javascript:)/i.test(raw)) continue;
+      var url;
+      try { url = new URL(raw, global.location.href); } catch (e) { continue; }
+      if (url.origin !== origin) continue;
+      if (url.pathname !== '/tools' && url.pathname.indexOf('/tools/') !== 0) continue;
+      if (ctx.from && !url.searchParams.get('from')) url.searchParams.set('from', ctx.from);
+      if (ctx.intent && !url.searchParams.get('intent')) url.searchParams.set('intent', ctx.intent);
+      links[i].setAttribute('href', url.pathname + url.search + url.hash);
+    }
+  }
+
   function escapeHtml(value) {
     return String(value === null || value === undefined ? '' : value)
       .replace(/&/g, '&amp;')
@@ -280,13 +320,14 @@
     }
   }
 
-  function openSheet(trigger) {
+  function openSheet(trigger, options) {
     if (sheetOpen || !sheet) return;
+    var opts = options || {};
     lastFocused = trigger || doc.activeElement;
     closeMobileMenu(false);
     renderLicenseStatus();
     renderLicenseList();
-    setSheetMessage('', '');
+    setSheetMessage(opts.message || '', '');
     backdrop.hidden = false;
     sheet.hidden = false;
     doc.documentElement.classList.add('sheet-open');
@@ -294,7 +335,11 @@
     global.requestAnimationFrame(function () {
       backdrop.classList.add('is-open');
       sheet.classList.add('is-open');
-      try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); }
+      if (opts.focusInput && sheetInput) {
+        try { sheetInput.focus({ preventScroll: true }); } catch (e) { sheetInput.focus(); }
+      } else {
+        try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); }
+      }
     });
     sheetOpen = true;
     doc.addEventListener('keydown', onSheetKeydown, true);
@@ -302,6 +347,18 @@
     FS.refreshEntitlements().then(function () {
       if (sheetOpen) { renderLicenseStatus(); renderLicenseList(); }
     }).catch(function () { /* offline: keep saved state */ });
+  }
+
+  /* Open the license sheet for a product (e.g. the card's "Activate key"
+     button): focuses the key field and shows a product-specific hint. */
+  function openLicenseSheetFor(productKey, trigger) {
+    var hint = LICENSE_HINTS[productKey] || 'Enter the license key from your Creem receipt.';
+    if (sheetOpen) {
+      setSheetMessage(hint, '');
+      if (sheetInput) { try { sheetInput.focus({ preventScroll: true }); } catch (e) { try { sheetInput.focus(); } catch (e2) { /* ignore */ } } }
+      return;
+    }
+    openSheet(trigger, { message: hint, focusInput: true });
   }
 
   function closeSheet() {
@@ -412,7 +469,14 @@
 
   function bindLicenseTriggers() {
     doc.addEventListener('click', function (e) {
-      var trigger = e.target && e.target.closest ? e.target.closest('.js-license-open') : null;
+      var target = e.target && e.target.closest ? e.target : null;
+      var forBtn = target && target.closest ? target.closest('[data-open-license]') : null;
+      if (forBtn) {
+        e.preventDefault();
+        openLicenseSheetFor(forBtn.getAttribute('data-open-license'), forBtn);
+        return;
+      }
+      var trigger = target && target.closest ? target.closest('.js-license-open') : null;
       if (!trigger) return;
       e.preventDefault();
       openSheet(trigger);
@@ -436,6 +500,7 @@
     bindLicenseTriggers();
     updateHeaderState();
     mountRecommendations();
+    appendContextToInternalLinks();
 
     var toolId = doc.body ? doc.body.getAttribute('data-tool-id') : '';
     if (toolId) FS.recordToolUse(toolId);
@@ -452,6 +517,7 @@
 
   global.FluxUI = {
     openLicenseSheet: openSheet,
+    openLicenseSheetFor: openLicenseSheetFor,
     closeLicenseSheet: closeSheet,
     mountRecommendations: mountRecommendations,
     escapeHtml: escapeHtml,
