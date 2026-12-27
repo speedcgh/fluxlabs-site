@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>QR Generator — Create QR Codes as PNG or SVG Locally | FluxLabs Tools</title>
+  <meta name="description" content="Turn any URL or text into a QR code with L/M/Q/H error correction, custom size and colours. Download PNG or SVG — generated 100% in your browser, nothing is uploaded.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/qr/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="QR Generator — Create PNG or SVG QR codes locally">
+  <meta property="og:description" content="Type a URL or text and get a QR code instantly. Choose error correction, size and colours, then download PNG or SVG. 100% local.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/qr/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="QR Generator — Create PNG or SVG codes locally">
+  <meta name="twitter:description" content="URL or text to QR code with PNG and SVG export — 100% local in your browser.">
+  <link rel="stylesheet" href="../shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "QR Generator",
+    "url": "https://getfluxlabs.com/tools/qr/",
+    "description": "Turn any URL or text into a QR code with L/M/Q/H error correction, custom size and colours, and download as PNG or SVG. Runs 100% locally in your browser.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="tool" data-tool-id="qr" data-related-product="fluxbridge">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <div class="wrap tool-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">QR Generator</span>
+    </nav>
+
+    <div class="tool-head">
+      <h1>QR Generator</h1>
+      <p class="tool-sub">Type a URL or text and get a QR code instantly. Download it as PNG or SVG. Nothing you type leaves this device.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+    </div>
+
+    <div class="qr-layout">
+      <section class="panel qr-stage" aria-label="QR preview">
+        <div class="qr-frame">
+          <canvas id="qr-canvas" class="qr-canvas" width="512" height="512" role="img" aria-label="QR code preview"></canvas>
+          <p class="qr-placeholder" id="qr-placeholder" hidden>Type a URL or any text to generate a QR code.</p>
+        </div>
+        <p class="qr-meta" id="qr-meta">Nothing to export yet</p>
+      </section>
+
+      <section class="panel qr-controls" aria-label="QR settings">
+        <div class="field">
+          <label for="qr-text">URL or text</label>
+          <textarea id="qr-text" placeholder="https://example.com or any text…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4000">https://getfluxlabs.com/tools/</textarea>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="qr-ecc-label">Error correction</span>
+          <div class="ecc-row">
+            <div class="seg" role="group" aria-labelledby="qr-ecc-label">
+              <button type="button" class="seg-btn qr-ecc-btn" data-ecc="L" aria-pressed="false">L</button>
+              <button type="button" class="seg-btn qr-ecc-btn" data-ecc="M" aria-pressed="true">M</button>
+              <button type="button" class="seg-btn qr-ecc-btn" data-ecc="Q" aria-pressed="false">Q</button>
+              <button type="button" class="seg-btn qr-ecc-btn" data-ecc="H" aria-pressed="false">H</button>
+            </div>
+            <p class="inline-note" id="qr-ecc-note">M recovers up to 15% damage</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="qr-size">PNG size</label>
+          <select id="qr-size" class="input">
+            <option value="256">256 × 256 px</option>
+            <option value="512" selected>512 × 512 px</option>
+            <option value="1024">1024 × 1024 px</option>
+            <option value="2048">2048 × 2048 px</option>
+          </select>
+        </div>
+
+        <div class="color-row">
+          <div class="color-field">
+            <label class="field-label" for="qr-fg">Foreground</label>
+            <input type="color" id="qr-fg" value="#000000">
+          </div>
+          <div class="color-field">
+            <label class="field-label" for="qr-bg">Background</label>
+            <input type="color" id="qr-bg" value="#ffffff">
+          </div>
+          <button type="button" class="icon-btn" id="qr-swap" aria-label="Swap foreground and background colors">⇄</button>
+          <button type="button" class="link-btn" id="qr-reset-colors">Reset colors</button>
+        </div>
+
+        <div class="download-row">
+          <button type="button" class="btn btn-primary" id="qr-download-png" disabled>Download PNG</button>
+          <button type="button" class="btn btn-ghost" id="qr-download-svg" disabled>Download SVG</button>
+        </div>
+        <p class="status-line" id="qr-status" role="status" aria-live="polite"></p>
+        <p class="inline-note">The QR code is generated on this device. Nothing you type is sent anywhere.</p>
+        <noscript><p class="alert">QR Generator needs JavaScript. Codes are created in your browser only.</p></noscript>
+      </section>
+    </div>
+
+    <section class="promo-card" data-recommend data-product="fluxbridge" data-rec-desc="Scan it on your phone, then share its internet with your laptop over one USB cable — FluxBridge, free to try." aria-label="Recommended FluxLabs product"></section>
+  </div>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="../shared/flux-state.js" defer></script>
+<script src="../shared/header-footer.js" defer></script>
+<script src="../vendor/qrcode.js" defer></script>
+<script src="qr.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

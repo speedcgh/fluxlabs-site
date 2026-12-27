@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>PDF Merge — Merge, Reorder &amp; Extract PDF Pages Locally | FluxLabs Tools</title>
+  <meta name="description" content="Merge multiple PDF files, reorder them and pick page ranges to extract or combine pages. Runs 100% in your browser — your PDFs are never uploaded.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/pdf-merge/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="PDF Merge — Merge and extract PDF pages locally">
+  <meta property="og:description" content="Drop PDFs, reorder them, choose page ranges like 1-3,5 and download one merged PDF. 100% local, no upload.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/pdf-merge/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PDF Merge — Merge and extract PDF pages locally">
+  <meta name="twitter:description" content="Merge multiple PDFs and extract page ranges in your browser — 100% local.">
+  <link rel="stylesheet" href="../shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PDF Merge",
+    "url": "https://getfluxlabs.com/tools/pdf-merge/",
+    "description": "Merge multiple PDF files, reorder them and choose page ranges to extract or combine pages. Runs 100% locally in your browser.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="tool" data-tool-id="pdf-merge" data-related-product="fluxbridge">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <div class="wrap tool-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">PDF Merge</span>
+    </nav>
+
+    <div class="tool-head">
+      <h1>PDF Merge</h1>
+      <p class="tool-sub">Merge PDFs, reorder files and pull out page ranges. Your files never leave this device.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+    </div>
+
+    <div class="stack">
+      <label class="dropzone" id="pdf-drop" for="pdf-file">
+        <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+        <span class="dz-inner">
+          <span class="dz-title" id="pdf-dz-title">Drop PDF files here</span>
+          <span class="dz-link" id="pdf-dz-link">or browse files</span>
+          <span class="dz-hint" id="pdf-dz-hint">Multiple PDFs supported · merged on this device</span>
+        </span>
+        <input type="file" id="pdf-file" accept=".pdf,application/pdf" multiple aria-label="Choose PDF files to merge">
+      </label>
+
+      <div class="pdf-list" id="pdf-list"></div>
+      <p class="preview-empty" id="pdf-empty">No PDFs yet — drop files above. Use Pages (e.g. 1-3,5) to extract a range from any file.</p>
+
+      <div class="action-row">
+        <button type="button" class="btn btn-primary" id="pdf-merge" disabled>Merge PDFs</button>
+        <button type="button" class="btn btn-ghost" id="pdf-clear" disabled>Clear all</button>
+      </div>
+      <p class="status-line" id="pdf-status" role="status" aria-live="polite"></p>
+      <noscript><p class="alert">PDF Merge needs JavaScript. Your PDFs are processed in the browser only.</p></noscript>
+
+      <section class="result-card" id="pdf-result" aria-live="polite" hidden>
+        <div>
+          <p class="result-title" id="pdf-result-title">Ready</p>
+          <p class="result-meta" id="pdf-result-meta"></p>
+        </div>
+        <a class="btn btn-primary btn-sm" id="pdf-result-download" href="#" download>Download .pdf</a>
+      </section>
+
+      <section class="promo-card" data-recommend data-product="fluxbridge" data-rec-desc="Working on the go? Share your phone's internet with your laptop over one USB cable — FluxBridge, free to try." aria-label="Recommended FluxLabs product"></section>
+    </div>
+  </div>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="../shared/flux-state.js" defer></script>
+<script src="../shared/header-footer.js" defer></script>
+<script src="../vendor/pdf-lib.min.js" defer></script>
+<script src="pdf-merge.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

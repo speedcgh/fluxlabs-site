@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "updated": "2026-12-27",
+  "categories": [
+    { "id": "subtitles", "label": "Subtitles" },
+    { "id": "images", "label": "Images" },
+    { "id": "pdf", "label": "PDF" },
+    { "id": "qr", "label": "QR Codes" }
+  ],
+  "tools": [
+    {
+      "id": "srt-sync",
+      "slug": "srt-sync",
+      "path": "srt-sync/",
+      "category": "subtitles",
+      "title": "SRT Sync",
+      "desc": "Shift subtitle timing",
+      "longDesc": "Shift .srt subtitle timestamps by ±ms with live preview. Runs 100% locally in your browser.",
+      "icon": "subtitles",
+      "status": "live",
+      "relatedProduct": "mirror",
+      "keywords": ["srt", "subtitle", "subtitles", "caption", "sync", "offset", "shift", "timing", "video"],
+      "added": "2026-12-27"
+    },
+    {
+      "id": "webp-compress",
+      "slug": "webp-compress",
+      "path": "webp-compress/",
+      "category": "images",
+      "title": "WebP Compress",
+      "desc": "Batch compress images",
+      "longDesc": "Convert PNG, JPG and WebP images to compressed WebP with a quality slider and max-width resize. Runs 100% locally in your browser.",
+      "icon": "image",
+      "status": "live",
+      "relatedProduct": "mirror",
+      "keywords": ["webp", "compress", "image", "png", "jpg", "jpeg", "resize", "optimize", "converter"],
+      "added": "2026-12-27"
+    },
+    {
+      "id": "pdf-merge",
+      "slug": "pdf-merge",
+      "path": "pdf-merge/",
+      "category": "pdf",
+      "title": "PDF Merge",
+      "desc": "Merge and split pages",
+      "longDesc": "Merge multiple PDFs, reorder files and pick page ranges to extract or combine. Runs 100% locally in your browser.",
+      "icon": "pdf",
+      "status": "live",
+      "relatedProduct": "fluxbridge",
+      "keywords": ["pdf", "merge", "combine", "split", "extract", "pages", "join", "reorder"],
+      "added": "2026-12-27"
+    },
+    {
+      "id": "qr",
+      "slug": "qr",
+      "path": "qr/",
+      "category": "qr",
+      "title": "QR Generator",
+      "desc": "Create PNG or SVG codes",
+      "longDesc": "Turn any URL or text into a QR code with L/M/Q/H error correction and custom size and colours. Download as PNG or SVG. Runs 100% locally in your browser.",
+      "icon": "qr",
+      "status": "live",
+      "relatedProduct": "fluxbridge",
+      "keywords": ["qr", "qrcode", "barcode", "url", "link", "png", "svg", "generator"],
+      "added": "2026-12-27"
+    }
+  ]
+}

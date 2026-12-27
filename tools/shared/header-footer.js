@@ -1,0 +1,466 @@
+/* ==========================================================================
+   FluxLabs Tools — shared header / footer / license bottom sheet
+   (tools/shared/header-footer.js)
+
+   - Injects the common header + mobile menu, footer, and the license bottom
+     sheet into every /tools/ page.
+   - Bottom sheet light dismiss: backdrop click, Escape key, close button,
+     focus restore and background scroll lock.
+   - Renders recommendation cards (data-recommend) that react to license state.
+   - Records tool usage for the hub "Recent" strip (body[data-tool-id]).
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  var doc = global.document;
+  var FS = global.FluxState;
+  if (!doc || !FS) return;
+
+  var ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+
+  var headerEl, footerEl, sheet, backdrop, sheetMessage, sheetList, sheetStatus, sheetForm, sheetInput, sheetSubmit, sheetKeydownHandler;
+  var sheetOpen = false;
+  var sheetBusy = false;
+  var lastFocused = null;
+  var menuToggle, mobileMenu;
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function headerTemplate() {
+    return '' +
+      '<div class="wrap header-inner">' +
+        '<a class="brand" href="/tools/" aria-label="FluxLabs Tools home"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
+        '<nav class="nav-desktop" aria-label="Main">' +
+          '<a class="nav-link is-active" href="/tools/" aria-current="page">Tools</a>' +
+          '<a class="nav-link" href="/">FluxBridge</a>' +
+          '<a class="nav-link" href="/mirror/">Mirror</a>' +
+          '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span>License</button>' +
+          '<a class="nav-cta" href="/#download">Download</a>' +
+        '</nav>' +
+        '<button type="button" class="menu-toggle" id="fl-menu-toggle" aria-expanded="false" aria-controls="fl-mobile-menu" aria-label="Open menu">' + ICON_MENU + '</button>' +
+      '</div>' +
+      '<nav class="mobile-menu" id="fl-mobile-menu" aria-label="Mobile" hidden>' +
+        '<a class="mm-active" href="/tools/" aria-current="page">Tools</a>' +
+        '<a href="/">FluxBridge</a>' +
+        '<a href="/mirror/">Mirror</a>' +
+        '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span>License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
+        '<a class="mm-cta" href="/#download">Download</a>' +
+      '</nav>';
+  }
+
+  function footerTemplate() {
+    return '' +
+      '<div class="wrap">' +
+        '<div class="footer-row">' +
+          '<a class="brand small" href="/tools/"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
+          '<nav class="footer-links" aria-label="FluxLabs links">' +
+            '<a href="/">FluxBridge</a>' +
+            '<a href="/mirror/">FluxLabs Mirror</a>' +
+            '<a href="/terms.html">Terms</a>' +
+            '<a href="/privacy.html">Privacy</a>' +
+            '<a href="/licenses.html">Licenses</a>' +
+            '<a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>' +
+          '</nav>' +
+        '</div>' +
+        '<p class="footer-note">© 2026 FluxLabs. All rights reserved. Tools run 100% in your browser — your files are never uploaded.</p>' +
+      '</div>';
+  }
+
+  function sheetTemplate() {
+    return '' +
+      '<div class="sheet-backdrop" id="fl-license-backdrop" hidden></div>' +
+      '<section class="sheet" id="fl-license-sheet" role="dialog" aria-modal="true" aria-labelledby="fl-license-title" tabindex="-1" hidden>' +
+        '<div class="sheet-head">' +
+          '<h2 id="fl-license-title">Licenses</h2>' +
+          '<button type="button" class="icon-btn" data-sheet-close aria-label="Close license panel">' + ICON_CLOSE + '</button>' +
+        '</div>' +
+        '<div class="sheet-body">' +
+          '<div class="license-status-grid" id="fl-license-status"></div>' +
+          '<form class="license-form" id="fl-license-form" novalidate>' +
+            '<label class="field-label" for="fl-license-key">Have a FluxBridge or FluxLabs Mirror license key?</label>' +
+            '<div class="license-form-row">' +
+              '<input id="fl-license-key" name="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX" aria-describedby="fl-license-message">' +
+              '<button type="submit" class="btn btn-primary" id="fl-license-submit">Activate</button>' +
+            '</div>' +
+            '<p class="status-line" id="fl-license-message" role="status" aria-live="polite"></p>' +
+          '</form>' +
+          '<div class="license-list" id="fl-license-list"></div>' +
+          '<p class="fineprint">Keys are checked directly with Creem\'s public license API (api.creem.io/v1/client/licenses/validate) — FluxLabs servers never receive your key, and checking a key does not use up a device activation. The key is kept only in this browser\'s localStorage. FluxLabs Tools Pro is not on sale yet: every tool here is free.</p>' +
+        '</div>' +
+      '</section>';
+  }
+
+  function statusBadgeFor(productKey) {
+    var product = FS.PRODUCTS[productKey];
+    var entry = FS.getEntitlement(productKey);
+    var active = FS.isActive(productKey);
+    if (product.available) {
+      if (active) return '<span class="badge badge-active">' + ICON_CHECK + 'Active</span>';
+      if (entry && entry.status === 'invalid') return '<span class="badge badge-warn">Needs re-check</span>';
+      return '<span class="badge">Not active</span>';
+    }
+    return '<span class="badge">Free · Pro not on sale</span>';
+  }
+
+  function renderLicenseStatus() {
+    if (!sheetStatus) return;
+    var html = '';
+    FS.PRODUCT_ORDER.forEach(function (key) {
+      var product = FS.PRODUCTS[key];
+      html += '<div class="license-status-row"><span class="ls-name">' + escapeHtml(product.name) + '</span>' + statusBadgeFor(key) + '</div>';
+    });
+    sheetStatus.innerHTML = html;
+  }
+
+  function renderLicenseList() {
+    if (!sheetList) return;
+    var items = FS.getEntitlements();
+    var keys = Object.keys(items);
+    if (!keys.length) {
+      sheetList.innerHTML = '';
+      return;
+    }
+    var html = '';
+    keys.forEach(function (key) {
+      var entry = items[key];
+      var product = FS.PRODUCTS[key];
+      var name = product ? product.name : key;
+      var active = FS.isActive(key);
+      var badge = active
+        ? '<span class="badge badge-active">' + ICON_CHECK + 'Active</span>'
+        : '<span class="badge badge-danger">' + escapeHtml(reasonLabel(entry.reason)) + '</span>';
+      var metaParts = ['Key ' + escapeHtml(FS.maskKey(entry.key))];
+      if (entry.checkedAt) metaParts.push('Checked ' + escapeHtml(FS.formatDate(new Date(entry.checkedAt).toISOString())));
+      if (entry.expiresAt) metaParts.push('Expires ' + escapeHtml(FS.formatDate(entry.expiresAt)));
+      html += '<div class="license-item">' +
+        '<div class="license-item-main">' +
+          '<div class="license-item-name">' + escapeHtml(name) + ' ' + badge + '</div>' +
+          '<div class="license-item-meta">' + metaParts.join(' · ') + '</div>' +
+        '</div>' +
+        '<button type="button" class="link-btn js-license-remove" data-product="' + escapeHtml(key) + '">Remove from this browser</button>' +
+      '</div>';
+    });
+    sheetList.innerHTML = html;
+  }
+
+  function reasonLabel(reason) {
+    switch (reason) {
+      case 'not_found': return 'Key not found';
+      case 'disabled': return 'Disabled';
+      case 'expired': return 'Expired';
+      case 'wrong_store': return 'Different store';
+      case 'product_mismatch': return 'Not a FluxLabs key';
+      case 'bad_request': return 'Rejected by Creem';
+      default: return 'Inactive';
+    }
+  }
+
+  function setSheetMessage(text, kind) {
+    if (!sheetMessage) return;
+    sheetMessage.textContent = text || '';
+    sheetMessage.className = 'status-line' + (kind ? ' is-' + kind : '');
+  }
+
+  function updateHeaderState() {
+    var anyActive = FS.getActiveProducts().length > 0;
+    var dots = doc.querySelectorAll('.js-license-dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('has-active', anyActive);
+    }
+    var btn = doc.getElementById('fl-license-btn');
+    if (btn) {
+      var label = anyActive ? 'License — active product on this browser' : 'License — none active';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
+  }
+
+  /* ---------------------------------------------------- Recommendation card */
+
+  function otherProduct(key) {
+    var order = ['fluxbridge', 'mirror'];
+    return key === 'fluxbridge' ? 'mirror' : 'fluxbridge';
+  }
+
+  function productNameWithBadge(key) {
+    var product = FS.PRODUCTS[key];
+    var active = FS.isActive(key);
+    return escapeHtml(product.name) + (active ? ' <span class="badge badge-active">' + ICON_CHECK + 'Active</span>' : '');
+  }
+
+  function renderRecommendation(el) {
+    var primaryKey = el.getAttribute('data-product');
+    if (!FS.PRODUCTS[primaryKey] || !FS.PRODUCTS[primaryKey].available) primaryKey = 'mirror';
+    var secondaryKey = otherProduct(primaryKey);
+    var primary = FS.PRODUCTS[primaryKey];
+    var secondary = FS.PRODUCTS[secondaryKey];
+    var customDesc = el.getAttribute('data-rec-desc') || '';
+    var primaryActive = FS.isActive(primaryKey);
+    var secondaryActive = FS.isActive(secondaryKey);
+
+    var title = productNameWithBadge(primaryKey) + ' <span class="rec-sep" aria-hidden="true">·</span> ' + productNameWithBadge(secondaryKey);
+    var desc;
+    var actions = '';
+
+    if (primaryActive && secondaryActive) {
+      desc = 'You own both FluxBridge and FluxLabs Mirror — thanks for supporting FluxLabs.';
+      actions = '<button type="button" class="btn btn-ghost btn-sm js-license-open" aria-haspopup="dialog">Manage licenses</button>';
+    } else if (primaryActive) {
+      desc = 'You already have ' + primary.name + ' active on this browser — thanks for supporting FluxLabs.';
+      actions = '<a class="promo-link" href="' + primary.url + '">Open ' + escapeHtml(primary.name) + ' →</a>' +
+        '<a class="btn btn-ghost btn-sm" href="' + secondary.url + '">' + escapeHtml(secondary.name) + '</a>';
+    } else {
+      desc = customDesc || primary.recDesc;
+      actions = '<a class="promo-link" href="' + primary.url + '">Explore →</a>';
+      if (!secondaryActive) {
+        actions += '<a class="promo-link" href="' + secondary.url + '">' + escapeHtml(secondary.name) + '</a>';
+      }
+    }
+
+    el.innerHTML = '' +
+      '<div class="promo-main">' +
+        '<p class="promo-title">' + title + '</p>' +
+        '<p class="promo-desc">' + escapeHtml(desc) + '</p>' +
+      '</div>' +
+      '<div class="promo-actions">' + actions + '</div>';
+  }
+
+  function mountRecommendations() {
+    var nodes = doc.querySelectorAll('[data-recommend]');
+    for (var i = 0; i < nodes.length; i++) renderRecommendation(nodes[i]);
+  }
+
+  /* ----------------------------------------------------------- Bottom sheet */
+
+  function collectFocusable() {
+    if (!sheet) return [];
+    var nodes = sheet.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    var list = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.disabled || n.hidden) continue;
+      var rect = n.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      list.push(n);
+    }
+    return list;
+  }
+
+  function onSheetKeydown(e) {
+    if (!sheetOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var focusable = collectFocusable();
+    if (!focusable.length) { e.preventDefault(); sheet.focus(); return; }
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    var active = doc.activeElement;
+    if (e.shiftKey) {
+      if (active === first || active === sheet || !sheet.contains(active)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openSheet(trigger) {
+    if (sheetOpen || !sheet) return;
+    lastFocused = trigger || doc.activeElement;
+    closeMobileMenu(false);
+    renderLicenseStatus();
+    renderLicenseList();
+    setSheetMessage('', '');
+    backdrop.hidden = false;
+    sheet.hidden = false;
+    doc.documentElement.classList.add('sheet-open');
+    // next frame so the transition runs
+    global.requestAnimationFrame(function () {
+      backdrop.classList.add('is-open');
+      sheet.classList.add('is-open');
+      try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); }
+    });
+    sheetOpen = true;
+    doc.addEventListener('keydown', onSheetKeydown, true);
+    // Silently re-check saved keys (max once a day per key).
+    FS.refreshEntitlements().then(function () {
+      if (sheetOpen) { renderLicenseStatus(); renderLicenseList(); }
+    }).catch(function () { /* offline: keep saved state */ });
+  }
+
+  function closeSheet() {
+    if (!sheetOpen || !sheet) return;
+    sheetOpen = false;
+    doc.removeEventListener('keydown', onSheetKeydown, true);
+    backdrop.classList.remove('is-open');
+    sheet.classList.remove('is-open');
+    doc.documentElement.classList.remove('sheet-open');
+    global.setTimeout(function () {
+      if (sheetOpen) return;
+      backdrop.hidden = true;
+      sheet.hidden = true;
+    }, 210);
+    if (lastFocused && typeof lastFocused.focus === 'function' && doc.contains(lastFocused)) {
+      try { lastFocused.focus({ preventScroll: true }); } catch (e) { lastFocused.focus(); }
+    }
+  }
+
+  function bindSheet() {
+    backdrop = doc.getElementById('fl-license-backdrop');
+    sheet = doc.getElementById('fl-license-sheet');
+    sheetMessage = doc.getElementById('fl-license-message');
+    sheetList = doc.getElementById('fl-license-list');
+    sheetStatus = doc.getElementById('fl-license-status');
+    sheetForm = doc.getElementById('fl-license-form');
+    sheetInput = doc.getElementById('fl-license-key');
+    sheetSubmit = doc.getElementById('fl-license-submit');
+    if (!sheet) return;
+
+    backdrop.addEventListener('click', function () { closeSheet(); });
+    var closeBtn = sheet.querySelector('[data-sheet-close]');
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeSheet(); });
+
+    sheet.addEventListener('click', function (e) {
+      var removeBtn = e.target && e.target.closest ? e.target.closest('.js-license-remove') : null;
+      if (removeBtn) {
+        var productKey = removeBtn.getAttribute('data-product');
+        FS.removeLicense(productKey);
+        renderLicenseStatus();
+        renderLicenseList();
+        setSheetMessage('Removed the saved license from this browser.', '');
+      }
+    });
+
+    sheetForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sheetBusy) return;
+      var raw = sheetInput.value;
+      if (!FS.normalizeKey(raw)) {
+        setSheetMessage('Enter the license key from your Creem receipt.', 'error');
+        sheetInput.focus();
+        return;
+      }
+      sheetBusy = true;
+      sheetSubmit.disabled = true;
+      sheetSubmit.textContent = 'Checking…';
+      setSheetMessage('Checking the key with Creem…', '');
+      FS.activateLicense(raw).then(function (res) {
+        sheetBusy = false;
+        sheetSubmit.disabled = false;
+        sheetSubmit.textContent = 'Activate';
+        if (res.ok) {
+          sheetInput.value = '';
+          setSheetMessage(res.name + ' is active on this browser. Its purchase prompts are now hidden and marked Active.', 'ok');
+        } else {
+          setSheetMessage(res.message, 'error');
+        }
+        renderLicenseStatus();
+        renderLicenseList();
+      }).catch(function () {
+        sheetBusy = false;
+        sheetSubmit.disabled = false;
+        sheetSubmit.textContent = 'Activate';
+        setSheetMessage('Could not verify that key. Check your connection and try again.', 'error');
+      });
+    });
+  }
+
+  /* -------------------------------------------------------------- Mobile menu */
+
+  function closeMobileMenu(restoreFocus) {
+    if (!mobileMenu || mobileMenu.hidden) return;
+    mobileMenu.hidden = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open menu');
+    if (restoreFocus) menuToggle.focus();
+  }
+
+  function bindMenu() {
+    menuToggle = doc.getElementById('fl-menu-toggle');
+    mobileMenu = doc.getElementById('fl-mobile-menu');
+    if (!menuToggle || !mobileMenu) return;
+    menuToggle.addEventListener('click', function () {
+      var open = mobileMenu.hidden;
+      mobileMenu.hidden = !open;
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+    doc.addEventListener('click', function (e) {
+      if (mobileMenu.hidden) return;
+      if (!headerEl.contains(e.target)) closeMobileMenu(false);
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !mobileMenu.hidden) closeMobileMenu(true);
+    });
+  }
+
+  function bindLicenseTriggers() {
+    doc.addEventListener('click', function (e) {
+      var trigger = e.target && e.target.closest ? e.target.closest('.js-license-open') : null;
+      if (!trigger) return;
+      e.preventDefault();
+      openSheet(trigger);
+    });
+  }
+
+  /* -------------------------------------------------------------------- Init */
+
+  function init() {
+    headerEl = doc.getElementById('fl-header');
+    footerEl = doc.getElementById('fl-footer');
+    if (headerEl) headerEl.innerHTML = headerTemplate();
+    if (footerEl) footerEl.innerHTML = footerTemplate();
+    if (!doc.getElementById('fl-license-sheet')) {
+      var holder = doc.createElement('div');
+      holder.innerHTML = sheetTemplate();
+      while (holder.firstChild) doc.body.appendChild(holder.firstChild);
+    }
+    bindSheet();
+    bindMenu();
+    bindLicenseTriggers();
+    updateHeaderState();
+    mountRecommendations();
+
+    var toolId = doc.body ? doc.body.getAttribute('data-tool-id') : '';
+    if (toolId) FS.recordToolUse(toolId);
+
+    global.addEventListener('fluxlabs:statechange', function () {
+      updateHeaderState();
+      mountRecommendations();
+      if (sheetOpen) { renderLicenseStatus(); renderLicenseList(); }
+    });
+
+    // Auto-refresh saved licenses when they are older than a day (or on first load).
+    FS.refreshEntitlements().catch(function () { /* offline — keep last known state */ });
+  }
+
+  global.FluxUI = {
+    openLicenseSheet: openSheet,
+    closeLicenseSheet: closeSheet,
+    mountRecommendations: mountRecommendations,
+    escapeHtml: escapeHtml,
+    ICON_CHECK: ICON_CHECK
+  };
+
+  if (doc.readyState === 'loading') {
+    doc.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

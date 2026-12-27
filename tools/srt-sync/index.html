@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>SRT Sync — Shift .srt Subtitle Timing Locally | FluxLabs Tools</title>
+  <meta name="description" content="Shift .srt subtitle timestamps by ±ms with a live preview and instant download. Runs 100% in your browser — your subtitle file is never uploaded.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/srt-sync/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="SRT Sync — Shift subtitle timing locally">
+  <meta property="og:description" content="Shift .srt subtitle timing by ±500ms, ±100ms or an exact value with live preview. 100% local, no upload.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/srt-sync/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SRT Sync — Shift subtitle timing locally">
+  <meta name="twitter:description" content="Shift .srt subtitle timing by ±ms with live preview — 100% local in your browser.">
+  <link rel="stylesheet" href="../shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SRT Sync",
+    "url": "https://getfluxlabs.com/tools/srt-sync/",
+    "description": "Shift .srt subtitle timestamps by ± milliseconds with live preview and download. Runs 100% locally in your browser.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="tool" data-tool-id="srt-sync" data-related-product="mirror">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <div class="wrap tool-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">SRT Sync</span>
+    </nav>
+
+    <div class="tool-head">
+      <h1>SRT Sync</h1>
+      <p class="tool-sub">Shift subtitle timings locally. Your file never leaves this device.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+    </div>
+
+    <div class="tool-layout">
+      <section class="panel" aria-label="SRT timing controls">
+        <label class="dropzone" id="srt-drop" for="srt-file">
+          <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
+          <span class="dz-inner">
+            <span class="dz-title" id="srt-dz-title">Drop your .srt file here</span>
+            <span class="dz-link" id="srt-dz-link">or browse files</span>
+            <span class="dz-hint" id="srt-dz-hint">Works offline · nothing is uploaded</span>
+          </span>
+          <input type="file" id="srt-file" accept=".srt,.txt,application/x-subrip,text/plain" aria-label="Choose an .srt subtitle file">
+        </label>
+
+        <div class="offset-block">
+          <p class="field-label" id="srt-offset-label">Time offset</p>
+          <div class="offset-row">
+            <button type="button" class="icon-btn" id="srt-step-down" aria-label="Decrease offset by 100 milliseconds">−</button>
+            <output class="offset-value" id="srt-offset-display" aria-live="polite" aria-labelledby="srt-offset-label">0 ms</output>
+            <button type="button" class="icon-btn" id="srt-step-up" aria-label="Increase offset by 100 milliseconds">+</button>
+          </div>
+          <div class="presets" role="group" aria-label="Offset presets">
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="-500">-500ms</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="-100">-100ms</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="100">+100ms</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="500">+500ms</button>
+          </div>
+          <div class="custom-offset">
+            <label class="visually-hidden" for="srt-custom-input">Set exact offset in milliseconds</label>
+            <input id="srt-custom-input" class="input" type="number" inputmode="numeric" step="1" placeholder="Exact ms, e.g. -250">
+            <button type="button" class="btn btn-ghost btn-sm" id="srt-apply-custom">Apply</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="srt-download" disabled>Download .srt</button>
+          <button type="button" class="btn btn-ghost" id="srt-reset" disabled>Reset</button>
+        </div>
+        <p class="status-line mt-12" id="srt-status" role="status" aria-live="polite"></p>
+        <noscript><p class="alert mt-12">SRT Sync needs JavaScript. Your file is processed in the browser only.</p></noscript>
+      </section>
+
+      <div class="tool-side">
+        <section class="panel" aria-label="Live preview">
+          <div class="panel-head">
+            <h2 class="panel-title">Live preview</h2>
+            <p class="panel-note" id="srt-preview-count">No file loaded</p>
+          </div>
+          <div class="preview-scroll">
+            <table class="cue-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Start</th>
+                  <th scope="col">End</th>
+                  <th scope="col">Subtitle</th>
+                </tr>
+              </thead>
+              <tbody id="srt-preview-body"></tbody>
+            </table>
+            <p class="preview-empty" id="srt-preview-empty">Drop a .srt file to preview its cues here.</p>
+          </div>
+        </section>
+
+        <section class="promo-card" data-recommend data-product="mirror" data-rec-desc="Mirror your Android on PC over USB to check subtitles live — free." aria-label="Recommended FluxLabs product"></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="../shared/flux-state.js" defer></script>
+<script src="../shared/header-footer.js" defer></script>
+<script src="srt-sync.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

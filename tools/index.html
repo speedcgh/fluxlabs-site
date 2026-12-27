@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>FluxLabs Tools — Free Local Web Tools That Never Upload Your Files</title>
+  <meta name="description" content="Free browser tools that never upload your files: shift SRT subtitle timing, compress images to WebP, merge or extract PDF pages, and generate QR codes — all 100% local.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="FluxLabs Tools — Free tools that never upload your files">
+  <meta property="og:description" content="SRT sync, WebP compression, PDF merge and QR codes — all in your browser. Your files never leave this device.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FluxLabs Tools — Free tools that never upload your files">
+  <meta name="twitter:description" content="SRT sync, WebP compression, PDF merge and QR codes — all 100% local in your browser.">
+  <link rel="stylesheet" href="shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "FluxLabs Tools",
+    "url": "https://getfluxlabs.com/tools/",
+    "description": "Free local browser tools that never upload your files: SRT subtitle sync, WebP image compression, PDF merge and QR code generator.",
+    "isPartOf": { "@type": "WebSite", "name": "FluxLabs", "url": "https://getfluxlabs.com/" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="hub">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">FREE LOCAL WEB TOOLS</p>
+      <h1>Free tools that never upload your files.</h1>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <p class="hero-lead">SRT sync, WebP compression, PDF merge and QR codes — all in your browser. Every file stays on this device.</p>
+    </div>
+  </section>
+
+  <section class="hub-section" aria-label="FluxLabs Tools">
+    <div class="wrap">
+      <div class="hub-toolbar">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <label class="visually-hidden" for="tool-search">Search tools</label>
+          <input id="tool-search" type="search" placeholder="Search tools…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>✕</button>
+        </div>
+        <p class="hub-count" id="hub-count" role="status" aria-live="polite">Loading tools…</p>
+      </div>
+
+      <div class="recent-block" id="recent-block" hidden></div>
+
+      <div class="chips" id="category-chips" role="group" aria-label="Filter by category"></div>
+
+      <div class="hub-subrow">
+        <p id="hub-filter-note">Select one or more categories to narrow the list.</p>
+        <button type="button" class="link-btn" id="clear-filters" hidden>Clear filters</button>
+      </div>
+
+      <div class="tool-grid" id="tool-grid"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p id="empty-text">No tools match your search.</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="empty-clear">Clear filters</button>
+      </div>
+
+      <noscript>
+        <p class="alert">FluxLabs Tools needs JavaScript for search and filtering. Direct links: <a href="/tools/srt-sync/">SRT Sync</a> · <a href="/tools/webp-compress/">WebP Compress</a> · <a href="/tools/pdf-merge/">PDF Merge</a> · <a href="/tools/qr/">QR Generator</a></p>
+      </noscript>
+
+      <div class="license-strip" id="license-strip" aria-label="Your FluxLabs licenses"></div>
+
+      <section class="promo-card" id="promo-line" aria-label="FluxLabs products"></section>
+    </div>
+  </section>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="shared/flux-state.js" defer></script>
+<script src="shared/header-footer.js" defer></script>
+<script src="hub.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
