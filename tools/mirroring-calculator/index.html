@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>Screen Mirroring Fit &amp; Bitrate Planner — Black Bars, scrcpy --max-size &amp; GB per Hour | FluxLabs Tools</title>
+  <meta name="description" content="Auto-detect your PC display and pick a phone, tablet or Android TV resolution to see the black bars (letterbox / pillarbox), an 8-px aligned scrcpy --max-size, the bitrate guide and GB per hour. Runs 100% locally in your browser — no upload.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/mirroring-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="Screen Mirroring Fit &amp; Bitrate Planner — black bars, --max-size and data use">
+  <meta property="og:description" content="Read this PC's display, choose a device resolution and see the letterbox / pillarbox bars, an 8-px aligned --max-size, the bitrate guide and GB per hour for screen mirroring.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/mirroring-calculator/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Screen Mirroring Fit &amp; Bitrate Planner">
+  <meta name="twitter:description" content="See black bars, --max-size, bitrate and GB per hour for screen mirroring — free in your browser, 100% local.">
+  <link rel="stylesheet" href="../shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Screen Mirroring Fit & Bitrate Planner",
+    "url": "https://getfluxlabs.com/tools/mirroring-calculator/",
+    "description": "Auto-detect a PC display and a phone, tablet or Android TV resolution to calculate letterbox and pillarbox bars, an 8-px aligned scrcpy --max-size, the bitrate guide and GB per hour. Runs 100% locally in the browser.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="tool" data-tool-id="mirroring-calculator" data-related-product="mirror">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <div class="wrap tool-page tool-page-mrp">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Mirroring Planner</span>
+    </nav>
+
+    <div class="tool-head">
+      <h1>Screen Mirroring Fit &amp; Bitrate Planner</h1>
+      <p class="tool-sub">Read this PC's display, pick your phone, tablet or Android TV resolution, and see the black bars, an 8-px aligned <code>--max-size</code>, the bitrate guide and the data use per hour — all in one screen.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <p class="privacy-note">Reads only <code>window.screen</code>, <code>devicePixelRatio</code>, your browser window size and <code>requestAnimationFrame</code> timing (120 frames, only when you press the refresh-rate button). Nothing is sent anywhere and the screen itself is never captured — every calculation runs in this browser.</p>
+    </div>
+
+    <div class="tool-layout mrp-layout">
+      <div class="mrp-stack">
+
+        <section class="panel" aria-labelledby="mrp-pc-title">
+          <div class="panel-head">
+            <h2 class="panel-title mrp-step-title" id="mrp-pc-title"><span class="mrp-step-num" aria-hidden="true">1</span>Your PC display</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="mrp-detect-hz">Detect refresh rate</button>
+          </div>
+          <div class="mrp-chips" id="mrp-pc-chips" aria-live="polite"></div>
+          <p class="status-line mt-8" id="mrp-pc-status" role="status" aria-live="polite"></p>
+          <p class="panel-note mt-8" id="mrp-hz-status" role="status" aria-live="polite"></p>
+
+          <div class="mrp-subhead">
+            <span class="field-label">Display size used for the fit preview (px)</span>
+          </div>
+          <div class="mrp-grid-2">
+            <div class="field">
+              <label for="mrp-pc-w">Display width (px)</label>
+              <input type="number" id="mrp-pc-w" inputmode="numeric" min="320" max="7680" step="1" value="1280" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="mrp-pc-h">Display height (px)</label>
+              <input type="number" id="mrp-pc-h" inputmode="numeric" min="240" max="7680" step="1" value="800" autocomplete="off">
+            </div>
+          </div>
+          <div class="mrp-copy-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="mrp-redetect">Use detected values</button>
+            <p class="panel-note">Detected values come from <code>screen.width × devicePixelRatio</code>; edit them if you use a different monitor.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="mrp-dev-title">
+          <div class="panel-head">
+            <h2 class="panel-title mrp-step-title" id="mrp-dev-title"><span class="mrp-step-num" aria-hidden="true">2</span>Device resolution</h2>
+            <div class="seg" id="mrp-orient" role="group" aria-label="Device orientation">
+              <button type="button" class="seg-btn" data-orient="portrait" aria-pressed="true">Portrait</button>
+              <button type="button" class="seg-btn" data-orient="landscape" aria-pressed="false">Landscape</button>
+            </div>
+          </div>
+          <div id="mrp-presets"></div>
+          <div class="mrp-subhead">
+            <span class="field-label">Custom device resolution (px)</span>
+          </div>
+          <div class="mrp-grid-2">
+            <div class="field">
+              <label for="mrp-dev-w">Device width (px)</label>
+              <input type="number" id="mrp-dev-w" inputmode="numeric" min="240" max="7680" step="1" value="1080" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="mrp-dev-h">Device height (px)</label>
+              <input type="number" id="mrp-dev-h" inputmode="numeric" min="240" max="7680" step="1" value="2400" autocomplete="off">
+            </div>
+          </div>
+          <p class="panel-note mt-8" id="mrp-dev-note"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="mrp-preview-title">
+          <div class="panel-head">
+            <h2 class="panel-title mrp-step-title" id="mrp-preview-title"><span class="mrp-step-num" aria-hidden="true">3</span>Fit preview — black bars</h2>
+            <div class="seg" id="mrp-mode" role="group" aria-label="Fit mode">
+              <button type="button" class="seg-btn" data-mode="fit" aria-pressed="true">Fit · letterbox (default)</button>
+              <button type="button" class="seg-btn" data-mode="fill" aria-pressed="false">Fill · crop edges</button>
+            </div>
+          </div>
+          <p class="panel-note" id="mrp-stage-target"></p>
+          <div class="mrp-stage-wrap" id="mrp-stage-wrap">
+            <div class="mrp-stage" id="mrp-stage" role="img" aria-label="Preview of the device video inside the PC display with black bars">
+              <div class="mrp-content" id="mrp-content"><span class="mrp-content-label" id="mrp-content-label"></span></div>
+            </div>
+          </div>
+          <p class="mrp-verdict" id="mrp-fit-verdict" role="status" aria-live="polite"></p>
+          <div class="mrp-metrics">
+            <div class="mrp-metric">
+              <span class="mrp-metric-label">Letterbox · top &amp; bottom</span>
+              <span class="mrp-metric-value" id="mrp-m-letterbox">0 px</span>
+              <span class="mrp-metric-sub" id="mrp-m-letterbox-sub">0.0% of height · each</span>
+            </div>
+            <div class="mrp-metric">
+              <span class="mrp-metric-label">Pillarbox · left &amp; right</span>
+              <span class="mrp-metric-value" id="mrp-m-pillarbox">0 px</span>
+              <span class="mrp-metric-sub" id="mrp-m-pillarbox-sub">0.0% of width · each</span>
+            </div>
+            <div class="mrp-metric">
+              <span class="mrp-metric-label">Filled area</span>
+              <span class="mrp-metric-value" id="mrp-m-fill">0%</span>
+              <span class="mrp-metric-sub" id="mrp-m-fill-sub">of the display</span>
+            </div>
+            <div class="mrp-metric">
+              <span class="mrp-metric-label">Displayed scale</span>
+              <span class="mrp-metric-value" id="mrp-m-scale">100%</span>
+              <span class="mrp-metric-sub" id="mrp-m-scale-sub">video → screen</span>
+            </div>
+          </div>
+          <p class="panel-note mt-8">The darker area around the video is the black bar area. scrcpy's default render fit is <code>letterbox</code> (keep the aspect ratio); <code>fill</code> here stands for stretching/cropping the video to cover the display.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="mrp-settings-title">
+          <div class="panel-head">
+            <h2 class="panel-title mrp-step-title" id="mrp-settings-title"><span class="mrp-step-num" aria-hidden="true">4</span>scrcpy settings &amp; data use</h2>
+          </div>
+
+          <span class="field-label" id="mrp-max-label">Video size limit — scrcpy <code>--max-size</code> (multiples of 8)</span>
+          <div class="mrp-chips" id="mrp-max-chips" role="group" aria-labelledby="mrp-max-label">
+            <button type="button" class="chip" id="mrp-max-rec" data-max="rec" aria-pressed="true">Recommended: 1080</button>
+            <button type="button" class="chip" data-max="0" aria-pressed="false">Native (no limit)</button>
+            <button type="button" class="chip" data-max="1024" aria-pressed="false">1024</button>
+            <button type="button" class="chip" data-max="1280" aria-pressed="false">1280</button>
+            <button type="button" class="chip" data-max="1440" aria-pressed="false">1440</button>
+            <button type="button" class="chip" data-max="1920" aria-pressed="false">1920</button>
+          </div>
+          <div class="mrp-grid-2 mt-10">
+            <div class="field">
+              <label for="mrp-max-custom">Custom --max-size (empty = native)</label>
+              <input type="number" id="mrp-max-custom" inputmode="numeric" min="0" max="7680" step="8" placeholder="e.g. 1080" autocomplete="off">
+            </div>
+            <div class="mrp-out">
+              <span class="field-label">Video sent</span>
+              <span class="mrp-out-value" id="mrp-video-size">—</span>
+            </div>
+          </div>
+          <p class="panel-note mt-8" id="mrp-video-note"></p>
+
+          <div class="mrp-subhead">
+            <span class="field-label">Connection</span>
+          </div>
+          <div class="mrp-copy-row">
+            <div class="seg" id="mrp-conn" role="group" aria-label="Connection type">
+              <button type="button" class="seg-btn" data-conn="usb" aria-pressed="true">USB cable</button>
+              <button type="button" class="seg-btn" data-conn="wifi" aria-pressed="false">Wi-Fi (wireless)</button>
+            </div>
+            <p class="panel-note mrp-guide" id="mrp-bitrate-guide"></p>
+          </div>
+
+          <div class="mrp-subhead">
+            <span class="field-label">Video bitrate (scrcpy default 8 Mbps)</span>
+          </div>
+          <div class="mrp-bitrate-row">
+            <input type="range" id="mrp-bitrate-range" min="1" max="24" step="0.5" value="8" aria-label="Video bitrate slider in Mbps">
+            <div class="field mrp-bitrate-num">
+              <label for="mrp-bitrate">Mbps</label>
+              <input type="number" id="mrp-bitrate" inputmode="decimal" min="1" max="24" step="0.5" value="8" autocomplete="off">
+            </div>
+          </div>
+          <button type="button" class="mrp-toggle" id="mrp-audio" aria-pressed="true"><span class="mrp-toggle-box" aria-hidden="true"></span>Include audio — scrcpy default 128 kbps</button>
+
+          <div class="mrp-metrics mrp-metrics-2">
+            <div class="mrp-metric">
+              <span class="mrp-metric-label">Data per hour</span>
+              <span class="mrp-metric-value" id="mrp-data-hour">—</span>
+              <span class="mrp-metric-sub" id="mrp-data-note"></span>
+            </div>
+            <div class="mrp-metric">
+              <span class="mrp-metric-label">Data per minute</span>
+              <span class="mrp-metric-value" id="mrp-data-min">—</span>
+              <span class="mrp-metric-sub">Same Wi-Fi or USB: 0 mobile data</span>
+            </div>
+          </div>
+          <p class="panel-note mt-8">Data use matters only when the stream crosses a mobile data connection (hotspot, tethering or remote). Mirroring over USB or the same Wi-Fi / LAN does not spend mobile data.</p>
+
+          <span class="field-label mrp-cmd-label">Recommended command</span>
+          <code class="mrp-command" id="mrp-command">scrcpy</code>
+          <div class="mrp-copy-row">
+            <button type="button" class="btn btn-primary" id="mrp-copy">Copy settings</button>
+            <p class="status-line" id="mrp-copy-status" role="status" aria-live="polite"></p>
+          </div>
+          <noscript><p class="alert mt-12">This planner needs JavaScript. All calculations run in your browser — nothing is uploaded.</p></noscript>
+        </section>
+      </div>
+
+      <div class="tool-side mrp-side">
+        <section class="panel" aria-label="How this planner calculates">
+          <h2 class="panel-title">How this planner calculates</h2>
+          <ul class="mrp-how-list">
+            <li><strong>Your PC display</strong> — <code>screen.width × devicePixelRatio</code> gives the physical size used for the fit preview (1920×1080 at 125% scaling becomes 1920×1080). Edit the numbers to test another monitor.</li>
+            <li><strong>Refresh rate</strong> — <code>requestAnimationFrame</code> is sampled for 120 frames; the median frame interval gives Hz (snapped to 60 / 90 / 120 / 144 when within 4%).</li>
+            <li><strong>--max-size</strong> — limits both sides; the other side keeps the aspect ratio (1920×1080 with <code>--max-size=1024</code> → 1024×576). The recommended value is the largest multiple of 8 whose video fits your PC display — or native when the device already fits.</li>
+            <li><strong>8-px alignment</strong> — scrcpy rounds the video size to the encoder's alignment; this planner uses 8 px (scrcpy <code>--min-size-alignment=8</code> forces it).</li>
+            <li><strong>Bitrate</strong> — scrcpy's defaults are 8 Mbps video and 128 kbps audio. Guides: USB 8–16 Mbps, Wi-Fi 2–8 Mbps, 30 / 60 / 120 fps — rules of thumb, not measurements.</li>
+            <li><strong>Data</strong> — GB/h = total Mbps × 0.45 (8 Mbps + 128 kbps → 3.66 GB/h).</li>
+          </ul>
+        </section>
+        <section class="panel" aria-label="Defaults and sources">
+          <h2 class="panel-title">Defaults &amp; sources</h2>
+          <ul class="mrp-how-list">
+            <li>scrcpy video docs — default 8 Mbps, <code>--max-size</code> example 1920×1080 → 1024×576, alignment rules. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/video.md" rel="noopener noreferrer" target="_blank">video.md</a></li>
+            <li>scrcpy window docs — default render fit <code>letterbox</code>. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/window.md" rel="noopener noreferrer" target="_blank">window.md</a></li>
+            <li>scrcpy audio docs — default audio bit rate 128 kbps. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md" rel="noopener noreferrer" target="_blank">audio.md</a></li>
+            <li>MDN — <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen" rel="noopener noreferrer" target="_blank">Screen API</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" rel="noopener noreferrer" target="_blank">requestAnimationFrame</a>.</li>
+          </ul>
+          <p class="panel-note mt-8">Bitrate ranges are community guidance; the real values depend on your encoder, cable and Wi-Fi.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="tool-below">
+      <section class="promo-card mrp-promo" id="mrp-promo" data-recommend data-product="mirror" data-rec-desc="These are the settings FluxLabs Mirror uses — mirror and control your Android phone, tablet, or Android TV on Windows in one click. Free to try." data-rec-cta="Try FluxLabs Mirror free →" aria-label="Recommended FluxLabs product"></section>
+
+      <section class="panel more-tools" aria-labelledby="more-tools-title">
+        <div class="more-tools-head">
+          <h2 class="panel-title" id="more-tools-title">More free FluxLabs tools</h2>
+          <a class="promo-link" href="/tools/">All free FluxLabs tools →</a>
+        </div>
+        <ul class="more-tools-list">
+          <li><a href="/tools/tethering-speed-test/"><strong>USB vs Wi-Fi Tethering Speed Test</strong><span>Compare hotspot vs USB speed, ping and jitter</span></a></li>
+          <li><a href="/tools/usb-tethering-check/"><strong>USB Tethering Check</strong><span>Diagnose DNS vs internet when tethering fails</span></a></li>
+          <li><a href="/tools/srt-sync/"><strong>SRT Sync</strong><span>Shift .srt subtitle timing locally</span></a></li>
+          <li><a href="/tools/webp-compress/"><strong>WebP Compress</strong><span>Batch compress PNG, JPG and WebP images</span></a></li>
+          <li><a href="/tools/pdf-merge/"><strong>PDF Merge</strong><span>Merge, reorder and extract PDF pages</span></a></li>
+          <li><a href="/tools/qr/"><strong>QR Generator</strong><span>Create QR codes as PNG or SVG</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="../shared/flux-state.js" defer></script>
+<script src="../shared/header-footer.js" defer></script>
+<script src="mirroring-calculator.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -6,7 +6,8 @@
     { "id": "images", "label": "Images" },
     { "id": "pdf", "label": "PDF" },
     { "id": "qr", "label": "QR Codes" },
-    { "id": "network", "label": "Network" }
+    { "id": "network", "label": "Network" },
+    { "id": "display", "label": "Display" }
   ],
   "tools": [
     {
@@ -91,6 +92,20 @@
       "status": "live",
       "relatedProduct": "fluxbridge",
       "keywords": ["usb", "tethering", "wifi", "hotspot", "speed", "test", "speedtest", "ping", "jitter", "compare", "mbps", "network", "fluxbridge"],
+      "added": "2026-12-28"
+    },
+    {
+      "id": "mirroring-calculator",
+      "slug": "mirroring-calculator",
+      "path": "mirroring-calculator/",
+      "category": "display",
+      "title": "Screen Mirroring Fit & Bitrate Planner",
+      "desc": "Black bars, --max-size and GB/h",
+      "longDesc": "Auto-detect your PC display and a phone, tablet or Android TV resolution to see letterbox and pillarbox bars, an 8-px aligned scrcpy --max-size, the bitrate guide and GB per hour. Runs 100% locally in your browser.",
+      "icon": "display",
+      "status": "live",
+      "relatedProduct": "mirror",
+      "keywords": ["screen", "mirroring", "mirror", "aspect", "ratio", "letterbox", "pillarbox", "black", "bars", "scrcpy", "max-size", "bitrate", "data", "gb", "display", "android", "tv", "tablet", "resolution", "1080p", "1440p"],
       "added": "2026-12-28"
     }
   ]
