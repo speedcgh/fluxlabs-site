@@ -20,12 +20,14 @@
   var ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  var ICON_WARN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
 
   var headerEl, footerEl, sheet, backdrop, sheetMessage, sheetList, sheetStatus, sheetForm, sheetInput, sheetSubmit, sheetKeydownHandler;
   var sheetOpen = false;
   var sheetBusy = false;
   var lastFocused = null;
   var menuToggle, mobileMenu;
+  var toastEl = null, toastTimer = null;
 
   var LICENSE_HINTS = {
     fluxbridge: 'Enter your FluxBridge license key from your Creem receipt.',
@@ -84,7 +86,7 @@
           '<a class="nav-link is-active" href="/tools/" aria-current="page">Tools</a>' +
           '<a class="nav-link" href="/">FluxBridge</a>' +
           '<a class="nav-link" href="/mirror/">Mirror</a>' +
-          '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span>License</button>' +
+          '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span><span class="license-label js-license-label">License</span></button>' +
           '<a class="nav-cta" href="/#download">Download</a>' +
         '</nav>' +
         '<button type="button" class="menu-toggle" id="fl-menu-toggle" aria-expanded="false" aria-controls="fl-mobile-menu" aria-label="Open menu">' + ICON_MENU + '</button>' +
@@ -93,7 +95,7 @@
         '<a class="mm-active" href="/tools/" aria-current="page">Tools</a>' +
         '<a href="/">FluxBridge</a>' +
         '<a href="/mirror/">Mirror</a>' +
-        '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span>License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
+        '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-label js-license-label">License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
         '<a class="mm-cta" href="/#download">Download</a>' +
       '</nav>';
   }
@@ -145,9 +147,9 @@
     var entry = FS.getEntitlement(productKey);
     var active = FS.isActive(productKey);
     if (product.available) {
-      if (active) return '<span class="badge badge-active">' + ICON_CHECK + 'Active</span>';
-      if (entry && entry.status === 'invalid') return '<span class="badge badge-warn">Needs re-check</span>';
-      return '<span class="badge">Not active</span>';
+      if (active) return '<span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>';
+      if (entry && entry.status === 'invalid') return '<span class="badge badge-warn">' + ICON_WARN + 'Needs re-check</span>';
+      return '<span class="badge badge-free">Not active</span>';
     }
     return '<span class="badge">Free · Pro not on sale</span>';
   }
@@ -157,6 +159,9 @@
     var html = '';
     FS.PRODUCT_ORDER.forEach(function (key) {
       var product = FS.PRODUCTS[key];
+      /* Products that are not on sale (FluxLabs Tools Pro) are explained in the
+         fineprint instead of cluttering the status rows. */
+      if (!product.available) return;
       html += '<div class="license-status-row"><span class="ls-name">' + escapeHtml(product.name) + '</span>' + statusBadgeFor(key) + '</div>';
     });
     sheetStatus.innerHTML = html;
@@ -177,7 +182,7 @@
       var name = product ? product.name : key;
       var active = FS.isActive(key);
       var badge = active
-        ? '<span class="badge badge-active">' + ICON_CHECK + 'Active</span>'
+        ? '<span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>'
         : '<span class="badge badge-danger">' + escapeHtml(reasonLabel(entry.reason)) + '</span>';
       var metaParts = ['Key ' + escapeHtml(FS.maskKey(entry.key))];
       if (entry.checkedAt) metaParts.push('Checked ' + escapeHtml(FS.formatDate(new Date(entry.checkedAt).toISOString())));
@@ -217,12 +222,51 @@
     for (var i = 0; i < dots.length; i++) {
       dots[i].classList.toggle('has-active', anyActive);
     }
+    /* Visible label (not just the dot colour): ✓ License · Active vs License */
+    var labels = doc.querySelectorAll('.js-license-label');
+    for (var j = 0; j < labels.length; j++) {
+      labels[j].innerHTML = anyActive ? (ICON_CHECK + '<span>License · Active</span>') : 'License';
+    }
     var btn = doc.getElementById('fl-license-btn');
     if (btn) {
+      btn.classList.toggle('is-license-active', anyActive);
       var label = anyActive ? 'License — active product on this browser' : 'License — none active';
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
     }
+  }
+
+  /* Toast shown after a license is activated on this browser (role=status, 4s). */
+  function showToast(text) {
+    if (!doc.body) return;
+    if (!toastEl) {
+      toastEl = doc.getElementById('fl-toast');
+      if (!toastEl) {
+        toastEl = doc.createElement('div');
+        toastEl.id = 'fl-toast';
+        toastEl.className = 'fl-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        toastEl.hidden = true;
+        doc.body.appendChild(toastEl);
+      }
+    }
+    toastEl.innerHTML = ICON_CHECK + '<span>' + escapeHtml(text) + '</span>';
+    toastEl.hidden = false;
+    if (typeof global.requestAnimationFrame === 'function') {
+      global.requestAnimationFrame(function () { toastEl.classList.add('is-visible'); });
+    } else {
+      toastEl.classList.add('is-visible');
+    }
+    if (toastTimer) global.clearTimeout(toastTimer);
+    toastTimer = global.setTimeout(function () {
+      toastTimer = null;
+      if (!toastEl) return;
+      toastEl.classList.remove('is-visible');
+      global.setTimeout(function () {
+        if (toastEl && !toastEl.classList.contains('is-visible')) toastEl.hidden = true;
+      }, 180);
+    }, 4000);
   }
 
   /* ---------------------------------------------------- Recommendation card */
@@ -235,7 +279,7 @@
   function productNameWithBadge(key) {
     var product = FS.PRODUCTS[key];
     var active = FS.isActive(key);
-    return escapeHtml(product.name) + (active ? ' <span class="badge badge-active">' + ICON_CHECK + 'Active</span>' : '');
+    return escapeHtml(product.name) + (active ? ' <span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>' : '');
   }
 
   function renderRecommendation(el) {
@@ -505,10 +549,15 @@
     var toolId = doc.body ? doc.body.getAttribute('data-tool-id') : '';
     if (toolId) FS.recordToolUse(toolId);
 
-    global.addEventListener('fluxlabs:statechange', function () {
+    global.addEventListener('fluxlabs:statechange', function (e) {
       updateHeaderState();
       mountRecommendations();
       if (sheetOpen) { renderLicenseStatus(); renderLicenseList(); }
+      var detail = e && e.detail ? e.detail : null;
+      if (detail && detail.type === 'license-activated' && detail.product) {
+        var prod = FS.PRODUCTS[detail.product];
+        if (prod && prod.available) showToast(prod.name + ' Pro is active on this browser.');
+      }
     });
 
     // Auto-refresh saved licenses when they are older than a day (or on first load).
@@ -520,6 +569,7 @@
     openLicenseSheetFor: openLicenseSheetFor,
     closeLicenseSheet: closeSheet,
     mountRecommendations: mountRecommendations,
+    showToast: showToast,
     escapeHtml: escapeHtml,
     ICON_CHECK: ICON_CHECK
   };

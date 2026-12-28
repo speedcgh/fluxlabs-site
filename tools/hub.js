@@ -3,14 +3,19 @@
    Reads the single registry tools/tools.json and renders:
    - category chips (wrap, multi-select), live search, auto-fill tool grid
    - "Recently used" strip + pinned favorites (FluxState)
-   - license status strip + FluxBridge / FluxLabs Mirror promo line that
-     reacts to entitlements (Active hides the purchase prompt)
-   - ?from=fluxbridge|mirror context: top #from-banner, related tools first
-     with a "For <product>" badge, product cards with FREE / Active status,
-     official Creem Monthly $4.99 / Yearly $29.99 links and an Activate key
-     button (opens FluxUI.openLicenseSheetFor via data-open-license)
-   - ?intent=pro context: the Pro plans section is moved to the top of the
-     hub and highlighted
+   - context bar (#from-banner): a quiet 48px bar (no event banner) when the
+     visitor arrives with ?from=fluxbridge|mirror
+   - product panel (#pro-panel inside #pro-section):
+       ?intent=pro  -> single-product upgrade panel (FREE vs PRO 2-box compare
+                       + Yearly primary / Monthly secondary / Activate key link)
+                       or, when the product is already active on this browser,
+                       an ACTIVE panel (Manage license / Open <product>, no
+                       price buttons). Mobile (<=760px) gets a sticky price CTA.
+       ?from= only  -> compact product strip (Upgrade to Pro -> / Manage license)
+       neither      -> hidden (new visitors see the free tools first)
+   - apps block (#apps-block): "Other FluxLabs app" row for product-aware
+     visitors, or the "FLUXLABS APPS · FREE TO TRY" block below the tools for
+     new visitors.
    URL context (from, intent) is preserved whenever search / category filters
    are written to the URL, and carried into internal tool links.
    ========================================================================== */
@@ -34,7 +39,9 @@
     mirror: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
   };
 
-  /* Context allowed in ?from= (anything else is ignored). */
+  /* Context allowed in ?from= (anything else is ignored). Benefit copy is
+     taken verbatim from the live product pages (index.html #pricing and
+     mirror/index.html #pricing) — keep it in sync with those pages. */
   var FROM_INFO = {
     fluxbridge: {
       key: 'fluxbridge',
@@ -44,7 +51,24 @@
       activateLabel: 'Activate FluxBridge key',
       pageHref: '/',
       pageLabel: 'FluxBridge page →',
-      desc: "Share your phone's internet with your PC over one USB cable."
+      openLabel: 'Open FluxBridge →',
+      upgradeTitle: 'Upgrade FluxBridge to Pro',
+      upgradeLead: 'Stop refilling every 30 minutes. Unlimited connection time, no ads — $29.99/year or $4.99/month.',
+      desc: "Share your phone's internet with your PC over one USB cable.",
+      devices: 'Up to 2 devices',
+      freePlanTitle: 'Your plan · FREE',
+      freePlan: [
+        '30-minute sessions · full speed',
+        'Watch an ad to add another 30 minutes',
+        'Ads in the app window'
+      ],
+      proTitle: 'FluxBridge Pro — what changes',
+      proBenefits: [
+        'Unlimited connection time',
+        'No ads, compact window',
+        'Keep the connection in the system tray',
+        'Activate on up to 2 devices per key'
+      ]
     },
     mirror: {
       key: 'mirror',
@@ -54,7 +78,25 @@
       activateLabel: 'Activate FluxLabs Mirror key',
       pageHref: '/mirror/',
       pageLabel: 'FluxLabs Mirror page →',
-      desc: 'Mirror your Android phone or TV on your PC over USB.'
+      openLabel: 'Open FluxLabs Mirror →',
+      upgradeTitle: 'Upgrade FluxLabs Mirror to Pro',
+      upgradeLead: 'Stop refilling every 30 minutes. 1440p, 60–120 fps, no sponsor card — $29.99/year or $4.99/month.',
+      desc: 'Mirror your Android phone or TV on your PC over USB.',
+      devices: 'Up to 2 PCs',
+      freePlanTitle: 'Your plan · FREE',
+      freePlan: [
+        '30-minute sessions · 1080p / 30 fps',
+        'Sponsor card in the app',
+        'Refill +30 min from the sponsor page'
+      ],
+      proTitle: 'FluxLabs Mirror Pro — what changes',
+      proBenefits: [
+        'Up to 1440p / native resolution and 60–120 fps',
+        'Up to 24 Mbps bitrate for crisp text and video',
+        'Screenshots and background MP4 recording',
+        'TV remote Pro presets, no sponsor card, unlimited sessions',
+        'Activate on up to 2 PCs per key'
+      ]
     }
   };
 
@@ -65,17 +107,18 @@
      change these here; keep them in sync with those pages. */
   var PRODUCT_PLANS = {
     fluxbridge: [
-      { id: 'monthly', label: 'Monthly $4.99', url: 'https://www.creem.io/product/prod_29dGk7mtOGbMMFWZSmTxFZ' },
-      { id: 'yearly', label: 'Yearly $29.99', url: 'https://www.creem.io/product/prod_5OAM3ITEUefk5zYvTBhrwA' }
+      { id: 'monthly', label: 'Monthly $4.99', ctaLabel: 'Monthly $4.99', url: 'https://www.creem.io/product/prod_29dGk7mtOGbMMFWZSmTxFZ' },
+      { id: 'yearly', label: 'Yearly $29.99', ctaLabel: 'Yearly $29.99 · $2.49/mo · Save 50%', url: 'https://www.creem.io/product/prod_5OAM3ITEUefk5zYvTBhrwA' }
     ],
     mirror: [
-      { id: 'monthly', label: 'Monthly $4.99', url: 'https://www.creem.io/product/prod_6tl5NIu9KcRu3ec9v7KMkv' },
-      { id: 'yearly', label: 'Yearly $29.99', url: 'https://www.creem.io/product/prod_2SkeHU1KkUg8No2md0Q4MQ' }
+      { id: 'monthly', label: 'Monthly $4.99', ctaLabel: 'Monthly $4.99', url: 'https://www.creem.io/product/prod_6tl5NIu9KcRu3ec9v7KMkv' },
+      { id: 'yearly', label: 'Yearly $29.99', ctaLabel: 'Yearly $29.99 · $2.49/mo · Save 50%', url: 'https://www.creem.io/product/prod_2SkeHU1KkUg8No2md0Q4MQ' }
     ]
   };
 
   var STAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
   var CHECK_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  var WARN_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
 
   var registry = null;      // parsed tools.json
   var toolById = {};
@@ -87,8 +130,9 @@
   var pendingFavFocus = null;
   var loadFailed = false;
 
-  var gridEl, countEl, chipsEl, recentEl, searchEl, searchClearEl, emptyEl, emptyTextEl, clearFiltersEl, licenseStripEl, promoEl, filterNoteEl;
-  var fromBannerEl, proSectionEl, proGridEl, proFlagEl;
+  var gridEl, countEl, chipsEl, recentEl, searchEl, searchClearEl, emptyEl, emptyTextEl, clearFiltersEl, filterNoteEl, subrowEl;
+  var fromBannerEl, proSectionEl, proPanelEl, appsEl, stickyEl;
+  var mobileMq = null;
 
   function esc(value) {
     return String(value === null || value === undefined ? '' : value)
@@ -114,6 +158,34 @@
     return FROM_INFO[fromProduct] || null;
   }
 
+  /* 'A-pro'  = ?intent=pro (single-product upgrade / active panel)
+     'A-from' = ?from=<product> without intent (compact product strip)
+     'B'      = new visitor (hero -> free tools -> apps block) */
+  function trackName() {
+    if (intent === 'pro') return 'A-pro';
+    if (activeFrom()) return 'A-from';
+    return 'B';
+  }
+
+  function panelKey() {
+    var info = activeFrom();
+    if (info) return info.key;
+    if (intent === 'pro') return 'fluxbridge';
+    return '';
+  }
+
+  function otherKey(key) {
+    return key === 'fluxbridge' ? 'mirror' : 'fluxbridge';
+  }
+
+  function upgradeHref(key) {
+    return '?from=' + encodeURIComponent(key) + '&intent=pro';
+  }
+
+  function isMobileView() {
+    return mobileMq ? mobileMq.matches : false;
+  }
+
   /* Canonical query string for the hub URL state. from / intent are kept on
      every rewrite so filter and search changes never drop the context. */
   function buildQueryString(q, cats, from, intentValue) {
@@ -135,7 +207,7 @@
   /* Append the from/intent context to internal (relative) links. */
   function withContext(href) {
     if (!href) return href;
-    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return href;
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(href)) return href;
     var q = contextQuery();
     if (!q) return href;
     return href + (href.indexOf('?') === -1 ? '?' + q : '&' + q);
@@ -316,55 +388,228 @@
     recentEl.hidden = false;
   }
 
-  function renderLicenseStrip() {
-    var html = '<span class="license-strip-label">Your licenses</span>';
-    FS.PRODUCT_ORDER.forEach(function (key) {
-      var product = FS.PRODUCTS[key];
-      if (!product.available) {
-        html += '<span class="badge">' + esc(product.name) + ' · Free · not on sale</span>';
-      } else if (FS.isActive(key)) {
-        html += '<span class="badge badge-active">' + CHECK_ICON + esc(product.name) + ' · Active</span>';
-      } else {
-        html += '<span class="badge">' + esc(product.name) + ' · Not active</span>';
-      }
-    });
-    var anyActive = FS.getActiveProducts().length > 0;
-    html += '<button type="button" class="link-btn js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet">' +
-      (anyActive ? 'Manage licenses' : 'Activate a license') + '</button>';
-    licenseStripEl.innerHTML = html;
+  /* ----------------------------------------------------- status badge (P0-1) */
+
+  function statusBadgeFor(key) {
+    if (FS.isActive(key)) {
+      return '<span class="badge badge-active product-status" data-status="active">' + CHECK_ICON + 'ACTIVE · PRO</span>';
+    }
+    var entry = FS.getEntitlement(key);
+    if (entry && entry.status === 'invalid') {
+      return '<span class="badge badge-warn product-status" data-status="recheck">' + WARN_ICON + 'Needs re-check</span>';
+    }
+    return '<span class="badge badge-free product-status" data-status="free">FREE</span>';
   }
 
-  function renderPromo() {
-    var fbActive = FS.isActive('fluxbridge');
-    var miActive = FS.isActive('mirror');
-    if (fbActive && miActive) {
-      promoEl.innerHTML = '<div class="promo-main"><p class="promo-title">You own FluxBridge and FluxLabs Mirror — thanks for supporting FluxLabs.</p>' +
-        '<p class="promo-desc">Your licenses are active on this browser. All tools stay free and local.</p></div>' +
-        '<div class="promo-actions"><button type="button" class="btn btn-ghost btn-sm js-license-open" aria-haspopup="dialog">Manage licenses</button></div>';
+  function activeStatusLine(key, info) {
+    var entry = FS.getEntitlement(key) || {};
+    var masked = entry.key ? FS.maskKey(entry.key) : '····';
+    var checked = entry.checkedAt ? FS.formatDate(new Date(entry.checkedAt).toISOString()) : '—';
+    return '<span class="nowrap">Key <span class="mono">' + esc(masked) + '</span></span> · <span class="nowrap">Checked ' + esc(checked) + '</span> · <span class="nowrap">' + esc(info.devices) + '</span>';
+  }
+
+  function planLinksHtml(key, mode) {
+    var plans = PRODUCT_PLANS[key] || [];
+    var yearly = null, monthly = null;
+    plans.forEach(function (p) {
+      if (p.id === 'yearly') yearly = p;
+      else if (p.id === 'monthly') monthly = p;
+    });
+    var html = '';
+    if (yearly) {
+      var yLabel = mode === 'sticky' ? 'Get Yearly · $29.99' : yearly.ctaLabel;
+      html += '<a class="btn btn-primary plan-btn plan-btn-yearly" href="' + esc(yearly.url) + '" target="_blank" rel="noopener" data-plan="yearly" data-product="' + esc(key) + '">' + esc(yLabel) + '</a>';
+    }
+    if (monthly) {
+      var mLabel = mode === 'sticky' ? 'Monthly $4.99' : monthly.ctaLabel;
+      html += '<a class="btn btn-ghost plan-btn plan-btn-monthly" href="' + esc(monthly.url) + '" target="_blank" rel="noopener" data-plan="monthly" data-product="' + esc(key) + '">' + esc(mLabel) + '</a>';
+    }
+    return html;
+  }
+
+  /* -------------------------------------------------------- product panel */
+
+  function upgradePanelHtml(key, info) {
+    var freeItems = info.freePlan.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var proItems = info.proBenefits.map(function (t) {
+      return '<li>' + CHECK_ICON + '<span>' + esc(t) + '</span></li>';
+    }).join('');
+    return '<article class="product-card product-panel is-free" data-product="' + esc(key) + '" aria-label="' + esc(info.name) + ' — Free plan">' +
+      '<div class="panel-grid">' +
+        '<div class="panel-col panel-col-free">' +
+          '<div class="product-head">' +
+            '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
+            '<div class="product-head-text">' +
+              '<div class="product-title-row">' +
+                '<h2 class="product-name">' + esc(info.name) + '</h2>' +
+                '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
+              '</div>' +
+              '<p class="product-desc">' + esc(info.desc) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="upgrade-intro">' +
+            '<h1 class="upgrade-title" id="pro-title" tabindex="-1">' + esc(info.upgradeTitle) + '</h1>' +
+            '<p class="upgrade-lead">' + esc(info.upgradeLead) + '</p>' +
+          '</div>' +
+          '<section class="plan-box plan-box-free" aria-label="' + esc(info.freePlanTitle) + '">' +
+            '<h3 class="plan-box-title">' + esc(info.freePlanTitle) + '</h3>' +
+            '<ul class="plan-list plan-list-free">' + freeItems + '</ul>' +
+          '</section>' +
+        '</div>' +
+        '<div class="panel-col panel-col-pro">' +
+          '<section class="plan-box plan-box-pro" aria-label="' + esc(info.proTitle) + '">' +
+            '<h3 class="plan-box-title">' + esc(info.proTitle) + '</h3>' +
+            '<ul class="plan-list plan-list-check">' + proItems + '</ul>' +
+          '</section>' +
+        '</div>' +
+      '</div>' +
+      '<div class="product-cta product-cta-upgrade">' +
+        '<div class="plan-actions">' + planLinksHtml(key, 'panel') + '</div>' +
+        '<button type="button" class="activate-key-link" data-open-license="' + esc(key) + '">Already bought? Activate your key →</button>' +
+      '</div>' +
+      '<p class="pro-note">Secure checkout by <strong>Creem</strong> (Merchant of Record) · Sales tax/VAT calculated at checkout · Your key appears on the order confirmation page and in your email receipt.</p>' +
+    '</article>';
+  }
+
+  function activePanelHtml(key, info) {
+    return '<article class="product-card product-panel is-active" data-product="' + esc(key) + '" aria-label="' + esc(info.name) + ' — Active · Pro">' +
+      '<div class="product-head">' +
+        '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '<span class="tile-check">' + CHECK_ICON + '</span></span>' +
+        '<div class="product-head-text">' +
+          '<div class="product-title-row">' +
+            '<h2 class="product-name">' + esc(info.name) + '</h2>' +
+            '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
+          '</div>' +
+          '<h1 class="upgrade-title active-title" id="pro-title" tabindex="-1">' + esc(info.name) + ' Pro is active on this browser.</h1>' +
+          '<p class="active-status-line">' + activeStatusLine(key, info) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="product-cta product-cta-active">' +
+        '<button type="button" class="btn btn-ghost state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
+        '<a class="btn btn-ghost" href="' + esc(withContext(info.pageHref)) + '">' + esc(info.openLabel) + '</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function productStripHtml(key, info, active) {
+    var actions;
+    if (active) {
+      actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
+        '<a class="promo-link" href="' + esc(withContext(info.pageHref)) + '">' + esc(info.openLabel) + '</a>';
+    } else {
+      actions = '<a class="btn btn-ghost btn-sm upgrade-link" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">Upgrade to Pro →</a>' +
+        '<a class="promo-link" href="' + esc(withContext(info.pageHref)) + '">' + esc(info.openLabel.replace('→', '↗')) + '</a>';
+    }
+    return '<article class="product-card product-strip' + (active ? ' is-active' : ' is-free') + '" data-product="' + esc(key) + '" aria-label="' + esc(info.name) + (active ? ' — Active · Pro' : ' — Free plan') + '">' +
+      '<div class="product-strip-main">' +
+        '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + (active ? '<span class="tile-check">' + CHECK_ICON + '</span>' : '') + '</span>' +
+        '<div class="product-head-text">' +
+          '<div class="product-title-row">' +
+            '<h1 class="product-name" id="pro-title" tabindex="-1">' + esc(info.name) + '</h1>' +
+            '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
+          '</div>' +
+          '<p class="product-desc">' + esc(info.desc) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="product-cta product-cta-strip">' + actions + '</div>' +
+    '</article>';
+  }
+
+  function renderStickyCta(key) {
+    if (!stickyEl) return;
+    if (!key) {
+      stickyEl.hidden = true;
+      stickyEl.innerHTML = '';
+      if (doc.body) doc.body.classList.remove('has-sticky-cta');
       return;
     }
-    var actions = '';
-    var pairs = [['fluxbridge', 'FluxBridge'], ['mirror', 'FluxLabs Mirror']];
-    /* ?from= cross-recommendation: lead with the other product. */
-    if (fromProduct === 'mirror') pairs = [['mirror', 'FluxLabs Mirror'], ['fluxbridge', 'FluxBridge']];
-    pairs.forEach(function (pair) {
-      var key = pair[0];
-      var product = FS.PRODUCTS[key];
-      if (FS.isActive(key)) {
-        actions += '<span class="badge badge-active">' + CHECK_ICON + esc(product.name) + ' · Active</span>';
-      } else {
-        actions += '<a class="btn btn-ghost btn-sm" href="' + product.url + '">' + esc(product.name) + '</a>';
-      }
-    });
-    promoEl.innerHTML = '<div class="promo-main">' +
-      '<p class="promo-title">Need phone internet on your PC?</p>' +
-      '<p class="promo-desc">FluxBridge shares your phone\'s internet over USB. FluxLabs Mirror puts your Android on your PC. Both are free to try.</p>' +
-      '</div><div class="promo-actions">' + actions + '</div>';
+    stickyEl.innerHTML = '<div class="pro-sticky-inner">' + planLinksHtml(key, 'sticky') + '</div>';
+    stickyEl.hidden = false;
+    if (doc.body) doc.body.classList.add('has-sticky-cta');
   }
 
-  /* --------------------------------------------------------- ?from= banner */
+  function renderProSection() {
+    if (!proPanelEl || !proSectionEl) return;
+    var track = trackName();
+    if (track === 'B') {
+      proSectionEl.hidden = true;
+      proPanelEl.innerHTML = '';
+      renderStickyCta('');
+      return;
+    }
+    var key = panelKey();
+    var info = FROM_INFO[key];
+    if (!info) {
+      proSectionEl.hidden = true;
+      proPanelEl.innerHTML = '';
+      renderStickyCta('');
+      return;
+    }
+    var active = FS.isActive(key);
+    proSectionEl.hidden = false;
+    if (track === 'A-from') {
+      proPanelEl.innerHTML = productStripHtml(key, info, active);
+    } else {
+      proPanelEl.innerHTML = active ? activePanelHtml(key, info) : upgradePanelHtml(key, info);
+    }
+    renderStickyCta((track === 'A-pro' && !active && isMobileView()) ? key : '');
+  }
 
-  function renderFromBanner() {
+  /* ------------------------------------------------------------ apps block */
+
+  function appRowHtml(key, opts) {
+    var info = FROM_INFO[key];
+    var active = FS.isActive(key);
+    var headingTag = opts.headingTag || 'h3';
+    var actions;
+    if (active) {
+      actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
+        '<a class="promo-link" href="' + esc(opts.activeHref || info.pageHref) + '">' + esc(info.openLabel) + '</a>';
+    } else if (opts.mode === 'track-b') {
+      actions = '<a class="btn btn-ghost btn-sm" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">See Pro →</a>';
+    } else {
+      actions = '<a class="btn btn-ghost btn-sm" href="' + esc(withContext(info.pageHref)) + '" data-view="' + esc(key) + '">View ' + esc(info.name) + ' →</a>';
+    }
+    var meta = active
+      ? statusBadgeFor(key)
+      : '<p class="app-row-meta">' + (opts.meta || 'Free 30-min · Pro $4.99') + '</p>';
+    return '<div class="app-row' + (active ? ' is-active' : '') + '" data-app="' + esc(key) + '">' +
+      '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + (active ? '<span class="tile-check">' + CHECK_ICON + '</span>' : '') + '</span>' +
+      '<div class="app-row-main">' +
+        '<div class="app-row-title-row"><' + headingTag + ' class="app-row-name">' + esc(info.name) + '</' + headingTag + '></div>' +
+        '<p class="app-row-desc">' + esc(info.desc) + '</p>' +
+      '</div>' +
+      meta +
+      '<div class="app-row-actions">' + actions + '</div>' +
+    '</div>';
+  }
+
+  function renderAppsBlock() {
+    if (!appsEl) return;
+    var track = trackName();
+    if (track === 'B') {
+      appsEl.innerHTML = '<section class="apps-block" aria-labelledby="apps-title">' +
+        '<div class="apps-head"><h2 class="apps-eyebrow" id="apps-title">FLUXLABS APPS · FREE TO TRY</h2></div>' +
+        appRowHtml('fluxbridge', { mode: 'track-b', headingTag: 'h3', meta: 'Free 30-min sessions' }) +
+        appRowHtml('mirror', { mode: 'track-b', headingTag: 'h3', meta: 'Free 30-min sessions' }) +
+        '<div class="apps-foot">' +
+          '<p class="apps-note">All web tools are free — no account, no upload.</p>' +
+          '<button type="button" class="link-btn js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet">Already bought? Activate a license</button>' +
+        '</div>' +
+      '</section>';
+      return;
+    }
+    var key = panelKey();
+    var other = otherKey(key);
+    appsEl.innerHTML = '<section class="apps-block apps-block-other" aria-label="Other FluxLabs app">' +
+      '<p class="apps-eyebrow">Other FluxLabs app</p>' +
+      appRowHtml(other, { mode: 'other', headingTag: 'h2', activeHref: withContext(FROM_INFO[other].pageHref) }) +
+    '</section>';
+  }
+
+  /* ------------------------------------------------------------ context bar */
+
+  function renderContextBar() {
     if (!fromBannerEl) return;
     var info = activeFrom();
     if (!info) {
@@ -372,86 +617,59 @@
       fromBannerEl.innerHTML = '';
       return;
     }
-    var desc = 'Recommended for ' + info.name + ': tools that pair with ' + info.name + ' are marked “For ' + info.name + '”.';
-    if (intent === 'pro') desc += ' Pro plans are open at the top of this page.';
+    var isPro = intent === 'pro';
+    var active = FS.isActive(info.key);
+    var plan = isPro ? (active ? 'Pro active' : 'Free plan') : '';
+    var other = otherKey(info.key);
+    var otherName = FROM_INFO[other].name;
+    var myHref = '?from=' + encodeURIComponent(info.key) + (isPro ? '&intent=pro' : '');
+    var otherHref = '?from=' + encodeURIComponent(other) + (isPro ? '&intent=pro' : '');
     fromBannerEl.innerHTML =
-      '<div class="wrap from-banner-inner">' +
-        '<div class="from-banner-main">' +
-          '<p class="from-banner-title"><span class="badge badge-launch">JUST LAUNCHED</span> <span>Opened from ' + esc(info.name) + '</span></p>' +
-          '<p class="from-banner-desc">' + esc(desc) + '</p>' +
-        '</div>' +
-        '<div class="from-banner-actions">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-open-license="' + esc(info.key) + '">' + esc(info.activateLabel) + '</button>' +
-          '<a class="btn btn-ghost btn-sm" href="' + esc(info.backHref) + '">' + esc(info.backLabel) + '</a>' +
-        '</div>' +
+      '<div class="wrap context-bar-inner">' +
+        '<p class="context-bar-main">' +
+          '<span class="ctx-arrow" aria-hidden="true">↵</span>' +
+          '<span class="ctx-from">From ' + esc(info.name) + '<span class="ctx-app"> app</span></span>' +
+          (plan ? ' <span class="ctx-plan">· ' + esc(plan) + '</span>' : '') +
+        '</p>' +
+        '<details class="ctx-switch">' +
+          '<summary class="ctx-switch-btn">Switch product <span aria-hidden="true">▾</span></summary>' +
+          '<div class="ctx-menu">' +
+            '<a class="ctx-menu-item" href="' + esc(myHref) + '" aria-current="page">' + esc(info.name) + ' <span class="ctx-menu-tag">current</span></a>' +
+            '<a class="ctx-menu-item" href="' + esc(otherHref) + '">' + esc(otherName) + '</a>' +
+          '</div>' +
+        '</details>' +
       '</div>';
     fromBannerEl.hidden = false;
   }
 
-  /* ------------------------------------------- Products / Pro plans section */
+  /* ---------------------------------------------------------- track + render */
 
-  function statusBadgeFor(key) {
-    if (FS.isActive(key)) {
-      return '<span class="badge badge-active product-status" data-status="active">' + CHECK_ICON + 'Active</span>';
-    }
-    return '<span class="badge badge-free product-status" data-status="free">FREE</span>';
+  function applyTrack() {
+    var track = trackName();
+    var body = doc.body;
+    if (!body) return;
+    body.classList.toggle('intent-pro', intent === 'pro');
+    body.classList.toggle('track-a', track !== 'B');
+    body.classList.toggle('track-b', track === 'B');
+    body.setAttribute('data-track', track);
+    if (fromProduct) body.setAttribute('data-from', fromProduct); else body.removeAttribute('data-from');
+    if (intent) body.setAttribute('data-intent', intent); else body.removeAttribute('data-intent');
   }
 
-  function renderProSection() {
-    if (!proGridEl) return;
-    var order = PRODUCT_ORDER.slice();
-    if (fromProduct === 'mirror') order = ['mirror', 'fluxbridge'];
-    var info = activeFrom();
-    var html = '';
-    order.forEach(function (key) {
-      var meta = FROM_INFO[key];
-      var plans = PRODUCT_PLANS[key] || [];
-      var featured = Boolean(info && info.key === key);
-      var badges = statusBadgeFor(key);
-      if (featured) badges += '<span class="badge badge-launch">JUST LAUNCHED</span>';
-
-      var planHtml = '';
-      plans.forEach(function (plan) {
-        var cls = 'btn ' + (plan.id === 'yearly' ? 'btn-primary' : 'btn-ghost') + ' btn-sm plan-btn';
-        planHtml += '<a class="' + cls + '" href="' + esc(plan.url) + '" target="_blank" rel="noopener" data-plan="' + esc(plan.id) + '" data-product="' + esc(key) + '">' + esc(plan.label) + '</a>';
-      });
-
-      html += '<article class="product-card' + (featured ? ' is-featured' : '') + '" data-product="' + esc(key) + '">' +
-        '<div class="product-head">' +
-          '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
-          '<div class="product-head-text">' +
-            '<h3 class="product-name">' + esc(meta.name) + '</h3>' +
-            '<p class="product-desc">' + esc(meta.desc) + '</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="product-badges">' + badges + '</div>' +
-        '<div class="product-plans">' + planHtml + '</div>' +
-        '<div class="product-actions">' +
-          '<button type="button" class="btn btn-ghost btn-sm activate-key-btn" data-open-license="' + esc(key) + '">Activate key</button>' +
-          '<a class="promo-link" href="' + esc(meta.pageHref) + '">' + esc(meta.pageLabel) + '</a>' +
-        '</div>' +
-      '</article>';
-    });
-    proGridEl.innerHTML = html;
-  }
-
-  function applyIntentFocus() {
-    if (!proSectionEl) return;
-    var focus = intent === 'pro';
-    proSectionEl.classList.toggle('is-pro-focus', focus);
-    if (proFlagEl) proFlagEl.hidden = !focus;
-    if (!focus) return;
-    if (doc.body) doc.body.classList.add('intent-pro');
-    var mainEl = doc.querySelector('main');
-    var heroEl = doc.querySelector('main .hero');
-    if (mainEl && heroEl && proSectionEl.parentNode === mainEl) {
-      mainEl.insertBefore(proSectionEl, heroEl);
-    }
+  function focusProHeading() {
+    if (intent !== 'pro') return;
     var heading = doc.getElementById('pro-title');
-    if (heading) {
-      try { heading.focus({ preventScroll: true }); } catch (e) {
-        try { heading.focus(); } catch (e2) { /* ignore */ }
-      }
+    if (!heading) return;
+    /* Suppress the focus ring only for this script focus on load; the first
+       keyboard/pointer interaction restores the normal :focus-visible ring. */
+    if (doc.body) {
+      doc.body.classList.add('prefocus');
+      var clearPrefocus = function () { if (doc.body) doc.body.classList.remove('prefocus'); };
+      doc.addEventListener('keydown', clearPrefocus, { once: true });
+      doc.addEventListener('pointerdown', clearPrefocus, { once: true });
+    }
+    try { heading.focus({ preventScroll: true }); } catch (e) {
+      try { heading.focus(); } catch (e2) { /* ignore */ }
     }
   }
 
@@ -462,11 +680,12 @@
     renderGrid();
     renderCount((registry.tools || []).length, list.length);
     renderRecent();
-    renderLicenseStrip();
-    renderPromo();
+    renderContextBar();
     renderProSection();
+    renderAppsBlock();
 
     var hasFilter = Boolean(query) || selectedCats().length > 0;
+    if (subrowEl) subrowEl.hidden = !hasFilter;
     clearFiltersEl.hidden = !hasFilter;
     searchClearEl.hidden = !query;
     if (searchEl.value !== query) searchEl.value = query;
@@ -486,6 +705,7 @@
     selected = {};
     writeUrlState();
     renderAll();
+    searchEl.focus();
   }
 
   function bindEvents() {
@@ -542,10 +762,34 @@
     clearFiltersEl.addEventListener('click', clearFilters);
     document.getElementById('empty-clear').addEventListener('click', clearFilters);
 
-    global.addEventListener('fluxlabs:statechange', function () {
-      renderProSection();
-      if (registry) renderAll();
+    /* Context-bar "Switch product" menu: light dismiss on outside click / Escape. */
+    doc.addEventListener('click', function (e) {
+      var open = doc.querySelector('.ctx-switch[open]');
+      if (open && !open.contains(e.target)) open.removeAttribute('open');
     });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = doc.querySelector('.ctx-switch[open]');
+      if (open) open.removeAttribute('open');
+    });
+
+    global.addEventListener('fluxlabs:statechange', function () {
+      if (registry) {
+        renderAll();
+      } else {
+        renderContextBar();
+        renderProSection();
+        renderAppsBlock();
+      }
+    });
+
+    if (mobileMq) {
+      if (typeof mobileMq.addEventListener === 'function') {
+        mobileMq.addEventListener('change', function () { renderProSection(); });
+      } else if (typeof mobileMq.addListener === 'function') {
+        mobileMq.addListener(function () { renderProSection(); });
+      }
+    }
   }
 
   function loadTools() {
@@ -561,8 +805,9 @@
       (data.categories || []).forEach(function (c) { catLabelById[c.id] = c.label; });
       data.tools.forEach(function (t) { toolById[t.id] = t; });
       readUrlState();
-      renderFromBanner();
+      applyTrack();
       renderAll();
+      focusProHeading();
     }).catch(function () {
       loadFailed = true;
       renderGrid();
@@ -580,18 +825,22 @@
     emptyEl = doc.getElementById('empty-state');
     emptyTextEl = doc.getElementById('empty-text');
     clearFiltersEl = doc.getElementById('clear-filters');
-    licenseStripEl = doc.getElementById('license-strip');
-    promoEl = doc.getElementById('promo-line');
     filterNoteEl = doc.getElementById('hub-filter-note');
+    subrowEl = doc.getElementById('hub-subrow');
     fromBannerEl = doc.getElementById('from-banner');
     proSectionEl = doc.getElementById('pro-section');
-    proGridEl = doc.getElementById('pro-grid');
-    proFlagEl = doc.getElementById('pro-flag');
+    proPanelEl = doc.getElementById('pro-panel');
+    appsEl = doc.getElementById('apps-block');
+    stickyEl = doc.getElementById('pro-sticky');
     if (!gridEl) return;
+    mobileMq = typeof global.matchMedia === 'function' ? global.matchMedia('(max-width: 760px)') : null;
     readContextFromUrl();
-    applyIntentFocus();
-    renderFromBanner();
-    if (FS) renderProSection();
+    applyTrack();
+    renderContextBar();
+    if (FS) {
+      renderProSection();
+      renderAppsBlock();
+    }
     bindEvents();
     loadTools();
   }

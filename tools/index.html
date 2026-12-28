@@ -35,9 +35,9 @@
 <header id="fl-header" class="site-header"></header>
 
 <main>
-  <div class="from-banner" id="from-banner" hidden></div>
+  <div class="context-bar" id="from-banner" hidden></div>
 
-  <section class="hero">
+  <section class="hero" id="hub-hero">
     <div class="wrap">
       <p class="eyebrow">FREE LOCAL WEB TOOLS</p>
       <h1>Free tools that never upload your files.</h1>
@@ -46,23 +46,21 @@
     </div>
   </section>
 
-  <section class="pro-section" id="pro-section" aria-labelledby="pro-title">
+  <section class="pro-section" id="pro-section" aria-labelledby="pro-title" hidden>
     <div class="wrap">
-      <div class="pro-head">
-        <div class="pro-head-main">
-          <p class="pro-eyebrow">FLUXLABS PRODUCTS · PRO</p>
-          <h2 class="pro-title" id="pro-title" tabindex="-1">FluxBridge and FluxLabs Mirror — free to try, Pro when you need more.</h2>
-          <p class="pro-lead">Compare both apps, pick a plan at Creem checkout, or activate the license key from your receipt.</p>
-        </div>
-        <span class="badge badge-pro" id="pro-flag" hidden>PRO · RECOMMENDED</span>
-      </div>
-      <div class="pro-grid" id="pro-grid"></div>
-      <p class="pro-note">Free plans are free forever. Pro is billed by <strong>Creem</strong> (Merchant of Record) — sales tax/VAT is handled at checkout. After checkout, your license key appears on the order confirmation page and in your email receipt; press <strong>Activate key</strong> to check it on this browser.</p>
+      <div class="pro-panel" id="pro-panel"></div>
     </div>
   </section>
 
-  <section class="hub-section" aria-label="FluxLabs Tools">
+  <div class="pro-sticky" id="pro-sticky" hidden></div>
+
+  <section class="hub-section" id="free-tools" aria-labelledby="free-tools-title">
     <div class="wrap">
+      <div class="hub-head" id="hub-head">
+        <h2 class="hub-title" id="free-tools-title">Free local tools<span class="hub-title-tail"> — never upload your files</span></h2>
+        <p class="hub-head-note">100% local · No account · No upload</p>
+      </div>
+
       <div class="hub-toolbar">
         <div class="search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -77,7 +75,7 @@
 
       <div class="chips" id="category-chips" role="group" aria-label="Filter by category"></div>
 
-      <div class="hub-subrow">
+      <div class="hub-subrow" id="hub-subrow" hidden>
         <p id="hub-filter-note">Select one or more categories to narrow the list.</p>
         <button type="button" class="link-btn" id="clear-filters" hidden>Clear filters</button>
       </div>
@@ -93,9 +91,7 @@
         <p class="alert">FluxLabs Tools needs JavaScript for search and filtering. Direct links: <a href="/tools/srt-sync/">SRT Sync</a> · <a href="/tools/webp-compress/">WebP Compress</a> · <a href="/tools/pdf-merge/">PDF Merge</a> · <a href="/tools/qr/">QR Generator</a></p>
       </noscript>
 
-      <div class="license-strip" id="license-strip" aria-label="Your FluxLabs licenses"></div>
-
-      <section class="promo-card" id="promo-line" aria-label="FluxLabs products"></section>
+      <div class="apps-slot" id="apps-block"></div>
     </div>
   </section>
 </main>
