@@ -27,6 +27,22 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
 - `shared/theme.js` — loaded in `<head>`: applies the saved theme (`localStorage.fluxlabs_theme`)
   before first paint; exposes `FluxTheme.toggle()`. The header theme button lives in
   `header-footer.js` (`.js-theme-toggle`).
+- `shared/i18n.js` — generated 9-language module (`en · ko · ja · zh · es · pt · de · fr · ru`),
+  loaded synchronously in `<head>` right after `theme.js` (hub: `shared/i18n.js`, tools:
+  `../shared/i18n.js`). Language priority: `?lang=ko` query → `localStorage.fluxlabs_lang` →
+  `navigator.languages` / `navigator.language` (base language; `zh-TW`/`zh-HK`/`zh-Hant` fall back
+  to `zh`) → `en`. Sets `<html lang>` + `data-lang`, exposes `FluxI18n.t(key, vars, fallback)`,
+  `getLang()`, `getSource()`, `setLang(code)`, `apply(root)`, `options()`, and translates
+  `data-i18n` (textContent), `data-i18n-html` (innerHTML), `data-i18n-placeholder`,
+  `data-i18n-aria`, `data-i18n-title`. `setLang()` persists the choice, updates `?lang=` when it
+  was in the URL, and dispatches `fluxlabs:langchange` on `document` (hub + tool scripts re-render
+  their dynamic strings on it). The header (desktop + mobile menu) has a `.js-lang-select`
+  `<select>` next to the theme toggle. **Do not edit `i18n.js` directly**: edit the dictionaries
+  in `shared/i18n-src/<lang>.json` and run `python3 tools/shared/build_i18n.py` (checks 9-language
+  key parity: 568 keys each, 0 missing). JS helpers must call `FluxI18n.t(key, vars, fallback)`
+  with the English fallback so pure helpers still work in unit tests without a DOM. Free-tool pages
+  must never bind pricing / Pro wording in any language (checked by `static_checks.py`).
+  `shared/i18n-src/` is not referenced at runtime — only `i18n.js` ships.
 - `shared/flux-state.js` — `localStorage` state: `fluxlabs_recent_tools`, `fluxlabs_tool_counts`,
   `fluxlabs_favorite_tools`, `fluxlabs_entitlements`. Handles Creem public license validation
   (`POST https://api.creem.io/v1/client/licenses/validate`, key only, no API key) and maps live
@@ -49,7 +65,10 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
 
 - Every tool page `<head>` carries `<meta name="color-scheme" content="light">`,
   a single `<meta name="theme-color" content="#f8fafc">`, and `<script src="../shared/theme.js"></script>`
-  right after the stylesheet (hub: `shared/theme.js`).
+  right after the stylesheet (hub: `shared/theme.js`), followed by `shared/i18n.js`.
+- New visible text must be translatable: put `data-i18n*` attributes in HTML, use
+  `FluxI18n.t(key, vars, fallback)` in JS, and add the key to all 9 dictionaries in
+  `shared/i18n-src/` before running `build_i18n.py`.
 - No inline `<script>` / `<style>` / `onclick` / `style=""` — all handlers live in the JS files
   so pages stay compatible with a strict `script-src 'self'; style-src 'self'` CSP.
 - No external fonts or CDN requests (only the site-wide Cloudflare Web Analytics beacon).

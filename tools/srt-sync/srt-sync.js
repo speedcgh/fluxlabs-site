@@ -8,6 +8,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   /* ----------------------------------------------------------- Pure core */
 
   var TIMECODE_RE = /^(\d{1,3}):(\d{1,2}):(\d{1,2})[,.](\d{1,3})\s*-->\s*(\d{1,3}):(\d{1,2}):(\d{1,2})[,.](\d{1,3})(?:\s+(.*))?$/;
@@ -37,7 +42,7 @@
 
   function parseSrt(text) {
     if (typeof text !== 'string' || !text.trim()) {
-      return { cues: [], skippedBlocks: 0, error: 'That file is empty.' };
+      return { cues: [], skippedBlocks: 0, error: tr('srt.errEmpty', null, 'That file is empty.') };
     }
     var src = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
     var lines = src.split('\n');
@@ -76,7 +81,7 @@
       });
     }
     if (!cues.length) {
-      return { cues: [], skippedBlocks: skipped, error: 'No subtitle cues were found in that file. Is it a valid .srt?' };
+      return { cues: [], skippedBlocks: skipped, error: tr('srt.errNoCues', null, 'No subtitle cues were found in that file. Is it a valid .srt?') };
     }
     return { cues: cues, skippedBlocks: skipped, error: null };
   }
@@ -190,7 +195,7 @@
   function renderPreview() {
     if (!source) {
       previewBody.innerHTML = '';
-      previewCount.textContent = 'No file loaded';
+      previewCount.textContent = tr('srt.previewCountNone', null, 'No file loaded');
       previewEmpty.hidden = false;
       return;
     }
@@ -210,8 +215,8 @@
     previewBody.innerHTML = html;
     var total = cues.length;
     previewCount.textContent = total > MAX_PREVIEW_ROWS
-      ? total + ' cues · showing first ' + MAX_PREVIEW_ROWS
-      : total + (total === 1 ? ' cue' : ' cues');
+      ? tr('srt.previewCountMore', { n: total, max: MAX_PREVIEW_ROWS }, total + ' cues · showing first ' + MAX_PREVIEW_ROWS)
+      : tr(total === 1 ? 'srt.previewCountOne' : 'srt.previewCountMany', { n: total }, total + (total === 1 ? ' cue' : ' cues'));
   }
 
   function renderAll() {
@@ -226,11 +231,11 @@
     shifted = shiftCues(source.cues, offsetMs);
     renderPreview();
     if (offsetMs === 0) {
-      var skippedNote = source.skippedBlocks ? ' Skipped ' + source.skippedBlocks + ' unreadable block' + (source.skippedBlocks === 1 ? '' : 's') + '.' : '';
-      setStatus('Loaded ' + source.cues.length + ' cues from ' + source.name + '. Use the offset controls to shift them.' + skippedNote, skippedNote ? 'warn' : '');
+      var skippedNote = source.skippedBlocks ? ' ' + tr('srt.skippedBlocks', { k: source.skippedBlocks }, 'Skipped ' + source.skippedBlocks + ' unreadable blocks.') : '';
+      setStatus(tr('srt.loaded', { n: source.cues.length, name: source.name }, 'Loaded ' + source.cues.length + ' cues from ' + source.name + '. Use the offset controls to shift them.') + skippedNote, skippedNote ? 'warn' : '');
     } else {
-      var note = 'Shifted ' + shifted.cues.length + ' cues by ' + formatOffset(offsetMs) + '.';
-      if (shifted.clamped) note += ' ' + shifted.clamped + ' cue' + (shifted.clamped === 1 ? ' was' : 's were') + ' clamped at 00:00:00,000.';
+      var note = tr('srt.shifted', { n: shifted.cues.length, offset: formatOffset(offsetMs) }, 'Shifted ' + shifted.cues.length + ' cues by ' + formatOffset(offsetMs) + '.');
+      if (shifted.clamped) note += ' ' + tr('srt.clamped', { n: shifted.clamped }, shifted.clamped + ' cue(s) clamped at 00:00:00,000.');
       setStatus(note, shifted.clamped ? 'warn' : 'ok');
     }
   }
@@ -247,11 +252,11 @@
     if (!file) return;
     var lower = (file.name || '').toLowerCase();
     if (lower && !/\.(srt|txt)$/.test(lower)) {
-      setStatus('Please choose a .srt file.', 'error');
+      setStatus(tr('srt.chooseSrt', null, 'Please choose a .srt file.'), 'error');
       return;
     }
     if (file.size > 25 * 1024 * 1024) {
-      setStatus('That file is larger than 25 MB — .srt files are usually much smaller.', 'error');
+      setStatus(tr('srt.tooBig', null, 'That file is larger than 25 MB — .srt files are usually much smaller.'), 'error');
       return;
     }
     var reader = typeof file.text === 'function'
@@ -273,11 +278,11 @@
       customInput.value = '';
       dropEl.classList.add('has-file');
       dzTitle.textContent = source.name;
-      dzLink.textContent = 'Drop another .srt or browse files';
-      dzHint.textContent = formatBytes(source.size) + ' · ' + source.cues.length + ' cues · stays on this device';
+      dzLink.textContent = tr('srt.dropAnother', null, 'Drop another .srt or browse files');
+      dzHint.textContent = tr('srt.hintAfter', { size: formatBytes(source.size), n: source.cues.length }, formatBytes(source.size) + ' · ' + source.cues.length + ' cues · stays on this device');
       renderAll();
     }).catch(function () {
-      setStatus('Could not read that file. Try again with a .srt file.', 'error');
+      setStatus(tr('srt.readFail', null, 'Could not read that file. Try again with a .srt file.'), 'error');
     });
   }
 
@@ -293,9 +298,9 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    setStatus('Downloaded ' + a.download + ' (' + shifted.cues.length + ' cues).', 'ok');
+    setStatus(tr('srt.downloaded', { name: a.download, n: shifted.cues.length }, 'Downloaded ' + a.download + ' (' + shifted.cues.length + ' cues).'), 'ok');
     if (global.FluxUI && typeof global.FluxUI.showLocalSuccess === 'function') {
-      global.FluxUI.showLocalSuccess('srt-success', { href: '/tools/', label: 'More free FluxLabs tools' });
+      global.FluxUI.showLocalSuccess('srt-success', { href: '/tools/', label: tr('common.moreFreeTools', null, 'More free FluxLabs tools') });
     }
   }
 
@@ -358,7 +363,7 @@
     function applyCustom() {
       var raw = customInput.value.trim();
       if (raw === '' || isNaN(Number(raw))) {
-        setStatus('Enter a whole number of milliseconds to set the offset (for example -250).', 'error');
+        setStatus(tr('srt.enterNumber', null, 'Enter a whole number of milliseconds to set the offset (for example -250).'), 'error');
         customInput.focus();
         return;
       }
@@ -373,6 +378,14 @@
     resetBtn.addEventListener('click', function () {
       customInput.value = '';
       setOffset(0);
+    });
+
+    document.addEventListener('fluxlabs:langchange', function () {
+      if (source && dzLink && dzHint) {
+        dzLink.textContent = tr('srt.dropAnother', null, 'Drop another .srt or browse files');
+        dzHint.textContent = tr('srt.hintAfter', { size: formatBytes(source.size), n: source.cues.length }, formatBytes(source.size) + ' · ' + source.cues.length + ' cues · stays on this device');
+      }
+      renderAll();
     });
 
     renderAll();

@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="Split a broken USB tethering connection into DNS vs internet vs latency in seconds — free in your browser, no file upload.">
   <link rel="stylesheet" href="../shared/tools.css">
   <script src="../shared/theme.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,16 +43,16 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/tools/">Tools</a>
       <span class="sep" aria-hidden="true">/</span>
-      <span aria-current="page">USB Tethering Check</span>
+      <span aria-current="page" data-i18n="tool.usb-tethering-check.title">USB Tethering Check</span>
     </nav>
 
     <div class="tool-head">
-      <h1>USB Tethering Check</h1>
-      <p class="tool-sub">See whether DNS or the internet connection is failing — then work the checklist.</p>
-      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>No file upload · runs in your browser</p>
+      <h1 data-i18n="tool.usb-tethering-check.title">USB Tethering Check</h1>
+      <p class="tool-sub" data-i18n="usb.sub">See whether DNS or the internet connection is failing — then work the checklist.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="common.badgeNetwork">No file upload · runs in your browser</span></p>
       <details class="how-it-works">
-        <summary>How it works</summary>
-        <div class="how-it-works-body">
+        <summary data-i18n="common.howItWorks">How it works</summary>
+        <div class="how-it-works-body" data-i18n-html="usb.how">
           <p class="privacy-note">To test your connection, this page sends a few small requests to Cloudflare's public diagnostic endpoints: <code>1.1.1.1/cdn-cgi/trace</code>, <code>cloudflare-dns.com/dns-query</code>, <code>www.cloudflare.com</code> and <code>speed.cloudflare.com/__down?bytes=0</code>. No files are uploaded and no account is needed; results stay in this browser.</p>
           <p>This is an HTTP check, not an ICMP ping. A browser cannot see Windows network adapters, Android toggles or raw packets — use the checklist for those.</p>
         </div>
@@ -61,53 +62,53 @@
     <div class="tool-layout usb-layout">
       <section class="panel usb-main" aria-label="USB tethering check">
         <div class="usb-run-row">
-          <button type="button" class="btn btn-primary" id="usb-run">Run check again</button>
-          <p class="status-line usb-run-meta" id="usb-run-meta" role="status" aria-live="polite">Checking your connection…</p>
+          <button type="button" class="btn btn-primary" id="usb-run" data-i18n="usb.runAgain">Run check again</button>
+          <p class="status-line usb-run-meta" id="usb-run-meta" role="status" aria-live="polite" data-i18n="usb.checkingConn">Checking your connection…</p>
         </div>
 
         <div class="usb-verdict" id="usb-verdict" data-outcome="checking" role="status" aria-live="polite">
-          <p class="usb-verdict-tag" id="usb-verdict-tag">Checking</p>
-          <h2 class="usb-verdict-title" id="usb-verdict-title">Running the connection checks…</h2>
-          <p class="usb-verdict-desc" id="usb-verdict-desc">Direct IP, DNS and website reachability — usually 3–8 seconds.</p>
+          <p class="usb-verdict-tag" id="usb-verdict-tag" data-i18n="usb.verdict.checking.tag">Checking</p>
+          <h2 class="usb-verdict-title" id="usb-verdict-title" data-i18n="usb.verdict.checking.title">Running the connection checks…</h2>
+          <p class="usb-verdict-desc" id="usb-verdict-desc" data-i18n="usb.verdict.checking.desc">Direct IP, DNS and website reachability — usually 3–8 seconds.</p>
         </div>
 
-        <div class="usb-device" id="usb-device" aria-label="Browser connection info"></div>
+        <div class="usb-device" id="usb-device" aria-label="Browser connection info" data-i18n-aria="usb.deviceAria"></div>
 
         <section class="usb-check-section" aria-labelledby="usb-checklist-title">
           <div class="usb-check-head">
-            <h2 class="panel-title" id="usb-checklist-title">USB tethering checklist</h2>
+            <h2 class="panel-title" id="usb-checklist-title" data-i18n="usb.checklistTitle">USB tethering checklist</h2>
             <p class="panel-note" id="usb-checklist-count">0 of 9 done</p>
           </div>
-          <p class="panel-note">Items marked <span class="check-first">Check first</span> match your result. Tick them off — your ticks stay in this browser.</p>
+          <p class="panel-note" data-i18n-html="usb.checklistNote">Items marked <span class="check-first">Check first</span> match your result. Tick them off — your ticks stay in this browser.</p>
           <ul class="check-list" id="usb-checklist"></ul>
         </section>
 
         <div class="usb-copy-row">
-          <button type="button" class="btn btn-ghost" id="usb-copy">Copy diagnosis</button>
+          <button type="button" class="btn btn-ghost" id="usb-copy" data-i18n="usb.copyDiagnosis">Copy diagnosis</button>
           <p class="status-line" id="usb-copy-status" role="status" aria-live="polite"></p>
         </div>
-        <noscript><p class="alert">USB Tethering Check needs JavaScript. The checks run in your browser only — no files are uploaded.</p></noscript>
+        <noscript><p class="alert" data-i18n="usb.noscript">USB Tethering Check needs JavaScript. The checks run in your browser only — no files are uploaded.</p></noscript>
       </section>
 
       <div class="tool-side usb-side">
         <section class="panel" aria-label="Connection probe results">
-          <h2 class="panel-title">Connection checks</h2>
+          <h2 class="panel-title" data-i18n="usb.checksTitle">Connection checks</h2>
           <ul class="probe-list" id="usb-probes">
             <li class="probe-row" id="usb-probe-directip" data-state="pending">
-              <span class="probe-name">Direct IP<span class="probe-host">1.1.1.1/cdn-cgi/trace</span></span>
-              <span class="probe-value" id="usb-probe-directip-value">Waiting…</span>
+              <span class="probe-name"><span data-i18n="usb.probeDirectIp">Direct IP</span><span class="probe-host">1.1.1.1/cdn-cgi/trace</span></span>
+              <span class="probe-value" id="usb-probe-directip-value" data-i18n="usb.waiting">Waiting…</span>
             </li>
             <li class="probe-row" id="usb-probe-dns" data-state="pending">
-              <span class="probe-name">DNS lookup<span class="probe-host">cloudflare-dns.com/dns-query</span></span>
-              <span class="probe-value" id="usb-probe-dns-value">Waiting…</span>
+              <span class="probe-name"><span data-i18n="usb.probeDns">DNS lookup</span><span class="probe-host">cloudflare-dns.com/dns-query</span></span>
+              <span class="probe-value" id="usb-probe-dns-value" data-i18n="usb.waiting">Waiting…</span>
             </li>
             <li class="probe-row" id="usb-probe-internet" data-state="pending">
-              <span class="probe-name">Website request<span class="probe-host">www.cloudflare.com</span></span>
-              <span class="probe-value" id="usb-probe-internet-value">Waiting…</span>
+              <span class="probe-name"><span data-i18n="usb.probeInternet">Website request</span><span class="probe-host">www.cloudflare.com</span></span>
+              <span class="probe-value" id="usb-probe-internet-value" data-i18n="usb.waiting">Waiting…</span>
             </li>
             <li class="probe-row" id="usb-probe-latency" data-state="pending">
-              <span class="probe-name">HTTP round-trip<span class="probe-host">speed.cloudflare.com/__down?bytes=0</span></span>
-              <span class="probe-value" id="usb-probe-latency-value">Waiting…</span>
+              <span class="probe-name"><span data-i18n="usb.probeLatency">HTTP round-trip</span><span class="probe-host">speed.cloudflare.com/__down?bytes=0</span></span>
+              <span class="probe-value" id="usb-probe-latency-value" data-i18n="usb.waiting">Waiting…</span>
             </li>
           </ul>
         </section>
@@ -116,8 +117,8 @@
 
     <section class="fl-more" aria-labelledby="fl-more-title">
       <div class="fl-more-head">
-        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
-        <a class="promo-link" href="/tools/">All free tools →</a>
+        <h2 class="fl-more-title" id="fl-more-title" data-i18n="common.moreTitle">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/" data-i18n="common.allFreeTools">All free tools →</a>
       </div>
       <div class="fl-more-grid">
         <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-desc="Share your phone's internet with your PC over USB." data-rec-cta="Try FluxBridge free →" id="usb-promo" data-rec-ok-desc="Share your phone's internet with your PC over USB." data-rec-fail-desc="Still stuck? Share your PC's internet over USB."></article>
@@ -125,49 +126,49 @@
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
-            <p class="fl-card-desc">Shift subtitle timing</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/srt-sync/" data-i18n="tool.srt-sync.title">SRT Sync</a></p>
+            <p class="fl-card-desc" data-i18n="tool.srt-sync.desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
-            <p class="fl-card-desc">Batch compress images</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/webp-compress/" data-i18n="tool.webp-compress.title">WebP Compress</a></p>
+            <p class="fl-card-desc" data-i18n="tool.webp-compress.desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
-            <p class="fl-card-desc">Merge and split pages</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/pdf-merge/" data-i18n="tool.pdf-merge.title">PDF Merge</a></p>
+            <p class="fl-card-desc" data-i18n="tool.pdf-merge.desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
-            <p class="fl-card-desc">Create PNG or SVG codes</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/qr/" data-i18n="tool.qr.title">QR Generator</a></p>
+            <p class="fl-card-desc" data-i18n="tool.qr.desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
-            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/" data-i18n="tool.tethering-speed-test.title">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc" data-i18n="tool.tethering-speed-test.desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
-            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/" data-i18n="tool.mirroring-calculator.title">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc" data-i18n="tool.mirroring-calculator.desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
       </div>

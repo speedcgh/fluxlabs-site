@@ -8,6 +8,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   /* ----------------------------------------------------------- Pure core */
 
   function computeTargetDimensions(width, height, maxWidth) {
@@ -192,8 +197,8 @@
       '</div>' +
       '<div class="img-actions">' +
         '<span class="savings is-pending">…</span>' +
-        '<button type="button" class="btn btn-primary btn-sm js-download" disabled>Download .webp</button>' +
-        '<button type="button" class="icon-btn js-remove" aria-label="Remove ' + esc(item.name) + '">✕</button>' +
+        '<button type="button" class="btn btn-primary btn-sm js-download" disabled>' + esc(tr('webp.download', null, 'Download .webp')) + '</button>' +
+        '<button type="button" class="icon-btn js-remove" aria-label="' + esc(tr('webp.removeAria', { name: item.name }, 'Remove ' + item.name)) + '">✕</button>' +
       '</div>';
     item.el = node;
     item.thumbEl = node.querySelector('.img-thumb');
@@ -210,20 +215,20 @@
     var savings = item.savingsEl;
     var sizes = item.sizesEl;
     if (item.status === 'working') {
-      sizes.innerHTML = '<span class="orig">' + item.originalWidth + '×' + item.originalHeight + ' · ' + esc(core.formatBytes(item.originalBytes)) + '</span> → compressing…';
+      sizes.innerHTML = '<span class="orig">' + item.originalWidth + '×' + item.originalHeight + ' · ' + esc(core.formatBytes(item.originalBytes)) + '</span> → ' + esc(tr('webp.compressing', null, 'compressing…'));
       savings.textContent = '…';
       savings.className = 'savings is-pending';
       item.dlBtn.disabled = true;
-      item.dlBtn.textContent = 'Compressing…';
+      item.dlBtn.textContent = tr('webp.compressing', null, 'Compressing…');
       item.el.classList.remove('has-error');
       return;
     }
     if (item.status === 'error') {
-      sizes.textContent = item.error || 'Could not convert this image.';
+      sizes.textContent = item.error || tr('webp.convertFail', null, 'Could not convert this image.');
       savings.textContent = '—';
       savings.className = 'savings is-pending';
       item.dlBtn.disabled = true;
-      item.dlBtn.textContent = 'Download .webp';
+      item.dlBtn.textContent = tr('webp.download', null, 'Download .webp');
       item.el.classList.add('has-error');
       return;
     }
@@ -236,7 +241,7 @@
       if (s.percent > 0) {
         savings.textContent = '-' + s.percent + '%';
         savings.className = 'savings';
-        savings.title = 'Smaller than the original file';
+        savings.title = tr('webp.smallerTitle', null, 'Smaller than the original file');
       } else if (s.percent === 0) {
         savings.textContent = '0%';
         savings.className = 'savings';
@@ -247,7 +252,7 @@
         savings.title = 'Larger than the original — try a lower quality or keep the original';
       }
       item.dlBtn.disabled = false;
-      item.dlBtn.textContent = 'Download .webp';
+      item.dlBtn.textContent = tr('webp.download', null, 'Download .webp');
       item.el.classList.remove('has-error');
     }
   }
@@ -267,14 +272,17 @@
       totalOrig += it.originalBytes || 0;
       if (it.status === 'done') { totalOut += it.outBytes || 0; done++; }
     });
-    var text = items.length + (items.length === 1 ? ' image' : ' images') + ' · ' + core.formatBytes(totalOrig);
+    var text = tr(items.length === 1 ? 'webp.imageOne' : 'webp.imageMany', { n: items.length }, items.length + (items.length === 1 ? ' image' : ' images')) + ' · ' + core.formatBytes(totalOrig);
     if (done === items.length && items.length > 0) {
       var s = core.computeSavings(totalOrig, totalOut);
-      text += ' → ' + core.formatBytes(totalOut) + ' (' + (s.percent >= 0 ? s.percent + '% smaller' : Math.abs(s.percent) + '% larger') + ')';
+      var pctText = s.percent >= 0
+        ? tr('webp.smaller', { p: s.percent }, s.percent + '% smaller')
+        : tr('webp.larger', { p: Math.abs(s.percent) }, Math.abs(s.percent) + '% larger');
+      text += ' → ' + core.formatBytes(totalOut) + ' (' + pctText + ')';
     } else if (done > 0 || processing) {
-      text += ' → ' + core.formatBytes(totalOut) + ' so far · ' + done + '/' + items.length + ' done';
+      text += ' → ' + tr('webp.soFar', { size: core.formatBytes(totalOut), done: done, total: items.length }, core.formatBytes(totalOut) + ' so far · ' + done + '/' + items.length + ' done');
     }
-    summaryEl.innerHTML = '<span><strong>Total:</strong> ' + esc(text) + '</span>';
+    summaryEl.innerHTML = '<span><strong>' + esc(tr('webp.total', null, 'Total:')) + '</strong> ' + esc(text) + '</span>';
   }
 
   function requestProcess() {
@@ -363,10 +371,10 @@
       added++;
     }
     if (added) {
-      setStatus(added + (added === 1 ? ' image added.' : ' images added.') + (skipped ? ' Skipped ' + skipped + ' file' + (skipped === 1 ? '' : 's') + ' that were not images.' : ''), skipped ? 'warn' : '');
+      setStatus(tr(added === 1 ? 'webp.addedOne' : 'webp.addedMany', { n: added }, added + (added === 1 ? ' image added.' : ' images added.')) + (skipped ? ' ' + tr('webp.skipped', { n: skipped }, 'Skipped ' + skipped + ' files that were not images.') : ''), skipped ? 'warn' : '');
       requestProcess();
     } else if (skipped) {
-      setStatus('Those files were not PNG, JPG or WebP images.', 'error');
+      setStatus(tr('webp.notImages', null, 'Those files were not PNG, JPG or WebP images.'), 'error');
     }
     renderSummary();
   }
@@ -374,7 +382,7 @@
   function showSuccess() {
     if (!global.FluxUI || typeof global.FluxUI.showLocalSuccess !== 'function') return;
     var href = typeof global.FluxUI.productHref === 'function' ? global.FluxUI.productHref('mirror') : '/mirror/';
-    global.FluxUI.showLocalSuccess('webp-success', { href: href, label: 'Try FluxLabs Mirror free' });
+    global.FluxUI.showLocalSuccess('webp-success', { href: href, label: tr('common.tryFree', { name: 'FluxLabs Mirror' }, 'Try FluxLabs Mirror free →'), arrow: false });
   }
 
   function removeItem(item) {
@@ -467,12 +475,16 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setStatus('Downloaded ' + item.outName + ' (' + core.formatBytes(item.outBytes) + ').', 'ok');
+        setStatus(tr('webp.downloaded', { name: item.outName, size: core.formatBytes(item.outBytes) }, 'Downloaded ' + item.outName + ' (' + core.formatBytes(item.outBytes) + ').'), 'ok');
         showSuccess();
       }
     });
 
     qualityValueEl.textContent = qualityEl.value + '%';
+    document.addEventListener('fluxlabs:langchange', function () {
+      for (var k = 0; k < items.length; k++) updateItemDom(items[k]);
+      renderSummary();
+    });
     renderSummary();
   }
 

@@ -17,6 +17,29 @@
   var FS = global.FluxState;
   if (!doc || !FS) return;
 
+  var I18N = global.FluxI18n || null;
+
+  function t(key, vars, fallback) {
+    if (I18N && typeof I18N.t === 'function') return I18N.t(key, vars, fallback);
+    return fallback !== undefined ? fallback : key;
+  }
+
+  function currentLang() {
+    return I18N ? I18N.getLang() : 'en';
+  }
+
+  function applyI18n() {
+    if (!I18N || typeof I18N.apply !== 'function') return;
+    if (headerEl) I18N.apply(headerEl);
+    if (footerEl) I18N.apply(footerEl);
+    if (sheet) I18N.apply(sheet);
+  }
+
+  function applyI18nDocument() {
+    if (!I18N || typeof I18N.apply !== 'function') return;
+    I18N.apply(doc);
+  }
+
   var ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -31,10 +54,11 @@
   var menuToggle, mobileMenu;
   var toastEl = null, toastTimer = null;
 
-  var LICENSE_HINTS = {
-    fluxbridge: 'Enter your FluxBridge license key from your Creem receipt.',
-    mirror: 'Enter your FluxLabs Mirror license key from your Creem receipt.'
-  };
+  function licenseHint(productKey) {
+    if (productKey === 'fluxbridge') return t('sheet.hintFluxbridge', null, 'Enter your FluxBridge license key from your Creem receipt.');
+    if (productKey === 'mirror') return t('sheet.hintMirror', null, 'Enter your FluxLabs Mirror license key from your Creem receipt.');
+    return t('sheet.hintDefault', null, 'Enter the license key from your Creem receipt.');
+  }
 
   var PRODUCT_ICONS = {
     fluxbridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a10 10 0 0114 0"/><path d="M8.5 15.5a5 5 0 017 0"/><circle cx="12" cy="19" r="1"/></svg>',
@@ -60,7 +84,8 @@
      lost when moving between the hub and tool detail pages. */
   function appendContextToInternalLinks() {
     var ctx = readContext();
-    if (!ctx.from && !ctx.intent) return;
+    var lang = (I18N && I18N.getSource && I18N.getSource() === 'query') ? currentLang() : '';
+    if (!ctx.from && !ctx.intent && !lang) return;
     var origin = global.location.origin;
     var links = doc.querySelectorAll('a[href]');
     for (var i = 0; i < links.length; i++) {
@@ -72,8 +97,19 @@
       if (url.pathname !== '/tools' && url.pathname.indexOf('/tools/') !== 0) continue;
       if (ctx.from && !url.searchParams.get('from')) url.searchParams.set('from', ctx.from);
       if (ctx.intent && !url.searchParams.get('intent')) url.searchParams.set('intent', ctx.intent);
+      if (lang && !url.searchParams.get('lang')) url.searchParams.set('lang', lang);
       links[i].setAttribute('href', url.pathname + url.search + url.hash);
     }
+  }
+
+  function langOptionsHtml() {
+    var opts = (I18N && typeof I18N.options === 'function') ? I18N.options() : [{ code: 'en', name: 'English' }];
+    var cur = currentLang();
+    var html = '';
+    for (var i = 0; i < opts.length; i++) {
+      html += '<option value="' + escapeHtml(opts[i].code) + '"' + (opts[i].code === cur ? ' selected' : '') + '>' + escapeHtml(opts[i].name) + '</option>';
+    }
+    return html;
   }
 
   function escapeHtml(value) {
@@ -88,24 +124,26 @@
   function headerTemplate() {
     return '' +
       '<div class="wrap header-inner">' +
-        '<a class="brand" href="/tools/" aria-label="FluxLabs Tools home"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
-        '<nav class="nav-desktop" aria-label="Main">' +
-          '<a class="nav-link is-active" href="/tools/" aria-current="page">Tools</a>' +
-          '<a class="nav-link" href="/">FluxBridge</a>' +
-          '<a class="nav-link" href="/mirror/">Mirror</a>' +
-          '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span><span class="license-label js-license-label">License</span></button>' +
-          '<button type="button" class="icon-btn theme-toggle js-theme-toggle" id="fl-theme-toggle" aria-label="Switch to dark theme" title="Dark theme">' + ICON_SUN + ICON_MOON + '</button>' +
-          '<a class="nav-cta" href="/#download">Download</a>' +
+        '<a class="brand" href="/tools/" aria-label="FluxLabs Tools home" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
+        '<nav class="nav-desktop" aria-label="Main" data-i18n-aria="common.mainNav">' +
+          '<a class="nav-link is-active" href="/tools/" aria-current="page" data-i18n="common.navTools">Tools</a>' +
+          '<a class="nav-link" href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
+          '<a class="nav-link" href="/mirror/" data-i18n="common.navMirror">Mirror</a>' +
+          '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span><span class="license-label js-license-label" data-i18n="common.navLicense">License</span></button>' +
+          '<select class="lang-select js-lang-select" id="fl-lang-select" aria-label="Language" data-i18n-aria="common.language">' + langOptionsHtml() + '</select>' +
+          '<button type="button" class="icon-btn theme-toggle js-theme-toggle" id="fl-theme-toggle" aria-label="Switch to dark theme" title="Dark theme" data-i18n-aria="common.switchToDark" data-i18n-title="common.themeDark">' + ICON_SUN + ICON_MOON + '</button>' +
+          '<a class="nav-cta" href="/#download" data-i18n="common.download">Download</a>' +
         '</nav>' +
-        '<button type="button" class="menu-toggle" id="fl-menu-toggle" aria-expanded="false" aria-controls="fl-mobile-menu" aria-label="Open menu">' + ICON_MENU + '</button>' +
+        '<button type="button" class="menu-toggle" id="fl-menu-toggle" aria-expanded="false" aria-controls="fl-mobile-menu" aria-label="Open menu" data-i18n-aria="common.openMenu">' + ICON_MENU + '</button>' +
       '</div>' +
-      '<nav class="mobile-menu" id="fl-mobile-menu" aria-label="Mobile" hidden>' +
-        '<a class="mm-active" href="/tools/" aria-current="page">Tools</a>' +
-        '<a href="/">FluxBridge</a>' +
-        '<a href="/mirror/">Mirror</a>' +
-        '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-label js-license-label">License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
+      '<nav class="mobile-menu" id="fl-mobile-menu" aria-label="Mobile" data-i18n-aria="common.mobileNav" hidden>' +
+        '<a class="mm-active" href="/tools/" aria-current="page" data-i18n="common.navTools">Tools</a>' +
+        '<a href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
+        '<a href="/mirror/" data-i18n="common.navMirror">Mirror</a>' +
+        '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-label js-license-label" data-i18n="common.navLicense">License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
+        '<label class="mm-lang"><span class="visually-hidden" data-i18n="common.language">Language</span><select class="lang-select js-lang-select" id="fl-lang-select-mobile" aria-label="Language" data-i18n-aria="common.language">' + langOptionsHtml() + '</select></label>' +
         '<button type="button" class="js-theme-toggle" id="fl-theme-toggle-mobile"><span class="js-theme-label">Dark theme</span>' + ICON_SUN + ICON_MOON + '</button>' +
-        '<a class="mm-cta" href="/#download">Download</a>' +
+        '<a class="mm-cta" href="/#download" data-i18n="common.download">Download</a>' +
       '</nav>';
   }
 
@@ -113,17 +151,17 @@
     return '' +
       '<div class="wrap">' +
         '<div class="footer-row">' +
-          '<a class="brand small" href="/tools/"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
-          '<nav class="footer-links" aria-label="FluxLabs links">' +
-            '<a href="/">FluxBridge</a>' +
+          '<a class="brand small" href="/tools/" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
+          '<nav class="footer-links" aria-label="FluxLabs links" data-i18n-aria="common.footerLinksAria">' +
+            '<a href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
             '<a href="/mirror/">FluxLabs Mirror</a>' +
-            '<a href="/terms.html">Terms</a>' +
-            '<a href="/privacy.html">Privacy</a>' +
-            '<a href="/licenses.html">Licenses</a>' +
+            '<a href="/terms.html" data-i18n="common.footerTerms">Terms</a>' +
+            '<a href="/privacy.html" data-i18n="common.footerPrivacy">Privacy</a>' +
+            '<a href="/licenses.html" data-i18n="common.footerLicenses">Licenses</a>' +
             '<a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>' +
           '</nav>' +
         '</div>' +
-        '<p class="footer-note">© 2026 FluxLabs. All rights reserved. Tools run 100% in your browser — your files are never uploaded.</p>' +
+        '<p class="footer-note" data-i18n="common.footerNote">© 2026 FluxLabs. All rights reserved. Tools run 100% in your browser — your files are never uploaded.</p>' +
       '</div>';
   }
 
@@ -132,21 +170,21 @@
       '<div class="sheet-backdrop" id="fl-license-backdrop" hidden></div>' +
       '<section class="sheet" id="fl-license-sheet" role="dialog" aria-modal="true" aria-labelledby="fl-license-title" tabindex="-1" hidden>' +
         '<div class="sheet-head">' +
-          '<h2 id="fl-license-title">Licenses</h2>' +
-          '<button type="button" class="icon-btn" data-sheet-close aria-label="Close license panel">' + ICON_CLOSE + '</button>' +
+          '<h2 id="fl-license-title" data-i18n="sheet.title">Licenses</h2>' +
+          '<button type="button" class="icon-btn" data-sheet-close aria-label="Close license panel" data-i18n-aria="sheet.close">' + ICON_CLOSE + '</button>' +
         '</div>' +
         '<div class="sheet-body">' +
           '<div class="license-status-grid" id="fl-license-status"></div>' +
           '<form class="license-form" id="fl-license-form" novalidate>' +
-            '<label class="field-label" for="fl-license-key">Have a FluxBridge or FluxLabs Mirror license key?</label>' +
+            '<label class="field-label" for="fl-license-key" data-i18n="sheet.keyLabel">Have a FluxBridge or FluxLabs Mirror license key?</label>' +
             '<div class="license-form-row">' +
               '<input id="fl-license-key" name="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX" aria-describedby="fl-license-message">' +
-              '<button type="submit" class="btn btn-primary" id="fl-license-submit">Activate</button>' +
+              '<button type="submit" class="btn btn-primary" id="fl-license-submit" data-i18n="sheet.activate">Activate</button>' +
             '</div>' +
             '<p class="status-line" id="fl-license-message" role="status" aria-live="polite"></p>' +
           '</form>' +
           '<div class="license-list" id="fl-license-list"></div>' +
-          '<p class="fineprint">Keys are checked directly with Creem\'s public license API (api.creem.io/v1/client/licenses/validate) — FluxLabs servers never receive your key, and checking a key does not use up a device activation. The key is kept only in this browser\'s localStorage. FluxLabs Tools Pro is not on sale yet: every tool here is free.</p>' +
+          '<p class="fineprint" data-i18n="sheet.fineprint">Keys are checked directly with Creem\'s public license API (api.creem.io/v1/client/licenses/validate) — FluxLabs servers never receive your key, and checking a key does not use up a device activation. The key is kept only in this browser\'s localStorage. FluxLabs Tools Pro is not on sale yet: every tool here is free.</p>' +
         '</div>' +
       '</section>';
   }
@@ -156,11 +194,11 @@
     var entry = FS.getEntitlement(productKey);
     var active = FS.isActive(productKey);
     if (product.available) {
-      if (active) return '<span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>';
-      if (entry && entry.status === 'invalid') return '<span class="badge badge-warn">' + ICON_WARN + 'Needs re-check</span>';
-      return '<span class="badge badge-free">Not active</span>';
+      if (active) return '<span class="badge badge-active">' + ICON_CHECK + escapeHtml(t('common.activePro', null, 'ACTIVE · PRO')) + '</span>';
+      if (entry && entry.status === 'invalid') return '<span class="badge badge-warn">' + ICON_WARN + escapeHtml(t('common.needsRecheck', null, 'Needs re-check')) + '</span>';
+      return '<span class="badge badge-free">' + escapeHtml(t('common.notActive', null, 'Not active')) + '</span>';
     }
-    return '<span class="badge">Free · Pro not on sale</span>';
+    return '<span class="badge">' + escapeHtml(t('sheet.freeProNotOnSale', null, 'Free · Pro not on sale')) + '</span>';
   }
 
   function renderLicenseStatus() {
@@ -191,17 +229,17 @@
       var name = product ? product.name : key;
       var active = FS.isActive(key);
       var badge = active
-        ? '<span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>'
+        ? '<span class="badge badge-active">' + ICON_CHECK + escapeHtml(t('common.activePro', null, 'ACTIVE · PRO')) + '</span>'
         : '<span class="badge badge-danger">' + escapeHtml(reasonLabel(entry.reason)) + '</span>';
-      var metaParts = ['Key ' + escapeHtml(FS.maskKey(entry.key))];
-      if (entry.checkedAt) metaParts.push('Checked ' + escapeHtml(FS.formatDate(new Date(entry.checkedAt).toISOString())));
-      if (entry.expiresAt) metaParts.push('Expires ' + escapeHtml(FS.formatDate(entry.expiresAt)));
+      var metaParts = [escapeHtml(t('sheet.metaKey', { key: FS.maskKey(entry.key) }, 'Key ' + FS.maskKey(entry.key)))];
+      if (entry.checkedAt) metaParts.push(escapeHtml(t('sheet.metaChecked', { date: FS.formatDate(new Date(entry.checkedAt).toISOString()) }, 'Checked ' + FS.formatDate(new Date(entry.checkedAt).toISOString()))));
+      if (entry.expiresAt) metaParts.push(escapeHtml(t('sheet.metaExpires', { date: FS.formatDate(entry.expiresAt) }, 'Expires ' + FS.formatDate(entry.expiresAt))));
       html += '<div class="license-item">' +
         '<div class="license-item-main">' +
           '<div class="license-item-name">' + escapeHtml(name) + ' ' + badge + '</div>' +
           '<div class="license-item-meta">' + metaParts.join(' · ') + '</div>' +
         '</div>' +
-        '<button type="button" class="link-btn js-license-remove" data-product="' + escapeHtml(key) + '">Remove from this browser</button>' +
+        '<button type="button" class="link-btn js-license-remove" data-product="' + escapeHtml(key) + '">' + escapeHtml(t('sheet.removeFromBrowser', null, 'Remove from this browser')) + '</button>' +
       '</div>';
     });
     sheetList.innerHTML = html;
@@ -209,13 +247,13 @@
 
   function reasonLabel(reason) {
     switch (reason) {
-      case 'not_found': return 'Key not found';
-      case 'disabled': return 'Disabled';
-      case 'expired': return 'Expired';
-      case 'wrong_store': return 'Different store';
-      case 'product_mismatch': return 'Not a FluxLabs key';
-      case 'bad_request': return 'Rejected by Creem';
-      default: return 'Inactive';
+      case 'not_found': return t('sheet.reasonNotFound', null, 'Key not found');
+      case 'disabled': return t('sheet.reasonDisabled', null, 'Disabled');
+      case 'expired': return t('sheet.reasonExpired', null, 'Expired');
+      case 'wrong_store': return t('sheet.reasonWrongStore', null, 'Different store');
+      case 'product_mismatch': return t('sheet.reasonProductMismatch', null, 'Not a FluxLabs key');
+      case 'bad_request': return t('sheet.reasonBadRequest', null, 'Rejected by Creem');
+      default: return t('sheet.reasonInactive', null, 'Inactive');
     }
   }
 
@@ -234,12 +272,16 @@
     /* Visible label (not just the dot colour): ✓ License · Active vs License */
     var labels = doc.querySelectorAll('.js-license-label');
     for (var j = 0; j < labels.length; j++) {
-      labels[j].innerHTML = anyActive ? (ICON_CHECK + '<span>License · Active</span>') : 'License';
+      labels[j].innerHTML = anyActive
+        ? (ICON_CHECK + '<span>' + escapeHtml(t('common.navLicenseActive', null, 'License · Active')) + '</span>')
+        : escapeHtml(t('common.navLicense', null, 'License'));
     }
     var btn = doc.getElementById('fl-license-btn');
     if (btn) {
       btn.classList.toggle('is-license-active', anyActive);
-      var label = anyActive ? 'License — active product on this browser' : 'License — none active';
+      var label = anyActive
+        ? t('common.navLicenseAriaActive', null, 'License — active product on this browser')
+        : t('common.navLicenseAriaNone', null, 'License — none active');
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
     }
@@ -302,7 +344,15 @@
   function productNameWithBadge(key) {
     var product = FS.PRODUCTS[key];
     var active = FS.isActive(key);
-    return escapeHtml(product.name) + (active ? ' <span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>' : '');
+    return escapeHtml(product.name) + (active ? ' <span class="badge badge-active">' + ICON_CHECK + escapeHtml(t('common.activePro', null, 'ACTIVE · PRO')) + '</span>' : '');
+  }
+
+  function recDescKey(el, primaryKey) {
+    var mode = el.getAttribute('data-rec-mode') || '';
+    if (el.id === 'usb-promo') return mode === 'ok' ? 'product.' + primaryKey + '.recDesc' : 'product.' + primaryKey + '.usbFailDesc';
+    if (el.id === 'tst-promo') return mode === 'fail' ? 'product.' + primaryKey + '.tstFailDesc' : 'product.' + primaryKey + '.recDesc';
+    if (el.id === 'mrp-promo') return 'product.' + primaryKey + '.mrpDesc';
+    return 'product.' + primaryKey + '.recDesc';
   }
 
   function renderRecommendation(el) {
@@ -314,25 +364,24 @@
     var mode = el.getAttribute('data-rec-mode') || '';
     var kicker = el.getAttribute('data-rec-kicker') || '';
 
+    var fallbackDesc = el.getAttribute('data-rec-desc') || primary.recDesc;
+    if (mode === 'ok' && el.getAttribute('data-rec-ok-desc')) fallbackDesc = el.getAttribute('data-rec-ok-desc');
+    else if (mode === 'fail' && el.getAttribute('data-rec-fail-desc')) fallbackDesc = el.getAttribute('data-rec-fail-desc');
     var desc;
     if (active) {
-      desc = 'You already have ' + primary.name + ' active on this browser — thanks for supporting FluxLabs.';
-    } else if (mode === 'ok' && el.getAttribute('data-rec-ok-desc')) {
-      desc = el.getAttribute('data-rec-ok-desc');
-    } else if (mode === 'fail' && el.getAttribute('data-rec-fail-desc')) {
-      desc = el.getAttribute('data-rec-fail-desc');
+      desc = t('product.activeThanks', { name: primary.name }, 'You already have ' + primary.name + ' active on this browser — thanks for supporting FluxLabs.');
     } else {
-      desc = el.getAttribute('data-rec-desc') || primary.recDesc;
+      desc = t(recDescKey(el, primaryKey), null, fallbackDesc);
     }
 
     var ctaLabel = active
-      ? ('Open ' + primary.name + ' →')
-      : (el.getAttribute('data-rec-cta') || ('Try ' + primary.name + ' free →'));
+      ? t('common.openProduct', { name: primary.name }, 'Open ' + primary.name + ' →')
+      : t('common.tryFree', { name: primary.name }, el.getAttribute('data-rec-cta') || ('Try ' + primary.name + ' free →'));
     var href = productHref(primaryKey);
     var moreHref = '/tools/';
     var titleHtml = productNameWithBadge(primaryKey);
     var actionsHtml = '<a class="promo-link" href="' + escapeHtml(href) + '">' + escapeHtml(ctaLabel) + '</a>' +
-      '<a class="promo-link promo-link-more" href="' + moreHref + '">More free FluxLabs tools →</a>';
+      '<a class="promo-link promo-link-more" href="' + moreHref + '">' + escapeHtml(t('common.moreFreeToolsLink', null, 'More free FluxLabs tools →')) + '</a>';
 
     if (variant === 'quiet') {
       /* Low-relevance pairing: a quiet single line, no forced scenario copy. */
@@ -352,10 +401,10 @@
         '<span class="tool-icon" aria-hidden="true">' + (PRODUCT_ICONS[primaryKey] || '') + '</span>' +
         '<div class="fl-card-body">' +
           '<p class="fl-card-name"><a href="' + escapeHtml(href) + '">' + escapeHtml(primary.name) + '</a>' +
-            (active ? ' <span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>' : '') + '</p>' +
+            (active ? ' <span class="badge badge-active">' + ICON_CHECK + escapeHtml(t('common.activePro', null, 'ACTIVE · PRO')) + '</span>' : '') + '</p>' +
           '<p class="fl-card-desc">' + escapeHtml(desc) + '</p>' +
           '<span class="fl-card-foot">' +
-            (active ? '' : '<span class="fl-card-tag">Free to try</span>') +
+            (active ? '' : '<span class="fl-card-tag">' + escapeHtml(t('common.freeToTry', null, 'Free to try')) + '</span>') +
             '<span class="fl-card-cta">' + escapeHtml(ctaLabel) + '</span>' +
           '</span>' +
         '</div>';
@@ -382,7 +431,7 @@
     var el = typeof target === 'string' ? doc.getElementById(target) : target;
     if (!el) return;
     var opts = options || {};
-    var html = '<span class="success-local">Downloaded locally ✓ — nothing was uploaded</span>';
+    var html = '<span class="success-local">' + escapeHtml(t('common.downloadedLocally', null, 'Downloaded locally ✓ — nothing was uploaded')) + '</span>';
     if (opts.href && opts.label) {
       html += '<span class="success-sep" aria-hidden="true">·</span>' +
         '<a class="success-next" href="' + escapeHtml(opts.href) + '">' + escapeHtml(opts.label) + (opts.arrow === false ? '' : ' →') + '</a>';
@@ -463,7 +512,7 @@
   /* Open the license sheet for a product (e.g. the card's "Activate key"
      button): focuses the key field and shows a product-specific hint. */
   function openLicenseSheetFor(productKey, trigger) {
-    var hint = LICENSE_HINTS[productKey] || 'Enter the license key from your Creem receipt.';
+    var hint = licenseHint(productKey);
     if (sheetOpen) {
       setSheetMessage(hint, '');
       if (sheetInput) { try { sheetInput.focus({ preventScroll: true }); } catch (e) { try { sheetInput.focus(); } catch (e2) { /* ignore */ } } }
@@ -511,7 +560,7 @@
         FS.removeLicense(productKey);
         renderLicenseStatus();
         renderLicenseList();
-        setSheetMessage('Removed the saved license from this browser.', '');
+        setSheetMessage(t('sheet.removed', null, 'Removed the saved license from this browser.'), '');
       }
     });
 
@@ -520,21 +569,21 @@
       if (sheetBusy) return;
       var raw = sheetInput.value;
       if (!FS.normalizeKey(raw)) {
-        setSheetMessage('Enter the license key from your Creem receipt.', 'error');
+        setSheetMessage(t('sheet.enterKey', null, 'Enter the license key from your Creem receipt.'), 'error');
         sheetInput.focus();
         return;
       }
       sheetBusy = true;
       sheetSubmit.disabled = true;
-      sheetSubmit.textContent = 'Checking…';
-      setSheetMessage('Checking the key with Creem…', '');
+      sheetSubmit.textContent = t('sheet.checking', null, 'Checking…');
+      setSheetMessage(t('sheet.checkingCreem', null, 'Checking the key with Creem…'), '');
       FS.activateLicense(raw).then(function (res) {
         sheetBusy = false;
         sheetSubmit.disabled = false;
-        sheetSubmit.textContent = 'Activate';
+        sheetSubmit.textContent = t('sheet.activate', null, 'Activate');
         if (res.ok) {
           sheetInput.value = '';
-          setSheetMessage(res.name + ' is active on this browser. Its purchase prompts are now hidden and marked Active.', 'ok');
+          setSheetMessage(t('sheet.activeOk', { name: res.name }, res.name + ' is active on this browser. Its purchase prompts are now hidden and marked Active.'), 'ok');
         } else {
           setSheetMessage(res.message, 'error');
         }
@@ -543,8 +592,8 @@
       }).catch(function () {
         sheetBusy = false;
         sheetSubmit.disabled = false;
-        sheetSubmit.textContent = 'Activate';
-        setSheetMessage('Could not verify that key. Check your connection and try again.', 'error');
+        sheetSubmit.textContent = t('sheet.activate', null, 'Activate');
+        setSheetMessage(t('sheet.verifyFail', null, 'Could not verify that key. Check your connection and try again.'), 'error');
       });
     });
   }
@@ -555,7 +604,7 @@
     if (!mobileMenu || mobileMenu.hidden) return;
     mobileMenu.hidden = true;
     menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Open menu');
+    menuToggle.setAttribute('aria-label', t('common.openMenu', null, 'Open menu'));
     if (restoreFocus) menuToggle.focus();
   }
 
@@ -567,7 +616,7 @@
       var open = mobileMenu.hidden;
       mobileMenu.hidden = !open;
       menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menuToggle.setAttribute('aria-label', open ? t('common.closeMenu', null, 'Close menu') : t('common.openMenu', null, 'Open menu'));
     });
     doc.addEventListener('click', function (e) {
       if (mobileMenu.hidden) return;
@@ -587,11 +636,42 @@
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
       var label = b.querySelector('.js-theme-label');
-      if (label) label.textContent = dark ? 'Light theme' : 'Dark theme';
-      b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-      b.setAttribute('title', dark ? 'Light theme' : 'Dark theme');
+      if (label) label.textContent = dark ? t('common.themeLight', null, 'Light theme') : t('common.themeDark', null, 'Dark theme');
+      b.setAttribute('aria-label', dark ? t('common.switchToLight', null, 'Switch to light theme') : t('common.switchToDark', null, 'Switch to dark theme'));
+      b.setAttribute('title', dark ? t('common.themeLight', null, 'Light theme') : t('common.themeDark', null, 'Dark theme'));
       b.setAttribute('aria-pressed', dark ? 'true' : 'false');
     }
+  }
+
+  /* ------------------------------------------------------------ Language select */
+
+  function syncLangControls() {
+    var selects = doc.querySelectorAll('.js-lang-select');
+    var cur = currentLang();
+    for (var i = 0; i < selects.length; i++) {
+      var s = selects[i];
+      if (s.value !== cur) s.value = cur;
+    }
+  }
+
+  function bindLang() {
+    doc.addEventListener('change', function (e) {
+      var sel = e.target && e.target.closest ? e.target.closest('.js-lang-select') : null;
+      if (!sel) return;
+      if (I18N && typeof I18N.setLang === 'function') I18N.setLang(sel.value);
+    });
+    doc.addEventListener('fluxlabs:langchange', function () {
+      applyI18n();
+      syncLangControls();
+      syncThemeControls();
+      updateHeaderState();
+      mountRecommendations();
+      if (sheetOpen) { renderLicenseStatus(); renderLicenseList(); }
+      if (menuToggle && mobileMenu) {
+        menuToggle.setAttribute('aria-label', mobileMenu.hidden ? t('common.openMenu', null, 'Open menu') : t('common.closeMenu', null, 'Close menu'));
+      }
+    });
+    syncLangControls();
   }
 
   function bindTheme() {
@@ -637,7 +717,9 @@
     bindSheet();
     bindMenu();
     bindTheme();
+    bindLang();
     bindLicenseTriggers();
+    applyI18nDocument();
     updateHeaderState();
     mountRecommendations();
     appendContextToInternalLinks();
@@ -652,7 +734,7 @@
       var detail = e && e.detail ? e.detail : null;
       if (detail && detail.type === 'license-activated' && detail.product) {
         var prod = FS.PRODUCTS[detail.product];
-        if (prod && prod.available) showToast(prod.name + ' Pro is active on this browser.');
+        if (prod && prod.available) showToast(t('sheet.toastActive', { name: prod.name }, prod.name + ' Pro is active on this browser.'));
       }
     });
 

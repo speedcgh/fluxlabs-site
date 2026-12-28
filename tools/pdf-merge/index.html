@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="Merge multiple PDFs and extract page ranges in your browser — 100% local.">
   <link rel="stylesheet" href="../shared/tools.css">
   <script src="../shared/theme.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,16 +43,16 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/tools/">Tools</a>
       <span class="sep" aria-hidden="true">/</span>
-      <span aria-current="page">PDF Merge</span>
+      <span aria-current="page" data-i18n="tool.pdf-merge.title">PDF Merge</span>
     </nav>
 
     <div class="tool-head">
-      <h1>PDF Merge</h1>
-      <p class="tool-sub">Merge, reorder and extract PDF pages — files stay on your device.</p>
-      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <h1 data-i18n="tool.pdf-merge.title">PDF Merge</h1>
+      <p class="tool-sub" data-i18n="pdf.sub">Merge, reorder and extract PDF pages — files stay on your device.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="common.badgeLocal">100% Local · No Upload</span></p>
       <details class="how-it-works">
-        <summary>How it works</summary>
-        <div class="how-it-works-body">
+        <summary data-i18n="common.howItWorks">How it works</summary>
+        <div class="how-it-works-body" data-i18n-html="pdf.how">
           <p>PDFs are merged on this device. Reorder files with the arrows and use <strong>Pages</strong> (e.g. 1-3,5) to extract a range from any file. Nothing is uploaded.</p>
         </div>
       </details>
@@ -61,29 +62,29 @@
       <label class="dropzone" id="pdf-drop" for="pdf-file">
         <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
         <span class="dz-inner">
-          <span class="dz-title" id="pdf-dz-title">Drop PDF files here</span>
-          <span class="dz-link" id="pdf-dz-link">or browse files</span>
-          <span class="dz-hint" id="pdf-dz-hint">Multiple PDFs supported · merged on this device</span>
+          <span class="dz-title" id="pdf-dz-title" data-i18n="pdf.dropTitle">Drop PDF files here</span>
+          <span class="dz-link" id="pdf-dz-link" data-i18n="pdf.dropLink">or browse files</span>
+          <span class="dz-hint" id="pdf-dz-hint" data-i18n="pdf.dropHint">Multiple PDFs supported · merged on this device</span>
         </span>
-        <input type="file" id="pdf-file" accept=".pdf,application/pdf" multiple aria-label="Choose PDF files to merge">
+        <input type="file" id="pdf-file" accept=".pdf,application/pdf" multiple aria-label="Choose PDF files to merge" data-i18n-aria="pdf.fileAria">
       </label>
 
       <div class="pdf-list" id="pdf-list"></div>
-      <p class="preview-empty" id="pdf-empty">No PDFs yet — drop files above. Use Pages (e.g. 1-3,5) to extract a range from any file.</p>
+      <p class="preview-empty" id="pdf-empty" data-i18n="pdf.empty">No PDFs yet — drop files above. Use Pages (e.g. 1-3,5) to extract a range from any file.</p>
 
       <div class="action-row">
-        <button type="button" class="btn btn-primary" id="pdf-merge" disabled>Merge PDFs</button>
-        <button type="button" class="btn btn-ghost" id="pdf-clear" disabled>Clear all</button>
+        <button type="button" class="btn btn-primary" id="pdf-merge" data-i18n="pdf.merge" disabled>Merge PDFs</button>
+        <button type="button" class="btn btn-ghost" id="pdf-clear" data-i18n="pdf.clearAll" disabled>Clear all</button>
       </div>
       <p class="status-line" id="pdf-status" role="status" aria-live="polite"></p>
-      <noscript><p class="alert">PDF Merge needs JavaScript. Your PDFs are processed in the browser only.</p></noscript>
+      <noscript><p class="alert" data-i18n="pdf.noscript">PDF Merge needs JavaScript. Your PDFs are processed in the browser only.</p></noscript>
 
       <section class="result-card" id="pdf-result" aria-live="polite" hidden>
         <div>
-          <p class="result-title" id="pdf-result-title">Ready</p>
+          <p class="result-title" id="pdf-result-title" data-i18n="pdf.resultReady">Ready</p>
           <p class="result-meta" id="pdf-result-meta"></p>
         </div>
-        <a class="btn btn-primary btn-sm" id="pdf-result-download" href="#" download>Download .pdf</a>
+        <a class="btn btn-primary btn-sm" id="pdf-result-download" href="#" download data-i18n="pdf.download">Download .pdf</a>
       </section>
       <p class="success-line" id="pdf-success" role="status" aria-live="polite" hidden></p>
 
@@ -91,8 +92,8 @@
 
     <section class="fl-more" aria-labelledby="fl-more-title">
       <div class="fl-more-head">
-        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
-        <a class="promo-link" href="/tools/">All free tools →</a>
+        <h2 class="fl-more-title" id="fl-more-title" data-i18n="common.moreTitle">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/" data-i18n="common.allFreeTools">All free tools →</a>
       </div>
       <div class="fl-more-grid">
         <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-desc="Share your phone's internet with your PC over USB." data-rec-cta="Try FluxBridge free →"></article>
@@ -100,49 +101,49 @@
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
-            <p class="fl-card-desc">Shift subtitle timing</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/srt-sync/" data-i18n="tool.srt-sync.title">SRT Sync</a></p>
+            <p class="fl-card-desc" data-i18n="tool.srt-sync.desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
-            <p class="fl-card-desc">Batch compress images</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/webp-compress/" data-i18n="tool.webp-compress.title">WebP Compress</a></p>
+            <p class="fl-card-desc" data-i18n="tool.webp-compress.desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
-            <p class="fl-card-desc">Create PNG or SVG codes</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/qr/" data-i18n="tool.qr.title">QR Generator</a></p>
+            <p class="fl-card-desc" data-i18n="tool.qr.desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
-            <p class="fl-card-desc">Diagnose DNS vs internet</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/" data-i18n="tool.usb-tethering-check.title">USB Tethering Check</a></p>
+            <p class="fl-card-desc" data-i18n="tool.usb-tethering-check.desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
-            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/" data-i18n="tool.tethering-speed-test.title">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc" data-i18n="tool.tethering-speed-test.desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
-            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/" data-i18n="tool.mirroring-calculator.title">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc" data-i18n="tool.mirroring-calculator.desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
       </div>

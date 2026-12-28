@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="See black bars, --max-size, bitrate and GB per hour for screen mirroring — free in your browser, 100% local.">
   <link rel="stylesheet" href="../shared/tools.css">
   <script src="../shared/theme.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,16 +43,16 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/tools/">Tools</a>
       <span class="sep" aria-hidden="true">/</span>
-      <span aria-current="page">Mirroring Planner</span>
+      <span aria-current="page" data-i18n="mrp.crumb">Mirroring Planner</span>
     </nav>
 
     <div class="tool-head">
-      <h1>Screen Mirroring Fit &amp; Bitrate Planner</h1>
-      <p class="tool-sub">Read this PC's display, pick a device resolution, and see the black bars, an 8-px aligned <code>--max-size</code>, the bitrate guide and GB per hour.</p>
-      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <h1 data-i18n="tool.mirroring-calculator.title">Screen Mirroring Fit &amp; Bitrate Planner</h1>
+      <p class="tool-sub" data-i18n-html="mrp.sub">Read this PC's display, pick a device resolution, and see the black bars, an 8-px aligned <code>--max-size</code>, the bitrate guide and GB per hour.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="common.badgeLocal">100% Local · No Upload</span></p>
       <details class="how-it-works">
-        <summary>How it works</summary>
-        <div class="how-it-works-body">
+        <summary data-i18n="common.howItWorks">How it works</summary>
+        <div class="how-it-works-body" data-i18n-html="mrp.how">
           <p class="privacy-note">Reads only <code>window.screen</code>, <code>devicePixelRatio</code>, your browser window size and <code>requestAnimationFrame</code> timing (120 frames, only when you press the refresh-rate button). Nothing is sent anywhere and the screen itself is never captured — every calculation runs in this browser.</p>
           <h3>How this planner calculates</h3>
           <ul class="mrp-how-list">
@@ -79,51 +80,51 @@
 
         <section class="panel" aria-labelledby="mrp-pc-title">
           <div class="panel-head">
-            <h2 class="panel-title mrp-step-title" id="mrp-pc-title"><span class="mrp-step-num" aria-hidden="true">1</span>Your PC display</h2>
-            <button type="button" class="btn btn-ghost btn-sm" id="mrp-detect-hz">Detect refresh rate</button>
+            <h2 class="panel-title mrp-step-title" id="mrp-pc-title"><span class="mrp-step-num" aria-hidden="true">1</span><span data-i18n="mrp.step1">Your PC display</span></h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="mrp-detect-hz" data-i18n="mrp.detectHz">Detect refresh rate</button>
           </div>
           <div class="mrp-chips" id="mrp-pc-chips" aria-live="polite"></div>
           <p class="status-line mt-8" id="mrp-pc-status" role="status" aria-live="polite"></p>
           <p class="panel-note mt-8" id="mrp-hz-status" role="status" aria-live="polite"></p>
 
           <div class="mrp-subhead">
-            <span class="field-label">Display size used for the fit preview (px)</span>
+            <span class="field-label" data-i18n="mrp.fieldDisplaySize">Display size used for the fit preview (px)</span>
           </div>
           <div class="mrp-grid-2">
             <div class="field">
-              <label for="mrp-pc-w">Display width (px)</label>
+              <label for="mrp-pc-w" data-i18n="mrp.fieldPcW">Display width (px)</label>
               <input type="number" id="mrp-pc-w" inputmode="numeric" min="320" max="7680" step="1" value="1280" autocomplete="off">
             </div>
             <div class="field">
-              <label for="mrp-pc-h">Display height (px)</label>
+              <label for="mrp-pc-h" data-i18n="mrp.fieldPcH">Display height (px)</label>
               <input type="number" id="mrp-pc-h" inputmode="numeric" min="240" max="7680" step="1" value="800" autocomplete="off">
             </div>
           </div>
           <div class="mrp-copy-row">
-            <button type="button" class="btn btn-ghost btn-sm" id="mrp-redetect">Use detected values</button>
-            <p class="panel-note">Detected values come from <code>screen.width × devicePixelRatio</code>; edit them if you use a different monitor.</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="mrp-redetect" data-i18n="mrp.redetect">Use detected values</button>
+            <p class="panel-note" data-i18n-html="mrp.detectedNote">Detected values come from <code>screen.width × devicePixelRatio</code>; edit them if you use a different monitor.</p>
           </div>
         </section>
 
         <section class="panel" aria-labelledby="mrp-dev-title">
           <div class="panel-head">
-            <h2 class="panel-title mrp-step-title" id="mrp-dev-title"><span class="mrp-step-num" aria-hidden="true">2</span>Device resolution</h2>
-            <div class="seg" id="mrp-orient" role="group" aria-label="Device orientation">
-              <button type="button" class="seg-btn" data-orient="portrait" aria-pressed="true">Portrait</button>
-              <button type="button" class="seg-btn" data-orient="landscape" aria-pressed="false">Landscape</button>
+            <h2 class="panel-title mrp-step-title" id="mrp-dev-title"><span class="mrp-step-num" aria-hidden="true">2</span><span data-i18n="mrp.step2">Device resolution</span></h2>
+            <div class="seg" id="mrp-orient" role="group" aria-label="Device orientation" data-i18n-aria="mrp.orientAria">
+              <button type="button" class="seg-btn" data-orient="portrait" aria-pressed="true" data-i18n="mrp.portrait">Portrait</button>
+              <button type="button" class="seg-btn" data-orient="landscape" aria-pressed="false" data-i18n="mrp.landscape">Landscape</button>
             </div>
           </div>
           <div id="mrp-presets"></div>
           <div class="mrp-subhead">
-            <span class="field-label">Custom device resolution (px)</span>
+            <span class="field-label" data-i18n="mrp.fieldCustomRes">Custom device resolution (px)</span>
           </div>
           <div class="mrp-grid-2">
             <div class="field">
-              <label for="mrp-dev-w">Device width (px)</label>
+              <label for="mrp-dev-w" data-i18n="mrp.fieldDevW">Device width (px)</label>
               <input type="number" id="mrp-dev-w" inputmode="numeric" min="240" max="7680" step="1" value="1080" autocomplete="off">
             </div>
             <div class="field">
-              <label for="mrp-dev-h">Device height (px)</label>
+              <label for="mrp-dev-h" data-i18n="mrp.fieldDevH">Device height (px)</label>
               <input type="number" id="mrp-dev-h" inputmode="numeric" min="240" max="7680" step="1" value="2400" autocomplete="off">
             </div>
           </div>
@@ -132,53 +133,53 @@
 
         <section class="panel" aria-labelledby="mrp-preview-title">
           <div class="panel-head">
-            <h2 class="panel-title mrp-step-title" id="mrp-preview-title"><span class="mrp-step-num" aria-hidden="true">3</span>Fit preview — black bars</h2>
-            <div class="seg" id="mrp-mode" role="group" aria-label="Fit mode">
-              <button type="button" class="seg-btn" data-mode="fit" aria-pressed="true">Fit · letterbox (default)</button>
-              <button type="button" class="seg-btn" data-mode="fill" aria-pressed="false">Fill · crop edges</button>
+            <h2 class="panel-title mrp-step-title" id="mrp-preview-title"><span class="mrp-step-num" aria-hidden="true">3</span><span data-i18n="mrp.step3">Fit preview — black bars</span></h2>
+            <div class="seg" id="mrp-mode" role="group" aria-label="Fit mode" data-i18n-aria="mrp.modeAria">
+              <button type="button" class="seg-btn" data-mode="fit" aria-pressed="true" data-i18n="mrp.modeFit">Fit · letterbox (default)</button>
+              <button type="button" class="seg-btn" data-mode="fill" aria-pressed="false" data-i18n="mrp.modeFill">Fill · crop edges</button>
             </div>
           </div>
           <p class="panel-note" id="mrp-stage-target"></p>
           <div class="mrp-stage-wrap" id="mrp-stage-wrap">
-            <div class="mrp-stage" id="mrp-stage" role="img" aria-label="Preview of the device video inside the PC display with black bars">
+            <div class="mrp-stage" id="mrp-stage" role="img" aria-label="Preview of the device video inside the PC display with black bars" data-i18n-aria="mrp.stageAria">
               <div class="mrp-content" id="mrp-content"><span class="mrp-content-label" id="mrp-content-label"></span></div>
             </div>
           </div>
           <p class="mrp-verdict" id="mrp-fit-verdict" role="status" aria-live="polite"></p>
           <div class="mrp-metrics">
             <div class="mrp-metric">
-              <span class="mrp-metric-label">Letterbox · top &amp; bottom</span>
+              <span class="mrp-metric-label" data-i18n="mrp.metricLetterbox">Letterbox · top &amp; bottom</span>
               <span class="mrp-metric-value" id="mrp-m-letterbox">0 px</span>
-              <span class="mrp-metric-sub" id="mrp-m-letterbox-sub">0.0% of height · each</span>
+              <span class="mrp-metric-sub" id="mrp-m-letterbox-sub" data-i18n="mrp.metricLetterboxSub">0.0% of height · each</span>
             </div>
             <div class="mrp-metric">
-              <span class="mrp-metric-label">Pillarbox · left &amp; right</span>
+              <span class="mrp-metric-label" data-i18n="mrp.metricPillarbox">Pillarbox · left &amp; right</span>
               <span class="mrp-metric-value" id="mrp-m-pillarbox">0 px</span>
-              <span class="mrp-metric-sub" id="mrp-m-pillarbox-sub">0.0% of width · each</span>
+              <span class="mrp-metric-sub" id="mrp-m-pillarbox-sub" data-i18n="mrp.metricPillarboxSub">0.0% of width · each</span>
             </div>
             <div class="mrp-metric">
-              <span class="mrp-metric-label">Filled area</span>
+              <span class="mrp-metric-label" data-i18n="mrp.metricFill">Filled area</span>
               <span class="mrp-metric-value" id="mrp-m-fill">0%</span>
-              <span class="mrp-metric-sub" id="mrp-m-fill-sub">of the display</span>
+              <span class="mrp-metric-sub" id="mrp-m-fill-sub" data-i18n="mrp.metricFillSub">of the display</span>
             </div>
             <div class="mrp-metric">
-              <span class="mrp-metric-label">Displayed scale</span>
+              <span class="mrp-metric-label" data-i18n="mrp.metricScale">Displayed scale</span>
               <span class="mrp-metric-value" id="mrp-m-scale">100%</span>
-              <span class="mrp-metric-sub" id="mrp-m-scale-sub">video → screen</span>
+              <span class="mrp-metric-sub" id="mrp-m-scale-sub" data-i18n="mrp.metricScaleSub">video → screen</span>
             </div>
           </div>
-          <p class="panel-note mt-8">The darker area around the video is the black bar area. scrcpy's default render fit is <code>letterbox</code> (keep the aspect ratio); <code>fill</code> here stands for stretching/cropping the video to cover the display.</p>
+          <p class="panel-note mt-8" data-i18n-html="mrp.fitNote">The darker area around the video is the black bar area. scrcpy's default render fit is <code>letterbox</code> (keep the aspect ratio); <code>fill</code> here stands for stretching/cropping the video to cover the display.</p>
         </section>
 
         <section class="panel" aria-labelledby="mrp-settings-title">
           <div class="panel-head">
-            <h2 class="panel-title mrp-step-title" id="mrp-settings-title"><span class="mrp-step-num" aria-hidden="true">4</span>scrcpy settings &amp; data use</h2>
+            <h2 class="panel-title mrp-step-title" id="mrp-settings-title"><span class="mrp-step-num" aria-hidden="true">4</span><span data-i18n="mrp.step4">scrcpy settings &amp; data use</span></h2>
           </div>
 
-          <span class="field-label" id="mrp-max-label">Video size limit — scrcpy <code>--max-size</code> (multiples of 8)</span>
+          <span class="field-label" id="mrp-max-label" data-i18n-html="mrp.maxLabel">Video size limit — scrcpy <code>--max-size</code> (multiples of 8)</span>
           <div class="mrp-chips" id="mrp-max-chips" role="group" aria-labelledby="mrp-max-label">
             <button type="button" class="chip" id="mrp-max-rec" data-max="rec" aria-pressed="true">Recommended: 1080</button>
-            <button type="button" class="chip" data-max="0" aria-pressed="false">Native (no limit)</button>
+            <button type="button" class="chip" data-max="0" aria-pressed="false" data-i18n="mrp.maxNative">Native (no limit)</button>
             <button type="button" class="chip" data-max="1024" aria-pressed="false">1024</button>
             <button type="button" class="chip" data-max="1280" aria-pressed="false">1280</button>
             <button type="button" class="chip" data-max="1440" aria-pressed="false">1440</button>
@@ -186,60 +187,60 @@
           </div>
           <div class="mrp-grid-2 mt-10">
             <div class="field">
-              <label for="mrp-max-custom">Custom --max-size (empty = native)</label>
-              <input type="number" id="mrp-max-custom" inputmode="numeric" min="0" max="7680" step="8" placeholder="e.g. 1080" autocomplete="off">
+              <label for="mrp-max-custom" data-i18n="mrp.maxCustomLabel">Custom --max-size (empty = native)</label>
+              <input type="number" id="mrp-max-custom" inputmode="numeric" min="0" max="7680" step="8" placeholder="e.g. 1080" data-i18n-placeholder="mrp.maxCustomPlaceholder" autocomplete="off">
             </div>
             <div class="mrp-out">
-              <span class="field-label">Video sent</span>
+              <span class="field-label" data-i18n="mrp.videoSent">Video sent</span>
               <span class="mrp-out-value" id="mrp-video-size">—</span>
             </div>
           </div>
           <p class="panel-note mt-8" id="mrp-video-note"></p>
 
           <div class="mrp-subhead">
-            <span class="field-label">Connection</span>
+            <span class="field-label" data-i18n="mrp.connection">Connection</span>
           </div>
           <div class="mrp-copy-row">
-            <div class="seg" id="mrp-conn" role="group" aria-label="Connection type">
-              <button type="button" class="seg-btn" data-conn="usb" aria-pressed="true">USB cable</button>
-              <button type="button" class="seg-btn" data-conn="wifi" aria-pressed="false">Wi-Fi (wireless)</button>
+            <div class="seg" id="mrp-conn" role="group" aria-label="Connection type" data-i18n-aria="mrp.connAria">
+              <button type="button" class="seg-btn" data-conn="usb" aria-pressed="true" data-i18n="mrp.connUsb">USB cable</button>
+              <button type="button" class="seg-btn" data-conn="wifi" aria-pressed="false" data-i18n="mrp.connWifi">Wi-Fi (wireless)</button>
             </div>
             <p class="panel-note mrp-guide" id="mrp-bitrate-guide"></p>
           </div>
 
           <div class="mrp-subhead">
-            <span class="field-label">Video bitrate (scrcpy default 8 Mbps)</span>
+            <span class="field-label" data-i18n="mrp.bitrateLabel">Video bitrate (scrcpy default 8 Mbps)</span>
           </div>
           <div class="mrp-bitrate-row">
-            <input type="range" id="mrp-bitrate-range" min="1" max="24" step="0.5" value="8" aria-label="Video bitrate slider in Mbps">
+            <input type="range" id="mrp-bitrate-range" min="1" max="24" step="0.5" value="8" aria-label="Video bitrate slider in Mbps" data-i18n-aria="mrp.bitrateSliderAria">
             <div class="field mrp-bitrate-num">
               <label for="mrp-bitrate">Mbps</label>
               <input type="number" id="mrp-bitrate" inputmode="decimal" min="1" max="24" step="0.5" value="8" autocomplete="off">
             </div>
           </div>
-          <button type="button" class="mrp-toggle" id="mrp-audio" aria-pressed="true"><span class="mrp-toggle-box" aria-hidden="true"></span>Include audio — scrcpy default 128 kbps</button>
+          <button type="button" class="mrp-toggle" id="mrp-audio" aria-pressed="true"><span class="mrp-toggle-box" aria-hidden="true"></span><span data-i18n="mrp.audioToggle">Include audio — scrcpy default 128 kbps</span></button>
 
           <div class="mrp-metrics mrp-metrics-2">
             <div class="mrp-metric">
-              <span class="mrp-metric-label">Data per hour</span>
+              <span class="mrp-metric-label" data-i18n="mrp.dataHour">Data per hour</span>
               <span class="mrp-metric-value" id="mrp-data-hour">—</span>
               <span class="mrp-metric-sub" id="mrp-data-note"></span>
             </div>
             <div class="mrp-metric">
-              <span class="mrp-metric-label">Data per minute</span>
+              <span class="mrp-metric-label" data-i18n="mrp.dataMin">Data per minute</span>
               <span class="mrp-metric-value" id="mrp-data-min">—</span>
-              <span class="mrp-metric-sub">Same Wi-Fi or USB: 0 mobile data</span>
+              <span class="mrp-metric-sub" data-i18n="mrp.dataMinSub">Same Wi-Fi or USB: 0 mobile data</span>
             </div>
           </div>
-          <p class="panel-note mt-8">Data use matters only when the stream crosses a mobile data connection (hotspot, tethering or remote). Mirroring over USB or the same Wi-Fi / LAN does not spend mobile data.</p>
+          <p class="panel-note mt-8" data-i18n="mrp.dataNote">Data use matters only when the stream crosses a mobile data connection (hotspot, tethering or remote). Mirroring over USB or the same Wi-Fi / LAN does not spend mobile data.</p>
 
-          <span class="field-label mrp-cmd-label">Recommended command</span>
+          <span class="field-label mrp-cmd-label" data-i18n="mrp.commandLabel">Recommended command</span>
           <code class="mrp-command" id="mrp-command">scrcpy</code>
           <div class="mrp-copy-row">
-            <button type="button" class="btn btn-primary" id="mrp-copy">Copy settings</button>
+            <button type="button" class="btn btn-primary" id="mrp-copy" data-i18n="mrp.copySettings">Copy settings</button>
             <p class="status-line" id="mrp-copy-status" role="status" aria-live="polite"></p>
           </div>
-          <noscript><p class="alert mt-12">This planner needs JavaScript. All calculations run in your browser — nothing is uploaded.</p></noscript>
+          <noscript><p class="alert mt-12" data-i18n="mrp.noscript">This planner needs JavaScript. All calculations run in your browser — nothing is uploaded.</p></noscript>
         </section>
       </div>
 
@@ -247,8 +248,8 @@
 
     <section class="fl-more" aria-labelledby="fl-more-title">
       <div class="fl-more-head">
-        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
-        <a class="promo-link" href="/tools/">All free tools →</a>
+        <h2 class="fl-more-title" id="fl-more-title" data-i18n="common.moreTitle">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/" data-i18n="common.allFreeTools">All free tools →</a>
       </div>
       <div class="fl-more-grid">
         <article class="fl-card is-product" data-recommend data-product="mirror" data-rec-variant="unified" data-rec-cta="Try FluxLabs Mirror free →" id="mrp-promo" data-rec-desc="These are the settings FluxLabs Mirror uses — mirror and control your Android phone, tablet, or Android TV on Windows in one click. Free to try."></article>
@@ -256,49 +257,49 @@
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
-            <p class="fl-card-desc">Shift subtitle timing</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/srt-sync/" data-i18n="tool.srt-sync.title">SRT Sync</a></p>
+            <p class="fl-card-desc" data-i18n="tool.srt-sync.desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
-            <p class="fl-card-desc">Batch compress images</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/webp-compress/" data-i18n="tool.webp-compress.title">WebP Compress</a></p>
+            <p class="fl-card-desc" data-i18n="tool.webp-compress.desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
-            <p class="fl-card-desc">Merge and split pages</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/pdf-merge/" data-i18n="tool.pdf-merge.title">PDF Merge</a></p>
+            <p class="fl-card-desc" data-i18n="tool.pdf-merge.desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
-            <p class="fl-card-desc">Create PNG or SVG codes</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/qr/" data-i18n="tool.qr.title">QR Generator</a></p>
+            <p class="fl-card-desc" data-i18n="tool.qr.desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
-            <p class="fl-card-desc">Diagnose DNS vs internet</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/" data-i18n="tool.usb-tethering-check.title">USB Tethering Check</a></p>
+            <p class="fl-card-desc" data-i18n="tool.usb-tethering-check.desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
-            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/" data-i18n="tool.tethering-speed-test.title">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc" data-i18n="tool.tethering-speed-test.desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
       </div>

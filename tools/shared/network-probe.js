@@ -17,6 +17,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   var ENDPOINTS = {
     directIp: 'https://1.1.1.1/cdn-cgi/trace',
     dns: 'https://cloudflare-dns.com/dns-query?name=www.cloudflare.com&type=A',
@@ -97,7 +102,11 @@
 
   function slotLabel(id) {
     for (var i = 0; i < SLOTS.length; i++) {
-      if (SLOTS[i].id === id) return SLOTS[i].label;
+      if (SLOTS[i].id === id) {
+        if (id === 'wifi') return tr('speed.slotWifi', null, SLOTS[i].label);
+        if (id === 'usb') return tr('speed.slotUsb', null, SLOTS[i].label);
+        return SLOTS[i].label;
+      }
     }
     return String(id || '');
   }
@@ -226,8 +235,8 @@
       var item = CHECKLIST[i];
       var copy = {
         id: item.id,
-        group: item.group,
-        text: item.text,
+        group: item.group === 'Android phone' ? tr('usb.groupAndroid', null, item.group) : tr('usb.groupWindows', null, item.group),
+        text: tr('usb.check.' + item.id, null, item.text),
         code: item.code || '',
         priority: priority.indexOf(item.id) !== -1
       };
@@ -246,7 +255,7 @@
   };
 
   function outcomeLabel(outcome) {
-    return OUTCOME_LABELS[outcome] || 'Unknown';
+    return tr('usb.outcome.' + outcome, null, OUTCOME_LABELS[outcome] || 'Unknown');
   }
 
   function formatMs(value) {
@@ -765,7 +774,7 @@
       else ties++;
       metrics.push({
         key: def.key,
-        label: def.label,
+        label: def.key === 'mbps' ? tr('speed.metricDownload', null, def.label) : (def.key === 'ping' ? tr('speed.metricPing', null, def.label) : tr('speed.metricJitter', null, def.label)),
         unit: def.unit,
         higherIsBetter: def.higherIsBetter,
         wifi: round2(wv),
@@ -778,10 +787,10 @@
     var winner = usbWins > wifiWins ? 'usb' : (wifiWins > usbWins ? 'wifi' : 'tie');
     var summary;
     if (winner === 'tie') {
-      summary = 'Even match — ' + usbWins + (usbWins === 1 ? ' win' : ' wins') + ' each' +
-        (ties ? ' · ' + ties + (ties === 1 ? ' tie' : ' ties') : '');
+      summary = tr('speed.evenSummary', { wins: usbWins }, 'Even match — ' + usbWins + (usbWins === 1 ? ' win' : ' wins') + ' each') +
+        (ties ? ' · ' + tr('speed.ties', { n: ties }, ties + (ties === 1 ? ' tie' : ' ties')) : '');
     } else {
-      summary = slotLabel(winner) + ' wins ' + Math.max(usbWins, wifiWins) + ' of ' + COMPARE_METRICS.length + ' metrics';
+      summary = tr('speed.winnerSummary', { slot: slotLabel(winner), wins: Math.max(usbWins, wifiWins), total: COMPARE_METRICS.length }, slotLabel(winner) + ' wins ' + Math.max(usbWins, wifiWins) + ' of ' + COMPARE_METRICS.length + ' metrics');
     }
     return {
       metrics: metrics,
@@ -811,11 +820,12 @@
 
   function winnerLabelFor(metric) {
     if (!metric) return '';
-    if (metric.winner === 'tie') return 'Tie';
+    if (metric.winner === 'tie') return tr('speed.tie', null, 'Tie');
     var side = metric.winner === 'usb' ? 'USB' : 'Wi-Fi';
-    if (metric.key === 'mbps') return side + ' faster';
-    if (metric.key === 'ping') return side + ' lower ping';
-    return side + ' lower jitter';
+    var isUsb = metric.winner === 'usb';
+    if (metric.key === 'mbps') return isUsb ? tr('speed.usbFaster', null, side + ' faster') : tr('speed.wifiFaster', null, side + ' faster');
+    if (metric.key === 'ping') return isUsb ? tr('speed.usbLowerPing', null, side + ' lower ping') : tr('speed.wifiLowerPing', null, side + ' lower ping');
+    return isUsb ? tr('speed.usbLowerJitter', null, side + ' lower jitter') : tr('speed.wifiLowerJitter', null, side + ' lower jitter');
   }
 
   /* Plain-text comparison for the Copy button (and tests). */

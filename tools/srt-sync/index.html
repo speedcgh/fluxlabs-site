@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="Shift .srt subtitle timing by ±ms with live preview — 100% local in your browser.">
   <link rel="stylesheet" href="../shared/tools.css">
   <script src="../shared/theme.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,16 +43,16 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/tools/">Tools</a>
       <span class="sep" aria-hidden="true">/</span>
-      <span aria-current="page">SRT Sync</span>
+      <span aria-current="page" data-i18n="tool.srt-sync.title">SRT Sync</span>
     </nav>
 
     <div class="tool-head">
-      <h1>SRT Sync</h1>
-      <p class="tool-sub">Shift .srt subtitle timing — your file never leaves this device.</p>
-      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <h1 data-i18n="tool.srt-sync.title">SRT Sync</h1>
+      <p class="tool-sub" data-i18n="srt.sub">Shift .srt subtitle timing — your file never leaves this device.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="common.badgeLocal">100% Local · No Upload</span></p>
       <details class="how-it-works">
-        <summary>How it works</summary>
-        <div class="how-it-works-body">
+        <summary data-i18n="common.howItWorks">How it works</summary>
+        <div class="how-it-works-body" data-i18n-html="srt.how">
           <p>SRT Sync reads your .srt file in this browser, shifts every cue timestamp by the offset you choose (clamped at 00:00:00,000) and lets you download the result. Nothing is uploaded.</p>
           <p>Preset buttons add to the current offset; <strong>Reset</strong> returns to 0 ms. Cue indexes and position settings (X1/Y1…) are kept as they are.</p>
         </div>
@@ -63,61 +64,61 @@
         <label class="dropzone" id="srt-drop" for="srt-file">
           <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
           <span class="dz-inner">
-            <span class="dz-title" id="srt-dz-title">Drop your .srt file here</span>
-            <span class="dz-link" id="srt-dz-link">or browse files</span>
-            <span class="dz-hint" id="srt-dz-hint">Works offline · nothing is uploaded</span>
+            <span class="dz-title" id="srt-dz-title" data-i18n="srt.dropTitle">Drop your .srt file here</span>
+            <span class="dz-link" id="srt-dz-link" data-i18n="srt.dropLink">or browse files</span>
+            <span class="dz-hint" id="srt-dz-hint" data-i18n="srt.dropHint">Works offline · nothing is uploaded</span>
           </span>
-          <input type="file" id="srt-file" accept=".srt,.txt,application/x-subrip,text/plain" aria-label="Choose an .srt subtitle file">
+          <input type="file" id="srt-file" accept=".srt,.txt,application/x-subrip,text/plain" aria-label="Choose an .srt subtitle file" data-i18n-aria="srt.fileAria">
         </label>
 
         <div class="offset-block">
-          <p class="field-label" id="srt-offset-label">Time offset</p>
+          <p class="field-label" id="srt-offset-label" data-i18n="srt.offsetLabel">Time offset</p>
           <div class="offset-row">
-            <button type="button" class="icon-btn" id="srt-step-down" aria-label="Decrease offset by 100 milliseconds">−</button>
+            <button type="button" class="icon-btn" id="srt-step-down" aria-label="Decrease offset by 100 milliseconds" data-i18n-aria="srt.stepDownAria">−</button>
             <output class="offset-value" id="srt-offset-display" aria-live="polite" aria-labelledby="srt-offset-label">0 ms</output>
-            <button type="button" class="icon-btn" id="srt-step-up" aria-label="Increase offset by 100 milliseconds">+</button>
+            <button type="button" class="icon-btn" id="srt-step-up" aria-label="Increase offset by 100 milliseconds" data-i18n-aria="srt.stepUpAria">+</button>
           </div>
-          <div class="presets" role="group" aria-label="Offset presets">
+          <div class="presets" role="group" aria-label="Offset presets" data-i18n-aria="srt.presetsAria">
             <button type="button" class="btn btn-ghost btn-sm" data-preset="-500">-500ms</button>
             <button type="button" class="btn btn-ghost btn-sm" data-preset="-100">-100ms</button>
             <button type="button" class="btn btn-ghost btn-sm" data-preset="100">+100ms</button>
             <button type="button" class="btn btn-ghost btn-sm" data-preset="500">+500ms</button>
           </div>
           <div class="custom-offset">
-            <label class="visually-hidden" for="srt-custom-input">Set exact offset in milliseconds</label>
-            <input id="srt-custom-input" class="input" type="number" inputmode="numeric" step="1" placeholder="Exact ms, e.g. -250">
-            <button type="button" class="btn btn-ghost btn-sm" id="srt-apply-custom">Apply</button>
+            <label class="visually-hidden" for="srt-custom-input" data-i18n="srt.customLabel">Set exact offset in milliseconds</label>
+            <input id="srt-custom-input" class="input" type="number" inputmode="numeric" step="1" placeholder="Exact ms, e.g. -250" data-i18n-placeholder="srt.customPlaceholder">
+            <button type="button" class="btn btn-ghost btn-sm" id="srt-apply-custom" data-i18n="srt.apply">Apply</button>
           </div>
         </div>
 
         <div class="action-row">
-          <button type="button" class="btn btn-primary" id="srt-download" disabled>Download .srt</button>
-          <button type="button" class="btn btn-ghost" id="srt-reset" disabled>Reset</button>
+          <button type="button" class="btn btn-primary" id="srt-download" data-i18n="srt.download" disabled>Download .srt</button>
+          <button type="button" class="btn btn-ghost" id="srt-reset" data-i18n="srt.reset" disabled>Reset</button>
         </div>
         <p class="status-line mt-12" id="srt-status" role="status" aria-live="polite"></p>
         <p class="success-line mt-12" id="srt-success" role="status" aria-live="polite" hidden></p>
-        <noscript><p class="alert mt-12">SRT Sync needs JavaScript. Your file is processed in the browser only.</p></noscript>
+        <noscript><p class="alert mt-12" data-i18n="srt.noscript">SRT Sync needs JavaScript. Your file is processed in the browser only.</p></noscript>
       </section>
 
       <div class="tool-side">
-        <section class="panel" aria-label="Live preview">
+        <section class="panel" aria-label="Live preview" data-i18n-aria="srt.previewTitle">
           <div class="panel-head">
-            <h2 class="panel-title">Live preview</h2>
-            <p class="panel-note" id="srt-preview-count">No file loaded</p>
+            <h2 class="panel-title" data-i18n="srt.previewTitle">Live preview</h2>
+            <p class="panel-note" id="srt-preview-count" data-i18n="srt.previewCountNone">No file loaded</p>
           </div>
           <div class="preview-scroll">
             <table class="cue-table">
               <thead>
                 <tr>
                   <th scope="col">#</th>
-                  <th scope="col">Start</th>
-                  <th scope="col">End</th>
-                  <th scope="col">Subtitle</th>
+                  <th scope="col" data-i18n="srt.thStart">Start</th>
+                  <th scope="col" data-i18n="srt.thEnd">End</th>
+                  <th scope="col" data-i18n="srt.thSubtitle">Subtitle</th>
                 </tr>
               </thead>
               <tbody id="srt-preview-body"></tbody>
             </table>
-            <p class="preview-empty" id="srt-preview-empty">Drop a .srt file to preview its cues here.</p>
+            <p class="preview-empty" id="srt-preview-empty" data-i18n="srt.previewEmpty">Drop a .srt file to preview its cues here.</p>
           </div>
         </section>
       </div>
@@ -125,8 +126,8 @@
 
     <section class="fl-more" aria-labelledby="fl-more-title">
       <div class="fl-more-head">
-        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
-        <a class="promo-link" href="/tools/">All free tools →</a>
+        <h2 class="fl-more-title" id="fl-more-title" data-i18n="common.moreTitle">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/" data-i18n="common.allFreeTools">All free tools →</a>
       </div>
       <div class="fl-more-grid">
         <article class="fl-card is-product" data-recommend data-product="mirror" data-rec-variant="unified" data-rec-desc="Mirror your Android phone or Android TV on your PC over USB." data-rec-cta="Try FluxLabs Mirror free →"></article>
@@ -134,49 +135,49 @@
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
-            <p class="fl-card-desc">Batch compress images</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/webp-compress/" data-i18n="tool.webp-compress.title">WebP Compress</a></p>
+            <p class="fl-card-desc" data-i18n="tool.webp-compress.desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
-            <p class="fl-card-desc">Merge and split pages</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/pdf-merge/" data-i18n="tool.pdf-merge.title">PDF Merge</a></p>
+            <p class="fl-card-desc" data-i18n="tool.pdf-merge.desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
-            <p class="fl-card-desc">Create PNG or SVG codes</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/qr/" data-i18n="tool.qr.title">QR Generator</a></p>
+            <p class="fl-card-desc" data-i18n="tool.qr.desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
-            <p class="fl-card-desc">Diagnose DNS vs internet</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/" data-i18n="tool.usb-tethering-check.title">USB Tethering Check</a></p>
+            <p class="fl-card-desc" data-i18n="tool.usb-tethering-check.desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
-            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/" data-i18n="tool.tethering-speed-test.title">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc" data-i18n="tool.tethering-speed-test.desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
-            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/" data-i18n="tool.mirroring-calculator.title">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc" data-i18n="tool.mirroring-calculator.desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
       </div>

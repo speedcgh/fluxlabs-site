@@ -65,6 +65,12 @@
 
   var PRODUCT_ORDER = ['fluxbridge', 'mirror', 'tools_pro'];
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    if (I && typeof I.t === 'function') return I.t(key, vars, fallback);
+    return fallback !== undefined ? fallback : key;
+  }
+
   function storage() {
     try {
       return global.localStorage || null;
@@ -287,22 +293,23 @@
 
   function messageForReason(v, httpStatus) {
     var reason = v && v.reason;
-    if (reason === 'empty') return 'Enter the license key from your Creem receipt.';
-    if (reason === 'not_found') return 'License key not found. Check the key in your Creem receipt email.';
+    if (reason === 'empty') return tr('state.msgEmpty', null, 'Enter the license key from your Creem receipt.');
+    if (reason === 'not_found') return tr('state.msgNotFound', null, 'License key not found. Check the key in your Creem receipt email.');
     if (reason === 'bad_request') {
-      return 'Creem rejected that key' + (v.apiMessage ? ': ' + v.apiMessage : '. Check the key and try again.');
+      if (v.apiMessage) return tr('state.msgBadRequest', { msg: v.apiMessage }, 'Creem rejected that key: ' + v.apiMessage);
+      return tr('state.msgBadRequestPlain', null, 'Creem rejected that key. Check the key and try again.');
     }
-    if (reason === 'unauthorized') return 'Creem refused to check this key (HTTP 401/403).';
-    if (reason === 'wrong_store') return 'That key belongs to a different store, not FluxLabs.';
-    if (reason === 'product_mismatch') return 'That key is not for a FluxLabs product linked to these tools.';
-    if (reason === 'disabled') return 'That license has been disabled.';
-    if (reason === 'expired') return 'That license has expired.';
-    if (reason === 'limit_reached') return 'This license has reached its activation limit.';
-    if (reason === 'bad_response') return 'Creem returned an unexpected response. Try again in a moment.';
+    if (reason === 'unauthorized') return tr('state.msgUnauthorized', null, 'Creem refused to check this key (HTTP 401/403).');
+    if (reason === 'wrong_store') return tr('state.msgWrongStore', null, 'That key belongs to a different store, not FluxLabs.');
+    if (reason === 'product_mismatch') return tr('state.msgProductMismatch', null, 'That key is not for a FluxLabs product linked to these tools.');
+    if (reason === 'disabled') return tr('state.msgDisabled', null, 'That license has been disabled.');
+    if (reason === 'expired') return tr('state.msgExpired', null, 'That license has expired.');
+    if (reason === 'limit_reached') return tr('state.msgLimit', null, 'This license has reached its activation limit.');
+    if (reason === 'bad_response') return tr('state.msgBadResponse', null, 'Creem returned an unexpected response. Try again in a moment.');
     if (reason === 'network' || (httpStatus && httpStatus >= 500)) {
-      return 'Could not reach Creem to check the key. Check your connection and try again.';
+      return tr('state.msgNetwork', null, 'Could not reach Creem to check the key. Check your connection and try again.');
     }
-    return 'Could not verify that key. Try again in a moment.';
+    return tr('state.msgGeneric', null, 'Could not verify that key. Try again in a moment.');
   }
 
   function requestValidate(key) {
@@ -440,12 +447,12 @@
     var now = typeof nowMs === 'number' ? nowMs : Date.now();
     var diff = Math.max(0, now - timestampMs);
     var min = Math.floor(diff / 60000);
-    if (min < 1) return 'just now';
-    if (min < 60) return min + 'm ago';
+    if (min < 1) return tr('state.relJustNow', null, 'just now');
+    if (min < 60) return tr('state.relMin', { n: min }, min + 'm ago');
     var hours = Math.floor(min / 60);
-    if (hours < 24) return hours + 'h ago';
+    if (hours < 24) return tr('state.relHour', { n: hours }, hours + 'h ago');
     var days = Math.floor(hours / 24);
-    if (days < 30) return days + 'd ago';
+    if (days < 30) return tr('state.relDay', { n: days }, days + 'd ago');
     return new Date(timestampMs).toISOString().slice(0, 10);
   }
 

@@ -23,6 +23,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   var DEFAULTS = {
     videoMbps: 8,
     audioKbps: 128,
@@ -194,18 +199,18 @@
     if (!fit) return '';
     var W = fit.containerW, H = fit.containerH;
     if (fit.mode === 'fill') {
-      return 'Fill mode scales the video to fill ' + W + '×' + H + ' and crops ' +
-        (Math.round(fit.cropPct * 10) / 10) + '% of the picture.';
+      return tr('mrp.fitFillVerdict', { w: W, h: H, pct: Math.round(fit.cropPct * 10) / 10 }, 'Fill mode scales the video to fill ' + W + '×' + H + ' and crops ' +
+        (Math.round(fit.cropPct * 10) / 10) + '% of the picture.');
     }
     if (fit.letterboxPx < 0.5 && fit.pillarboxPx < 0.5) {
-      return 'Exact aspect match — the video fills the whole ' + W + '×' + H + ' display.';
+      return tr('mrp.fitExactVerdict', { w: W, h: H }, 'Exact aspect match — the video fills the whole ' + W + '×' + H + ' display.');
     }
     if (fit.pillarboxPx >= fit.letterboxPx) {
-      return 'Pillarbox: ' + Math.round(fit.pillarboxPx) + ' px bars on the left and right (' +
-        (Math.round(fit.pillarboxPct * 10) / 10) + '% of the width each).';
+      return tr('mrp.fitPillarVerdict', { px: Math.round(fit.pillarboxPx), pct: Math.round(fit.pillarboxPct * 10) / 10 }, 'Pillarbox: ' + Math.round(fit.pillarboxPx) + ' px bars on the left and right (' +
+        (Math.round(fit.pillarboxPct * 10) / 10) + '% of the width each).');
     }
-    return 'Letterbox: ' + Math.round(fit.letterboxPx) + ' px bars on the top and bottom (' +
-      (Math.round(fit.letterboxPct * 10) / 10) + '% of the height each).';
+    return tr('mrp.fitLetterVerdict', { px: Math.round(fit.letterboxPx), pct: Math.round(fit.letterboxPct * 10) / 10 }, 'Letterbox: ' + Math.round(fit.letterboxPx) + ' px bars on the top and bottom (' +
+      (Math.round(fit.letterboxPct * 10) / 10) + '% of the height each).');
   }
 
   /* Data use: video (Mbps) + audio (kbps, 0 when audio is off) -> GB/h, MB/min */
@@ -512,9 +517,9 @@
 
   function presetName() {
     var p = state.presetId ? presetById(state.presetId) : null;
-    if (!p) return 'Custom';
+    if (!p) return tr('mrp.customName', null, 'Custom');
     var swapped = (p.w < p.h) !== (state.devW < state.devH);
-    return p.name + (swapped ? ' (rotated)' : '');
+    return tr('mrp.preset.' + p.id, null, p.name) + (swapped ? ' ' + tr('mrp.rotated', null, '(rotated)') : '');
   }
 
   /* ----------------------------------------------------------- rendering */
@@ -527,18 +532,24 @@
     }
   }
 
+  function groupLabel(group) {
+    if (group === 'Phone') return tr('mrp.groupPhone', null, group);
+    if (group === 'Tablet') return tr('mrp.groupTablet', null, group);
+    return tr('mrp.groupTv', null, group);
+  }
+
   function renderPcChips(m) {
     if (!els.pcChips || !state.detected) return;
     var s = screenSummary(state.detected);
-    var hzText = state.hz ? '~' + state.hz + ' Hz' : (hzBusy ? 'measuring…' : 'not measured');
+    var hzText = state.hz ? '~' + state.hz + ' Hz' : (hzBusy ? tr('mrp.hzMeasuring', null, 'measuring…') : tr('mrp.hzNotMeasured', null, 'not measured'));
     var items = [
-      ['Screen', s.screen + ' px'],
-      ['Pixel ratio', s.dpr],
-      ['Physical', s.physical + ' px'],
-      ['Window', s.window],
-      ['Color depth', s.colorDepth],
-      ['Orientation', s.orientation],
-      ['Refresh rate', hzText]
+      [tr('mrp.chipScreen', null, 'Screen'), s.screen + ' px'],
+      [tr('mrp.chipPixelRatio', null, 'Pixel ratio'), s.dpr],
+      [tr('mrp.chipPhysical', null, 'Physical'), s.physical + ' px'],
+      [tr('mrp.chipWindow', null, 'Window'), s.window],
+      [tr('mrp.chipColorDepth', null, 'Color depth'), s.colorDepth],
+      [tr('mrp.chipOrientation', null, 'Orientation'), s.orientation === 'Portrait' ? tr('mrp.portrait', null, 'Portrait') : tr('mrp.landscape', null, 'Landscape')],
+      [tr('mrp.chipRefresh', null, 'Refresh rate'), hzText]
     ];
     var html = '';
     for (var i = 0; i < items.length; i++) {
@@ -552,12 +563,12 @@
     if (!els.presets.getAttribute('data-built')) {
       var html = '';
       for (var g = 0; g < GROUPS.length; g++) {
-        html += '<div class="mrp-preset-group"><span class="mrp-preset-label">' + esc(GROUPS[g]) + '</span><div class="mrp-chips">';
+        html += '<div class="mrp-preset-group"><span class="mrp-preset-label">' + esc(groupLabel(GROUPS[g])) + '</span><div class="mrp-chips">';
         for (var i = 0; i < PRESETS.length; i++) {
           var p = PRESETS[i];
           if (p.group !== GROUPS[g]) continue;
           html += '<button type="button" class="chip mrp-preset" data-preset="' + esc(p.id) + '" aria-pressed="false">' +
-            esc(p.name) + ' <span class="mrp-preset-dim">' + p.w + '×' + p.h + '</span></button>';
+            esc(tr('mrp.preset.' + p.id, null, p.name)) + ' <span class="mrp-preset-dim">' + p.w + '×' + p.h + '</span></button>';
         }
         html += '</div></div>';
       }
@@ -581,8 +592,8 @@
     if (els.pcH && doc.activeElement !== els.pcH) els.pcH.value = String(state.pcH);
     if (els.pcStatus) {
       els.pcStatus.textContent = state.pcManual
-        ? 'Manual display override — using ' + state.pcW + ' × ' + state.pcH + ' px.'
-        : 'Auto-detected from this browser — ' + state.pcW + ' × ' + state.pcH + ' px.';
+        ? tr('mrp.pcManual', { w: state.pcW, h: state.pcH }, 'Manual display override — using ' + state.pcW + ' × ' + state.pcH + ' px.')
+        : tr('mrp.pcAuto', { w: state.pcW, h: state.pcH }, 'Auto-detected from this browser — ' + state.pcW + ' × ' + state.pcH + ' px.');
     }
 
     renderPresets();
@@ -603,7 +614,8 @@
 
     // --max-size chips
     if (els.maxRec) {
-      els.maxRec.textContent = 'Recommended: ' + (m.rec > 0 ? m.rec : 'native');
+      var recVal = m.rec > 0 ? m.rec : tr('mrp.nativeShort', null, 'native');
+      els.maxRec.textContent = tr('mrp.maxRec', { n: recVal }, 'Recommended: ' + recVal);
     }
     setPressed(els.maxChips, 'button[data-max]', function (btn) {
       var v = btn.getAttribute('data-max');
@@ -620,13 +632,13 @@
       var rawAligned = limitSize(state.devW, state.devH, 0);
       if (size.limited) {
         var pct = Math.round(size.w / state.devW * 100);
-        els.videoNote.textContent = 'From ' + state.devW + ' × ' + state.devH + ' · scaled to ' + pct +
-          '% · rounded to multiples of 8 px (scrcpy alignment).';
+        els.videoNote.textContent = tr('mrp.videoNoteLimited', { w: state.devW, h: state.devH, pct: pct }, 'From ' + state.devW + ' × ' + state.devH + ' · scaled to ' + pct +
+          '% · rounded to multiples of 8 px (scrcpy alignment).');
       } else if (rawAligned && (rawAligned.w !== state.devW || rawAligned.h !== state.devH)) {
-        els.videoNote.textContent = 'Native ' + state.devW + ' × ' + state.devH +
-          ' → ' + size.w + ' × ' + size.h + ' after 8-px alignment.';
+        els.videoNote.textContent = tr('mrp.videoNoteAligned', { w: state.devW, h: state.devH, w2: size.w, h2: size.h }, 'Native ' + state.devW + ' × ' + state.devH +
+          ' → ' + size.w + ' × ' + size.h + ' after 8-px alignment.');
       } else {
-        els.videoNote.textContent = 'Native ' + state.devW + ' × ' + state.devH + ' — no --max-size needed.';
+        els.videoNote.textContent = tr('mrp.videoNoteNative', { w: state.devW, h: state.devH }, 'Native ' + state.devW + ' × ' + state.devH + ' — no --max-size needed.');
       }
     }
 
@@ -638,11 +650,12 @@
     if (els.bitrate && doc.activeElement !== els.bitrate) els.bitrate.value = String(state.videoMbps);
     if (els.bitrateGuide) {
       var g = m.guide;
-      var rangeText = g.label + ' guide: ' + g.min + '–' + g.max + ' Mbps — ';
+      var gLabel = g.conn === 'wifi' ? tr('mrp.connWifi', null, g.label) : tr('mrp.connUsb', null, g.label);
+      var rangeText = tr('mrp.guideRange', { label: gLabel, min: g.min, max: g.max }, gLabel + ' guide: ' + g.min + '–' + g.max + ' Mbps — ');
       var statusText;
-      if (g.status === 'within') statusText = state.videoMbps + ' Mbps is inside the range.';
-      else if (g.status === 'above') statusText = state.videoMbps + ' Mbps is above the guide; drop to ' + g.max + ' Mbps or lower if frames lag.';
-      else statusText = state.videoMbps + ' Mbps is below the guide; ' + g.min + ' Mbps or more looks sharper.';
+      if (g.status === 'within') statusText = tr('mrp.guideWithin', { v: state.videoMbps }, state.videoMbps + ' Mbps is inside the range.');
+      else if (g.status === 'above') statusText = tr('mrp.guideAbove', { v: state.videoMbps, max: g.max }, state.videoMbps + ' Mbps is above the guide; drop to ' + g.max + ' Mbps or lower if frames lag.');
+      else statusText = tr('mrp.guideBelow', { v: state.videoMbps, min: g.min }, state.videoMbps + ' Mbps is below the guide; ' + g.min + ' Mbps or more looks sharper.');
       els.bitrateGuide.textContent = rangeText + statusText;
       els.bitrateGuide.className = 'panel-note mrp-guide' + (g.status === 'within' ? '' : ' is-warn');
     }
@@ -650,8 +663,9 @@
     if (els.dataHour) els.dataHour.textContent = formatGB(m.usage.gbPerHour) + '/h';
     if (els.dataMin) els.dataMin.textContent = formatMB(m.usage.mbPerMinute) + '/min';
     if (els.dataNote) {
-      els.dataNote.textContent = 'Total stream: ' + m.usage.totalMbps.toFixed(2) + ' Mbps (' +
-        state.videoMbps + ' Mbps video' + (state.audio ? ' + ' + DEFAULTS.audioKbps + ' kbps audio' : ', no audio') + ').';
+      var audioPart = state.audio ? tr('mrp.audioPart', { kbps: DEFAULTS.audioKbps }, ' + ' + DEFAULTS.audioKbps + ' kbps audio') : tr('mrp.noAudioPart', null, ', no audio');
+      els.dataNote.textContent = tr('mrp.dataTotal', { total: m.usage.totalMbps.toFixed(2), video: state.videoMbps, rest: audioPart }, 'Total stream: ' + m.usage.totalMbps.toFixed(2) + ' Mbps (' +
+        state.videoMbps + ' Mbps video' + audioPart + ').');
     }
 
     // fit preview
@@ -669,20 +683,20 @@
     if (els.contentLabel) els.contentLabel.textContent = size.w + '×' + size.h;
     if (els.fitVerdict) els.fitVerdict.textContent = fitVerdict(fit);
     if (els.mLetterbox) els.mLetterbox.textContent = Math.round(fit.letterboxPx) + ' px';
-    if (els.mLetterboxSub) els.mLetterboxSub.textContent = fit.letterboxPct.toFixed(1) + '% of height · each';
+    if (els.mLetterboxSub) els.mLetterboxSub.textContent = tr('mrp.subHeightPct', { pct: fit.letterboxPct.toFixed(1) }, fit.letterboxPct.toFixed(1) + '% of height · each');
     if (els.mPillarbox) els.mPillarbox.textContent = Math.round(fit.pillarboxPx) + ' px';
-    if (els.mPillarboxSub) els.mPillarboxSub.textContent = fit.pillarboxPct.toFixed(1) + '% of width · each';
+    if (els.mPillarboxSub) els.mPillarboxSub.textContent = tr('mrp.subWidthPct', { pct: fit.pillarboxPct.toFixed(1) }, fit.pillarboxPct.toFixed(1) + '% of width · each');
     if (els.mFill) els.mFill.textContent = fit.fillPct.toFixed(1) + '%';
     if (els.mFillSub) {
       els.mFillSub.textContent = state.mode === 'fill'
-        ? fit.cropPct.toFixed(1) + '% of the video cropped'
-        : 'of the ' + state.pcW + '×' + state.pcH + ' display';
+        ? tr('mrp.fillSubCrop', { pct: fit.cropPct.toFixed(1) }, fit.cropPct.toFixed(1) + '% of the video cropped')
+        : tr('mrp.fillSubDisplay', { w: state.pcW, h: state.pcH }, 'of the ' + state.pcW + '×' + state.pcH + ' display');
     }
     if (els.mScale) els.mScale.textContent = formatScale(fit.scale);
     if (els.mScaleSub) {
       els.mScaleSub.textContent = size.w + '×' + size.h + ' → ' + Math.round(fit.drawW) + '×' + Math.round(fit.drawH);
     }
-    if (els.stageTarget) els.stageTarget.textContent = 'Your PC display: ' + state.pcW + ' × ' + state.pcH + ' px';
+    if (els.stageTarget) els.stageTarget.textContent = tr('mrp.stageTarget', { w: state.pcW, h: state.pcH }, 'Your PC display: ' + state.pcW + ' × ' + state.pcH + ' px');
 
     // command + report
     if (els.command) els.command.textContent = m.cmd;
@@ -754,8 +768,8 @@
     copyText(text, function (ok) {
       if (els.copyStatus) {
         els.copyStatus.textContent = ok
-          ? 'Copied the command and summary to your clipboard.'
-          : 'Copy failed — select the command above and copy it manually.';
+          ? tr('mrp.copied', null, 'Copied the command and summary to your clipboard.')
+          : tr('mrp.copyFail', null, 'Copy failed — select the command above and copy it manually.');
         els.copyStatus.className = 'status-line' + (ok ? ' is-ok' : ' is-warn');
       }
     });
@@ -765,16 +779,16 @@
     if (hzBusy) return;
     hzBusy = true;
     if (els.detectHzBtn) els.detectHzBtn.disabled = true;
-    if (els.hzStatus) els.hzStatus.textContent = 'Measuring refresh rate with requestAnimationFrame (120 frames)…';
+    if (els.hzStatus) els.hzStatus.textContent = tr('mrp.hzMeasuringStatus', null, 'Measuring refresh rate with requestAnimationFrame (120 frames)…');
     render();
     detectRefreshRate(function (hz) {
       hzBusy = false;
       if (els.detectHzBtn) els.detectHzBtn.disabled = false;
       if (hz > 0) {
         state.hz = hz;
-        if (els.hzStatus) els.hzStatus.textContent = 'Measured ≈ ' + hz + ' Hz over 120 animation frames.';
+        if (els.hzStatus) els.hzStatus.textContent = tr('mrp.hzMeasured', { hz: hz }, 'Measured ≈ ' + hz + ' Hz over 120 animation frames.');
       } else {
-        if (els.hzStatus) els.hzStatus.textContent = 'Could not measure the refresh rate in this browser.';
+        if (els.hzStatus) els.hzStatus.textContent = tr('mrp.hzFailed', null, 'Could not measure the refresh rate in this browser.');
       }
       render();
     });
@@ -955,6 +969,11 @@
     // dynamic Recommended chip label on the button inside the chip row
     var recBtn = $('mrp-max-rec');
     if (recBtn) els.maxRec = recBtn;
+
+    document.addEventListener('fluxlabs:langchange', function () {
+      if (els.presets) els.presets.removeAttribute('data-built');
+      render();
+    });
 
     render();
     refreshPromoCopy();

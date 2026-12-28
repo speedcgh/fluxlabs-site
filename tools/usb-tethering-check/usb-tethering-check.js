@@ -13,6 +13,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   var NP = global.FluxNetProbe;
   if (!NP) return;
 
@@ -89,39 +94,39 @@
 
   function updateChecklistCount() {
     if (!checklistCountEl) return;
-    checklistCountEl.textContent = countDone() + ' of ' + NP.CHECKLIST.length + ' done';
+    checklistCountEl.textContent = tr('usb.checklistCount', { done: countDone(), total: NP.CHECKLIST.length }, countDone() + ' of ' + NP.CHECKLIST.length + ' done');
   }
 
   /* ------------------------------------------------------------- rendering */
 
   function probeTextDirectIp(p) {
-    if (!p) return 'Checking…';
+    if (!p) return tr('usb.checkingDots', null, 'Checking…');
     if (p.ok) return 'OK · ' + NP.formatMs(p.ms) + (p.colo ? ' · ' + p.colo : '');
-    return 'Failed' + (p.error ? ' · ' + p.error : '');
+    return tr('usb.failed', null, 'Failed') + (p.error ? ' · ' + p.error : '');
   }
 
   function probeTextDns(p) {
-    if (!p) return 'Checking…';
+    if (!p) return tr('usb.checkingDots', null, 'Checking…');
     if (p.ok) {
       var n = p.addresses ? p.addresses.length : 0;
-      return 'OK · ' + NP.formatMs(p.ms) + ' · ' + n + (n === 1 ? ' answer' : ' answers');
+      return 'OK · ' + NP.formatMs(p.ms) + ' · ' + tr(n === 1 ? 'usb.answerOne' : 'usb.answerMany', { n: n }, n + (n === 1 ? ' answer' : ' answers'));
     }
-    return 'Failed' + (p.error ? ' · ' + p.error : '');
+    return tr('usb.failed', null, 'Failed') + (p.error ? ' · ' + p.error : '');
   }
 
   function probeTextInternet(p) {
-    if (!p) return 'Checking…';
-    if (p.ok) return 'Reachable · ' + NP.formatMs(p.ms);
-    return 'Failed' + (p.error ? ' · ' + p.error : '');
+    if (!p) return tr('usb.checkingDots', null, 'Checking…');
+    if (p.ok) return tr('usb.reachable', { ms: NP.formatMs(p.ms) }, 'Reachable · ' + NP.formatMs(p.ms));
+    return tr('usb.failed', null, 'Failed') + (p.error ? ' · ' + p.error : '');
   }
 
   function probeTextLatency(lat) {
-    if (!lat) return 'Measuring…';
+    if (!lat) return tr('usb.measuring', null, 'Measuring…');
     if (lat && lat.stats && lat.stats.count) {
       var s = lat.stats;
-      return 'median ' + NP.formatMs(s.median) + ' · min ' + NP.formatMs(s.min) + ' · max ' + NP.formatMs(s.max) + ' · jitter ' + NP.formatMs(s.jitter);
+      return tr('usb.latencyStats', { median: NP.formatMs(s.median), min: NP.formatMs(s.min), max: NP.formatMs(s.max), jitter: NP.formatMs(s.jitter) }, 'median ' + NP.formatMs(s.median) + ' · min ' + NP.formatMs(s.min) + ' · max ' + NP.formatMs(s.max) + ' · jitter ' + NP.formatMs(s.jitter));
     }
-    return 'No successful samples';
+    return tr('usb.noSamples', null, 'No successful samples');
   }
 
   function setProbe(id, state, text) {
@@ -140,10 +145,10 @@
   }
 
   function resetProbes() {
-    setProbe('directip', 'pending', 'Checking…');
-    setProbe('dns', 'pending', 'Checking…');
-    setProbe('internet', 'pending', 'Checking…');
-    setProbe('latency', 'pending', 'Measuring…');
+    setProbe('directip', 'pending', tr('usb.checkingDots', null, 'Checking…'));
+    setProbe('dns', 'pending', tr('usb.checkingDots', null, 'Checking…'));
+    setProbe('internet', 'pending', tr('usb.checkingDots', null, 'Checking…'));
+    setProbe('latency', 'pending', tr('usb.measuring', null, 'Measuring…'));
   }
 
   function renderDevice(result) {
@@ -156,26 +161,26 @@
       span.textContent = text;
       deviceEl.appendChild(span);
     }
-    if (result.onLine === false) chip('Browser reports offline', 'warn');
-    else chip('Browser online');
+    if (result.onLine === false) chip(tr('usb.deviceOffline', null, 'Browser reports offline'), 'warn');
+    else chip(tr('usb.deviceOnline', null, 'Browser online'));
     var c = result.connection;
     if (c && c.supported) {
-      if (c.type) chip('Type: ' + c.type);
-      if (c.effectiveType) chip('Effective: ' + c.effectiveType);
-      if (c.downlink !== null && c.downlink !== undefined) chip('Downlink ~' + c.downlink + ' Mbps');
-      if (c.rtt !== null && c.rtt !== undefined) chip('Browser RTT ~' + c.rtt + ' ms');
-      chip('Browser estimate only');
+      if (c.type) chip(tr('usb.deviceType', { type: c.type }, 'Type: ' + c.type));
+      if (c.effectiveType) chip(tr('usb.deviceEffective', { eff: c.effectiveType }, 'Effective: ' + c.effectiveType));
+      if (c.downlink !== null && c.downlink !== undefined) chip(tr('usb.deviceDownlink', { v: c.downlink }, 'Downlink ~' + c.downlink + ' Mbps'));
+      if (c.rtt !== null && c.rtt !== undefined) chip(tr('usb.deviceRtt', { v: c.rtt }, 'Browser RTT ~' + c.rtt + ' ms'));
+      chip(tr('usb.deviceEstimate', null, 'Browser estimate only'));
     } else {
-      chip('Connection info not exposed by this browser');
+      chip(tr('usb.deviceNotExposed', null, 'Connection info not exposed by this browser'));
     }
   }
 
   function renderVerdict(outcome) {
     var info = VERDICTS[outcome] || VERDICTS.checking;
     if (verdictEl) verdictEl.setAttribute('data-outcome', outcome);
-    if (verdictTag) verdictTag.textContent = info.tag;
-    if (verdictTitle) verdictTitle.textContent = info.title;
-    if (verdictDesc) verdictDesc.textContent = info.desc;
+    if (verdictTag) verdictTag.textContent = tr('usb.verdict.' + outcome + '.tag', null, info.tag);
+    if (verdictTitle) verdictTitle.textContent = tr('usb.verdict.' + outcome + '.title', null, info.title);
+    if (verdictDesc) verdictDesc.textContent = tr('usb.verdict.' + outcome + '.desc', null, info.desc);
   }
 
   function renderChecklist(outcome) {
@@ -193,7 +198,7 @@
           '<span class="check-body">' +
             '<span class="check-meta">' +
               '<span class="check-group">' + esc(item.group) + '</span>' +
-              (item.priority ? '<span class="check-first">Check first</span>' : '') +
+              (item.priority ? '<span class="check-first">' + esc(tr('usb.checkFirst', null, 'Check first')) + '</span>' : '') +
             '</span>' +
             '<span class="check-text">' + esc(item.text) + '</span>' +
             (item.code ? '<code class="check-code">' + esc(item.code) + '</code>' : '') +
@@ -225,11 +230,11 @@
     applyPromo(result.outcome);
     if (runBtn) {
       runBtn.disabled = false;
-      runBtn.textContent = 'Run check again';
+      runBtn.textContent = tr('usb.runAgain', null, 'Run check again');
     }
     if (runMeta) {
       runMeta.className = 'status-line usb-run-meta is-ok';
-      runMeta.textContent = 'Check finished · result: ' + NP.outcomeLabel(result.outcome);
+      runMeta.textContent = tr('usb.checkFinished', { result: NP.outcomeLabel(result.outcome) }, 'Check finished · result: ' + NP.outcomeLabel(result.outcome));
     }
   }
 
@@ -239,11 +244,11 @@
     lastResult = null;
     if (runBtn) {
       runBtn.disabled = true;
-      runBtn.textContent = 'Checking…';
+      runBtn.textContent = tr('usb.checkingDots', null, 'Checking…');
     }
     if (runMeta) {
       runMeta.className = 'status-line usb-run-meta';
-      runMeta.textContent = 'Checking your connection…';
+      runMeta.textContent = tr('usb.checkingConn', null, 'Checking your connection…');
     }
     resetProbes();
     renderVerdict('checking');
@@ -300,13 +305,13 @@
     function ok() {
       if (copyStatusEl) {
         copyStatusEl.className = 'status-line is-ok';
-        copyStatusEl.textContent = 'Copied to clipboard ✓';
+        copyStatusEl.textContent = tr('usb.copied', null, 'Copied to clipboard ✓');
       }
     }
     function fail() {
       if (copyStatusEl) {
         copyStatusEl.className = 'status-line is-error';
-        copyStatusEl.textContent = 'Copy failed — your browser blocked clipboard access.';
+        copyStatusEl.textContent = tr('usb.copyFail', null, 'Copy failed — your browser blocked clipboard access.');
       }
     }
     var clip = global.navigator && global.navigator.clipboard;
@@ -353,6 +358,21 @@
 
     renderChecklist('checking');
     renderDevice(null);
+    document.addEventListener('fluxlabs:langchange', function () {
+      if (lastResult) {
+        renderProbes(lastResult);
+        renderDevice(lastResult);
+        renderVerdict(lastResult.outcome);
+        renderChecklist(lastResult.outcome);
+        if (runMeta) runMeta.textContent = tr('usb.checkFinished', { result: NP.outcomeLabel(lastResult.outcome) }, 'Check finished · result: ' + NP.outcomeLabel(lastResult.outcome));
+      } else {
+        renderVerdict('checking');
+        renderChecklist(checklistOutcome || 'checking');
+        renderDevice(null);
+      }
+      if (runBtn && !runBtn.disabled) runBtn.textContent = tr('usb.runAgain', null, 'Run check again');
+      updateChecklistCount();
+    });
     runCheck();
   }
 

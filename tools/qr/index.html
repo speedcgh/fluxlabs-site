@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="URL or text to QR code with PNG and SVG export — 100% local in your browser.">
   <link rel="stylesheet" href="../shared/tools.css">
   <script src="../shared/theme.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,38 +43,38 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/tools/">Tools</a>
       <span class="sep" aria-hidden="true">/</span>
-      <span aria-current="page">QR Generator</span>
+      <span aria-current="page" data-i18n="tool.qr.title">QR Generator</span>
     </nav>
 
     <div class="tool-head">
-      <h1>QR Generator</h1>
-      <p class="tool-sub">Turn a URL or text into a QR code — PNG or SVG.</p>
-      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <h1 data-i18n="tool.qr.title">QR Generator</h1>
+      <p class="tool-sub" data-i18n="qr.sub">Turn a URL or text into a QR code — PNG or SVG.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="common.badgeLocal">100% Local · No Upload</span></p>
       <details class="how-it-works">
-        <summary>How it works</summary>
-        <div class="how-it-works-body">
+        <summary data-i18n="common.howItWorks">How it works</summary>
+        <div class="how-it-works-body" data-i18n-html="qr.how">
           <p>The QR code is generated on this device. Error correction L/M/Q/H controls how much damage it survives — M recovers up to 15%, H up to 30%. Save it as PNG or SVG. Nothing you type is sent anywhere.</p>
         </div>
       </details>
     </div>
 
     <div class="qr-layout">
-      <section class="panel qr-stage" aria-label="QR preview">
+      <section class="panel qr-stage" aria-label="QR preview" data-i18n-aria="qr.previewAria">
         <div class="qr-frame">
-          <canvas id="qr-canvas" class="qr-canvas" width="512" height="512" role="img" aria-label="QR code preview"></canvas>
-          <p class="qr-placeholder" id="qr-placeholder" hidden>Type a URL or any text to generate a QR code.</p>
+          <canvas id="qr-canvas" class="qr-canvas" width="512" height="512" role="img" aria-label="QR code preview" data-i18n-aria="qr.canvasAria"></canvas>
+          <p class="qr-placeholder" id="qr-placeholder" data-i18n="qr.placeholder" hidden>Type a URL or any text to generate a QR code.</p>
         </div>
-        <p class="qr-meta" id="qr-meta">Nothing to export yet</p>
+        <p class="qr-meta" id="qr-meta" data-i18n="qr.metaNone">Nothing to export yet</p>
       </section>
 
-      <section class="panel qr-controls" aria-label="QR settings">
+      <section class="panel qr-controls" aria-label="QR settings" data-i18n-aria="qr.settingsAria">
         <div class="field">
-          <label for="qr-text">URL or text</label>
-          <textarea id="qr-text" placeholder="https://example.com or any text…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4000">https://getfluxlabs.com/tools/</textarea>
+          <label for="qr-text" data-i18n="qr.textLabel">URL or text</label>
+          <textarea id="qr-text" placeholder="https://example.com or any text…" data-i18n-placeholder="qr.textPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4000">https://getfluxlabs.com/tools/</textarea>
         </div>
 
         <div class="field">
-          <span class="field-label" id="qr-ecc-label">Error correction</span>
+          <span class="field-label" id="qr-ecc-label" data-i18n="qr.eccLabel">Error correction</span>
           <div class="ecc-row">
             <div class="seg" role="group" aria-labelledby="qr-ecc-label">
               <button type="button" class="seg-btn qr-ecc-btn" data-ecc="L" aria-pressed="false">L</button>
@@ -81,12 +82,12 @@
               <button type="button" class="seg-btn qr-ecc-btn" data-ecc="Q" aria-pressed="false">Q</button>
               <button type="button" class="seg-btn qr-ecc-btn" data-ecc="H" aria-pressed="false">H</button>
             </div>
-            <p class="inline-note" id="qr-ecc-note">M recovers up to 15% damage</p>
+            <p class="inline-note" id="qr-ecc-note" data-i18n="qr.eccNoteM">M recovers up to 15% damage</p>
           </div>
         </div>
 
         <div class="field">
-          <label for="qr-size">PNG size</label>
+          <label for="qr-size" data-i18n="qr.sizeLabel">PNG size</label>
           <select id="qr-size" class="input">
             <option value="256">256 × 256 px</option>
             <option value="512" selected>512 × 512 px</option>
@@ -97,31 +98,31 @@
 
         <div class="color-row">
           <div class="color-field">
-            <label class="field-label" for="qr-fg">Foreground</label>
+            <label class="field-label" for="qr-fg" data-i18n="qr.fg">Foreground</label>
             <input type="color" id="qr-fg" value="#000000">
           </div>
           <div class="color-field">
-            <label class="field-label" for="qr-bg">Background</label>
+            <label class="field-label" for="qr-bg" data-i18n="qr.bg">Background</label>
             <input type="color" id="qr-bg" value="#ffffff">
           </div>
-          <button type="button" class="icon-btn" id="qr-swap" aria-label="Swap foreground and background colors">⇄</button>
-          <button type="button" class="link-btn" id="qr-reset-colors">Reset colors</button>
+          <button type="button" class="icon-btn" id="qr-swap" aria-label="Swap foreground and background colors" data-i18n-aria="qr.swapAria">⇄</button>
+          <button type="button" class="link-btn" id="qr-reset-colors" data-i18n="qr.resetColors">Reset colors</button>
         </div>
 
         <div class="download-row">
-          <button type="button" class="btn btn-primary" id="qr-download-png" disabled>Download PNG</button>
-          <button type="button" class="btn btn-ghost" id="qr-download-svg" disabled>Download SVG</button>
+          <button type="button" class="btn btn-primary" id="qr-download-png" data-i18n="qr.downloadPng" disabled>Download PNG</button>
+          <button type="button" class="btn btn-ghost" id="qr-download-svg" data-i18n="qr.downloadSvg" disabled>Download SVG</button>
         </div>
         <p class="status-line" id="qr-status" role="status" aria-live="polite"></p>
         <p class="success-line" id="qr-success" role="status" aria-live="polite" hidden></p>
-        <noscript><p class="alert">QR Generator needs JavaScript. Codes are created in your browser only.</p></noscript>
+        <noscript><p class="alert" data-i18n="qr.noscript">QR Generator needs JavaScript. Codes are created in your browser only.</p></noscript>
       </section>
     </div>
 
     <section class="fl-more" aria-labelledby="fl-more-title">
       <div class="fl-more-head">
-        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
-        <a class="promo-link" href="/tools/">All free tools →</a>
+        <h2 class="fl-more-title" id="fl-more-title" data-i18n="common.moreTitle">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/" data-i18n="common.allFreeTools">All free tools →</a>
       </div>
       <div class="fl-more-grid">
         <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-desc="Share your phone's internet with your PC over USB." data-rec-cta="Try FluxBridge free →"></article>
@@ -129,49 +130,49 @@
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
-            <p class="fl-card-desc">Shift subtitle timing</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/srt-sync/" data-i18n="tool.srt-sync.title">SRT Sync</a></p>
+            <p class="fl-card-desc" data-i18n="tool.srt-sync.desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
-            <p class="fl-card-desc">Batch compress images</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/webp-compress/" data-i18n="tool.webp-compress.title">WebP Compress</a></p>
+            <p class="fl-card-desc" data-i18n="tool.webp-compress.desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
-            <p class="fl-card-desc">Merge and split pages</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/pdf-merge/" data-i18n="tool.pdf-merge.title">PDF Merge</a></p>
+            <p class="fl-card-desc" data-i18n="tool.pdf-merge.desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
-            <p class="fl-card-desc">Diagnose DNS vs internet</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/" data-i18n="tool.usb-tethering-check.title">USB Tethering Check</a></p>
+            <p class="fl-card-desc" data-i18n="tool.usb-tethering-check.desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
-            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/" data-i18n="tool.tethering-speed-test.title">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc" data-i18n="tool.tethering-speed-test.desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
         <article class="fl-card">
           <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
           <div class="fl-card-body">
-            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
-            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
-            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/" data-i18n="tool.mirroring-calculator.title">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc" data-i18n="tool.mirroring-calculator.desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta" data-i18n="common.openTool">Open tool →</span></span>
           </div>
         </article>
       </div>

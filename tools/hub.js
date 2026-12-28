@@ -37,6 +37,29 @@
 
   var FS = global.FluxState;
   var doc = global.document || null;
+  var I18N = global.FluxI18n || null;
+
+  function tr(key, vars, fallback) {
+    if (I18N && typeof I18N.t === 'function') return I18N.t(key, vars, fallback);
+    return fallback !== undefined ? fallback : key;
+  }
+
+  function catLabel(id) {
+    return tr('cat.' + id, null, catLabelById[id] || id);
+  }
+
+  function toolTitle(tool) {
+    return tr('tool.' + tool.id + '.title', null, tool.title);
+  }
+
+  function toolDesc(tool) {
+    return tr('tool.' + tool.id + '.desc', null, tool.desc);
+  }
+
+  /* Localized product copy (FROM_INFO keeps the verified English copy for tests). */
+  function pInfo(key, field, fallback) {
+    return tr('product.' + key + '.' + field, null, fallback);
+  }
 
   var ICONS = {
     subtitles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg>',
@@ -216,6 +239,9 @@
     var parts = [];
     if (fromProduct) parts.push('from=' + encodeURIComponent(fromProduct));
     if (intent) parts.push('intent=' + encodeURIComponent(intent));
+    if (I18N && typeof I18N.getSource === 'function' && I18N.getSource() === 'query') {
+      parts.push('lang=' + encodeURIComponent(I18N.getLang()));
+    }
     return parts.join('&');
   }
 
@@ -257,6 +283,9 @@
     try {
       var cats = Object.keys(selected).filter(function (c) { return catLabelById[c]; });
       var qs = buildQueryString(query, cats, fromProduct, intent);
+      var langParam = '';
+      try { langParam = new URLSearchParams(global.location.search).get('lang') || ''; } catch (e0) { langParam = ''; }
+      if (langParam) qs = qs ? (qs + '&lang=' + encodeURIComponent(langParam)) : ('lang=' + encodeURIComponent(langParam));
       var next = global.location.pathname + (qs ? '?' + qs : '') + global.location.hash;
       global.history.replaceState(null, '', next);
     } catch (e) { /* history may be unavailable in some previews */ }
@@ -269,7 +298,7 @@
   function matchesQuery(tool, q) {
     if (!q) return true;
     var hay = [
-      tool.title, tool.desc, tool.longDesc || '', tool.category, catLabelById[tool.category] || '',
+      toolTitle(tool), toolDesc(tool), tool.title, tool.desc, tool.longDesc || '', tool.category, catLabel(tool.category),
       (tool.keywords || []).join(' ')
     ].join(' ').toLowerCase();
     var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -336,13 +365,13 @@
     tools.forEach(function (t) { counts[t.category] = (counts[t.category] || 0) + 1; });
     var cats = selectedCats();
     var total = tools.length + PRODUCT_ORDER.length;
-    var html = '<button type="button" class="chip" data-cat="__all" aria-pressed="' + (cats.length === 0 ? 'true' : 'false') + '">All <span class="chip-count">' + total + '</span></button>';
+    var html = '<button type="button" class="chip" data-cat="__all" aria-pressed="' + (cats.length === 0 ? 'true' : 'false') + '">' + esc(tr('hub.chipAll', null, 'All')) + ' <span class="chip-count">' + total + '</span></button>';
     (registry.categories || []).forEach(function (cat) {
       var n = counts[cat.id] || 0;
       if (!n) return;
       var on = selected[cat.id] ? 'true' : 'false';
       html += '<button type="button" class="chip" data-cat="' + esc(cat.id) + '" aria-pressed="' + on + '">' +
-        esc(cat.label) + ' <span class="chip-count">' + n + '</span></button>';
+        esc(catLabel(cat.id)) + ' <span class="chip-count">' + n + '</span></button>';
     });
     chipsEl.innerHTML = html;
   }
@@ -352,19 +381,23 @@
     var pinned = favs.indexOf(toolId) !== -1;
     var used = counts[toolId] || 0;
     var related = Boolean(srcInfo && tool.relatedProduct === srcInfo.key);
+    var title = toolTitle(tool);
     var meta = '';
-    if (related) meta += '<span class="badge badge-for for-product">For ' + esc(srcInfo.name) + '</span>';
-    if (pinned) meta += '<span class="fl-card-tag tool-pinned-flag">Pinned</span>';
-    if (used > 0) meta += '<span class="fl-card-tag tool-used">Used ' + used + '×</span>';
+    if (related) meta += '<span class="badge badge-for for-product">' + esc(tr('common.forProduct', { name: srcInfo.name }, 'For ' + srcInfo.name)) + '</span>';
+    if (pinned) meta += '<span class="fl-card-tag tool-pinned-flag">' + esc(tr('common.pinned', null, 'Pinned')) + '</span>';
+    if (used > 0) meta += '<span class="fl-card-tag tool-used">' + esc(tr('common.usedTimes', { n: used }, 'Used ' + used + '×')) + '</span>';
     if (tool.status && tool.status !== 'live') meta += '<span class="badge badge-warn">' + esc(tool.status) + '</span>';
+    var favAria = pinned
+      ? tr('common.unpinAria', { name: title }, 'Unpin ' + title + ' to the top')
+      : tr('common.pinAria', { name: title }, 'Pin ' + title + ' to the top');
     return '<article class="fl-card" data-id="' + esc(toolId) + '">' +
       '<span class="tool-icon" aria-hidden="true">' + iconFor(tool.icon) + '</span>' +
       '<div class="fl-card-body">' +
-        '<h3 class="fl-card-name"><a href="' + esc(withContext(tool.path || (tool.slug + '/'))) + '">' + esc(tool.title) + '</a></h3>' +
-        '<p class="fl-card-desc">' + esc(tool.desc) + '</p>' +
-        '<span class="fl-card-foot">' + meta + '<span class="fl-card-cta">Open tool →</span></span>' +
+        '<h3 class="fl-card-name"><a href="' + esc(withContext(tool.path || (tool.slug + '/'))) + '">' + esc(title) + '</a></h3>' +
+        '<p class="fl-card-desc">' + esc(toolDesc(tool)) + '</p>' +
+        '<span class="fl-card-foot">' + meta + '<span class="fl-card-cta">' + esc(tr('common.openTool', null, 'Open tool →')) + '</span></span>' +
       '</div>' +
-      '<button type="button" class="fav-btn" data-fav="' + esc(toolId) + '" aria-pressed="' + (pinned ? 'true' : 'false') + '" aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + esc(tool.title) + ' to the top">' + STAR_ICON + '</button>' +
+      '<button type="button" class="fav-btn" data-fav="' + esc(toolId) + '" aria-pressed="' + (pinned ? 'true' : 'false') + '" aria-label="' + esc(favAria) + '">' + STAR_ICON + '</button>' +
     '</article>';
   }
 
@@ -376,14 +409,16 @@
     var srcInfo = activeFrom();
 
     if (loadFailed) {
-      gridEl.innerHTML = '<div class="empty-state"><p>Could not load the tool list. Check your connection and retry.</p><button type="button" class="btn btn-ghost btn-sm" id="retry-load">Retry</button></div>';
+      gridEl.innerHTML = '<div class="empty-state"><p>' + esc(tr('hub.loadFailed', null, 'Could not load the tool list. Check your connection and retry.')) + '</p><button type="button" class="btn btn-ghost btn-sm" id="retry-load">' + esc(tr('common.retry', null, 'Retry')) + '</button></div>';
       return;
     }
 
     if (!list.length) {
       gridEl.innerHTML = '';
       emptyEl.hidden = false;
-      emptyTextEl.textContent = 'No tools match ' + (query ? '“' + query + '”' : 'those filters') + '.';
+      emptyTextEl.textContent = query
+        ? tr('hub.noMatchQuery', { q: query }, 'No tools match “' + query + '”.')
+        : tr('hub.noMatchFilters', null, 'No tools match those filters.');
       return;
     }
     emptyEl.hidden = true;
@@ -408,11 +443,11 @@
   function renderCount(items) {
     var nTools = (registry.tools || []).length;
     var total = nTools + PRODUCT_ORDER.length;
-    if (loadFailed) { countEl.textContent = 'Could not load tools'; return; }
+    if (loadFailed) { countEl.textContent = tr('hub.loadFailedShort', null, 'Could not load tools'); return; }
     if (!query && selectedCats().length === 0) {
-      countEl.textContent = PRODUCT_ORDER.length + ' apps · ' + nTools + ' free tools · no upload';
+      countEl.textContent = tr('hub.countAll', { apps: PRODUCT_ORDER.length, tools: nTools }, PRODUCT_ORDER.length + ' apps · ' + nTools + ' free tools · no upload');
     } else {
-      countEl.textContent = 'Showing ' + (items ? items.length : 0) + ' of ' + total;
+      countEl.textContent = tr('hub.countShowing', { shown: items ? items.length : 0, total: total }, 'Showing ' + (items ? items.length : 0) + ' of ' + total);
     }
   }
 
@@ -425,15 +460,15 @@
     }
     var now = Date.now();
     var html = '<div class="recent-head">' +
-      '<h2 class="recent-title">Recently used</h2>' +
-      '<button type="button" class="link-btn" id="clear-recent">Clear</button>' +
+      '<h2 class="recent-title">' + esc(tr('hub.recentTitle', null, 'Recently used')) + '</h2>' +
+      '<button type="button" class="link-btn" id="clear-recent">' + esc(tr('common.clear', null, 'Clear')) + '</button>' +
       '</div><div class="recent-grid">';
     recent.forEach(function (r) {
       var tool = toolById[r.id];
       html += '<a class="recent-card" href="' + esc(withContext(tool.path || (tool.slug + '/'))) + '">' +
         '<span class="tool-icon">' + iconFor(tool.icon) + '</span>' +
         '<span class="recent-body">' +
-          '<span class="recent-name">' + esc(tool.title) + '</span>' +
+          '<span class="recent-name">' + esc(toolTitle(tool)) + '</span>' +
           '<span class="recent-time">' + esc(FS.formatRelativeTime(r.at, now)) + '</span>' +
         '</span></a>';
     });
@@ -446,20 +481,21 @@
 
   function statusBadgeFor(key) {
     if (FS.isActive(key)) {
-      return '<span class="badge badge-active product-status" data-status="active">' + CHECK_ICON + 'ACTIVE · PRO</span>';
+      return '<span class="badge badge-active product-status" data-status="active">' + CHECK_ICON + escapeHtmlFor(tr('common.activePro', null, 'ACTIVE · PRO')) + '</span>';
     }
     var entry = FS.getEntitlement(key);
     if (entry && entry.status === 'invalid') {
-      return '<span class="badge badge-warn product-status" data-status="recheck">' + WARN_ICON + 'Needs re-check</span>';
+      return '<span class="badge badge-warn product-status" data-status="recheck">' + WARN_ICON + escapeHtmlFor(tr('common.needsRecheck', null, 'Needs re-check')) + '</span>';
     }
-    return '<span class="badge badge-free product-status" data-status="free">FREE</span>';
+    return '<span class="badge badge-free product-status" data-status="free">' + escapeHtmlFor(tr('common.free', null, 'FREE')) + '</span>';
   }
 
   function activeStatusLine(key, info) {
     var entry = FS.getEntitlement(key) || {};
     var masked = entry.key ? FS.maskKey(entry.key) : '····';
     var checked = entry.checkedAt ? FS.formatDate(new Date(entry.checkedAt).toISOString()) : '—';
-    return '<span class="nowrap">Key <span class="mono">' + esc(masked) + '</span></span> · <span class="nowrap">Checked ' + esc(checked) + '</span> · <span class="nowrap">' + esc(info.devices) + '</span>';
+    var devices = pInfo(key, 'devices', info.devices);
+    return '<span class="nowrap">' + esc(tr('product.statusKey', { key: masked }, 'Key ' + masked)) + '</span> · <span class="nowrap">' + esc(tr('product.statusChecked', { date: checked }, 'Checked ' + checked)) + '</span> · <span class="nowrap">' + esc(devices) + '</span>';
   }
 
   function planLinksHtml(key, mode) {
@@ -471,11 +507,13 @@
     });
     var html = '';
     if (yearly) {
-      var yLabel = mode === 'sticky' ? 'Get Yearly · $29.99' : yearly.ctaLabel;
+      var yLabel = mode === 'sticky'
+        ? tr('product.planYearlySticky', null, 'Get Yearly · $29.99')
+        : tr('product.planYearlyCta', null, yearly.ctaLabel);
       html += '<a class="btn btn-primary plan-btn plan-btn-yearly" href="' + esc(yearly.url) + '" target="_blank" rel="noopener" data-plan="yearly" data-product="' + esc(key) + '">' + esc(yLabel) + '</a>';
     }
     if (monthly) {
-      var mLabel = mode === 'sticky' ? 'Monthly $4.99' : monthly.ctaLabel;
+      var mLabel = tr('product.planMonthly', null, monthly.ctaLabel);
       html += '<a class="btn btn-ghost plan-btn plan-btn-monthly" href="' + esc(monthly.url) + '" target="_blank" rel="noopener" data-plan="monthly" data-product="' + esc(key) + '">' + esc(mLabel) + '</a>';
     }
     return html;
@@ -483,10 +521,17 @@
 
   /* -------------------------------------------------------- product panel */
 
+  function escapeHtmlFor(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
   function upgradePanelHtml(key, info) {
-    var freeItems = info.freePlan.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    var proItems = info.proBenefits.map(function (t) {
-      return '<li>' + CHECK_ICON + '<span>' + esc(t) + '</span></li>';
+    var freeItems = info.freePlan.map(function (t, i) {
+      return '<li>' + esc(pInfo(key, 'freePlan' + i, t)) + '</li>';
+    }).join('');
+    var proItems = info.proBenefits.map(function (t, i) {
+      return '<li>' + CHECK_ICON + '<span>' + esc(pInfo(key, 'proBenefit' + i, t)) + '</span></li>';
     }).join('');
     /* Simple upgrade panel: H1 + one-line lead, a flat two-column compare
        (what changes | your plan), then the three payment actions. */
@@ -495,31 +540,32 @@
         '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
         '<div class="product-head-text">' +
           '<div class="product-title-row">' +
-            '<h1 class="upgrade-title" id="pro-title" tabindex="-1">' + esc(info.upgradeTitle) + '</h1>' +
+            '<h1 class="upgrade-title" id="pro-title" tabindex="-1">' + esc(pInfo(key, 'upgradeTitle', info.upgradeTitle)) + '</h1>' +
             '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
           '</div>' +
-          '<p class="upgrade-lead">' + esc(info.upgradeLead) + '</p>' +
+          '<p class="upgrade-lead">' + esc(pInfo(key, 'upgradeLead', info.upgradeLead)) + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="panel-grid">' +
-        '<section class="plan-box plan-box-pro" aria-label="' + esc(info.proTitle) + '">' +
-          '<h2 class="plan-box-title">' + esc(info.proTitle) + '</h2>' +
+        '<section class="plan-box plan-box-pro" aria-label="' + esc(pInfo(key, 'proTitle', info.proTitle)) + '">' +
+          '<h2 class="plan-box-title">' + esc(pInfo(key, 'proTitle', info.proTitle)) + '</h2>' +
           '<ul class="plan-list plan-list-check">' + proItems + '</ul>' +
         '</section>' +
-        '<section class="plan-box plan-box-free" aria-label="' + esc(info.freePlanTitle) + '">' +
-          '<h2 class="plan-box-title">' + esc(info.freePlanTitle) + '</h2>' +
+        '<section class="plan-box plan-box-free" aria-label="' + esc(tr('product.freePlanTitle', null, info.freePlanTitle)) + '">' +
+          '<h2 class="plan-box-title">' + esc(tr('product.freePlanTitle', null, info.freePlanTitle)) + '</h2>' +
           '<ul class="plan-list plan-list-free">' + freeItems + '</ul>' +
         '</section>' +
       '</div>' +
       '<div class="product-cta product-cta-upgrade">' +
         '<div class="plan-actions">' + planLinksHtml(key, 'panel') + '</div>' +
-        '<button type="button" class="activate-key-link" data-open-license="' + esc(key) + '">Already bought? Activate your key →</button>' +
+        '<button type="button" class="activate-key-link" data-open-license="' + esc(key) + '">' + esc(tr('product.activateKey', null, 'Already bought? Activate your key →')) + '</button>' +
       '</div>' +
-      '<p class="pro-note">Secure checkout by <strong>Creem</strong> (Merchant of Record) · Sales tax/VAT calculated at checkout · Your key appears on the order confirmation page and in your email receipt.</p>' +
+      '<p class="pro-note">' + esc(tr('product.proNote', null, 'Secure checkout by Creem (Merchant of Record) · Sales tax/VAT calculated at checkout · Your key appears on the order confirmation page and in your email receipt.')) + '</p>' +
     '</article>';
   }
 
   function activePanelHtml(key, info) {
+    var openLabel = pInfo(key, 'openLabel', info.openLabel);
     return '<article class="product-card product-panel is-active" data-product="' + esc(key) + '" aria-label="' + esc(info.name) + ' — Active · Pro">' +
       '<div class="product-head">' +
         '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '<span class="tile-check">' + CHECK_ICON + '</span></span>' +
@@ -528,25 +574,26 @@
             '<h2 class="product-name">' + esc(info.name) + '</h2>' +
             '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
           '</div>' +
-          '<h1 class="upgrade-title active-title" id="pro-title" tabindex="-1">' + esc(info.name) + ' Pro is active on this browser.</h1>' +
+          '<h1 class="upgrade-title active-title" id="pro-title" tabindex="-1">' + esc(tr('product.activeOnBrowser', { name: info.name }, info.name + ' Pro is active on this browser.')) + '</h1>' +
           '<p class="active-status-line">' + activeStatusLine(key, info) + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="product-cta product-cta-active">' +
-        '<button type="button" class="btn btn-ghost state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
-        '<a class="btn btn-ghost" href="' + esc(withContext(info.pageHref)) + '">' + esc(info.openLabel) + '</a>' +
+        '<button type="button" class="btn btn-ghost state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">' + esc(tr('common.manageLicense', null, 'Manage license')) + '</button>' +
+        '<a class="btn btn-ghost" href="' + esc(withContext(info.pageHref)) + '">' + esc(openLabel) + '</a>' +
       '</div>' +
     '</article>';
   }
 
   function productStripHtml(key, info, active) {
+    var openLabel = pInfo(key, 'openLabel', info.openLabel);
     var actions;
     if (active) {
-      actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
-        '<a class="promo-link" href="' + esc(withContext(info.pageHref)) + '">' + esc(info.openLabel) + '</a>';
+      actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">' + esc(tr('common.manageLicense', null, 'Manage license')) + '</button>' +
+        '<a class="promo-link" href="' + esc(withContext(info.pageHref)) + '">' + esc(openLabel) + '</a>';
     } else {
-      actions = '<a class="btn btn-ghost btn-sm upgrade-link" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">Upgrade to Pro →</a>' +
-        '<a class="promo-link" href="' + esc(withContext(info.pageHref)) + '">' + esc(info.openLabel.replace('→', '↗')) + '</a>';
+      actions = '<a class="btn btn-ghost btn-sm upgrade-link" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">' + esc(tr('product.upgradeToPro', null, 'Upgrade to Pro →')) + '</a>' +
+        '<a class="promo-link" href="' + esc(withContext(info.pageHref)) + '">' + esc(openLabel.replace('→', '↗')) + '</a>';
     }
     return '<article class="product-card product-strip' + (active ? ' is-active' : ' is-free') + '" data-product="' + esc(key) + '" aria-label="' + esc(info.name) + (active ? ' — Active · Pro' : ' — Free plan') + '">' +
       '<div class="product-strip-main">' +
@@ -556,7 +603,7 @@
             '<h1 class="product-name" id="pro-title" tabindex="-1">' + esc(info.name) + '</h1>' +
             '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
           '</div>' +
-          '<p class="product-desc">' + esc(info.desc) + '</p>' +
+          '<p class="product-desc">' + esc(pInfo(key, 'desc', info.desc)) + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="product-cta product-cta-strip">' + actions + '</div>' +
@@ -609,13 +656,13 @@
      contrast on the unified grid (docs/fluxlabs-hub-launcher-spec.md §15-3). */
   function hubStateBadgeHtml(key) {
     if (FS.isActive(key)) {
-      return '<span class="badge badge-active hub-state-badge" data-status="active">' + CHECK_ICON + 'PRO</span>';
+      return '<span class="badge badge-active hub-state-badge" data-status="active">' + CHECK_ICON + escapeHtmlFor(tr('common.pro', null, 'PRO')) + '</span>';
     }
     var entry = FS.getEntitlement(key);
     if (entry && entry.status === 'invalid') {
-      return '<span class="badge badge-warn hub-state-badge" data-status="recheck">' + WARN_ICON + 'RECHECK</span>';
+      return '<span class="badge badge-warn hub-state-badge" data-status="recheck">' + WARN_ICON + escapeHtmlFor(tr('common.recheck', null, 'RECHECK')) + '</span>';
     }
-    return '<span class="badge badge-free hub-state-badge" data-status="free">FREE</span>';
+    return '<span class="badge badge-free hub-state-badge" data-status="free">' + escapeHtmlFor(tr('common.free', null, 'FREE')) + '</span>';
   }
 
   /* FluxBridge / FluxLabs Mirror are the first two cards of the ONE unified
@@ -629,16 +676,16 @@
     var status = active ? 'active' : ((entry && entry.status === 'invalid') ? 'recheck' : 'free');
     var actions;
     if (active) {
-      actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
-        '<a class="fl-card-cta fl-card-open" href="' + esc(withContext(info.pageHref)) + '" data-open="' + esc(key) + '">Open →</a>';
+      actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">' + esc(tr('common.manageLicense', null, 'Manage license')) + '</button>' +
+        '<a class="fl-card-cta fl-card-open" href="' + esc(withContext(info.pageHref)) + '" data-open="' + esc(key) + '">' + esc(tr('common.openArrow', null, 'Open →')) + '</a>';
     } else {
-      actions = '<a class="fl-card-cta" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">See Pro →</a>';
+      actions = '<a class="fl-card-cta" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">' + esc(tr('common.seePro', null, 'See Pro →')) + '</a>';
     }
     return '<article class="fl-card is-product' + (active ? ' is-active' : '') + '" data-app="' + esc(key) + '" data-status="' + status + '">' +
       '<span class="tool-icon" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
       '<div class="fl-card-body">' +
         '<h3 class="fl-card-name">' + esc(info.name) + ' ' + hubStateBadgeHtml(key) + '</h3>' +
-        '<p class="fl-card-desc">' + esc(info.desc) + '</p>' +
+        '<p class="fl-card-desc">' + esc(pInfo(key, 'desc', info.desc)) + '</p>' +
         '<span class="fl-card-foot">' + actions + '</span>' +
       '</div>' +
     '</article>';
@@ -658,7 +705,7 @@
     }
     var isPro = intent === 'pro';
     var active = FS.isActive(info.key);
-    var plan = isPro ? (active ? 'Pro active' : 'Free plan') : '';
+    var plan = isPro ? (active ? tr('product.ctxPlanPro', null, 'Pro active') : tr('product.ctxPlanFree', null, 'Free plan')) : '';
     var other = otherKey(info.key);
     var otherName = FROM_INFO[other].name;
     var myHref = '?from=' + encodeURIComponent(info.key) + (isPro ? '&intent=pro' : '');
@@ -667,13 +714,13 @@
       '<div class="wrap context-bar-inner">' +
         '<p class="context-bar-main">' +
           '<span class="ctx-arrow" aria-hidden="true">↵</span>' +
-          '<span class="ctx-from">From ' + esc(info.name) + '<span class="ctx-app"> app</span></span>' +
+          '<span class="ctx-from">' + esc(tr('product.ctxFrom', { name: info.name }, 'From ' + info.name + ' app')) + '</span>' +
           (plan ? ' <span class="ctx-plan">· ' + esc(plan) + '</span>' : '') +
         '</p>' +
         '<details class="ctx-switch">' +
-          '<summary class="ctx-switch-btn">Switch product <span aria-hidden="true">▾</span></summary>' +
+          '<summary class="ctx-switch-btn">' + esc(tr('product.ctxSwitch', null, 'Switch product')) + ' <span aria-hidden="true">▾</span></summary>' +
           '<div class="ctx-menu">' +
-            '<a class="ctx-menu-item" href="' + esc(myHref) + '" aria-current="page">' + esc(info.name) + ' <span class="ctx-menu-tag">current</span></a>' +
+            '<a class="ctx-menu-item" href="' + esc(myHref) + '" aria-current="page">' + esc(info.name) + ' <span class="ctx-menu-tag">' + esc(tr('product.ctxCurrent', null, 'current')) + '</span></a>' +
             '<a class="ctx-menu-item" href="' + esc(otherHref) + '">' + esc(otherName) + '</a>' +
           '</div>' +
         '</details>' +
@@ -721,8 +768,8 @@
       if (catsNow.length) chipDetailsEl.open = true;
       if (chipSummaryEl) {
         chipSummaryEl.textContent = catsNow.length
-          ? ('Category: ' + catsNow.map(function (c) { return catLabelById[c]; }).join(' + '))
-          : 'Filter by category';
+          ? tr('hub.categoryPrefix', { list: catsNow.map(function (c) { return catLabel(c); }).join(' + ') }, 'Category: ' + catsNow.map(function (c) { return catLabelById[c]; }).join(' + '))
+          : tr('hub.filterBy', null, 'Filter by category');
       }
     }
     renderGrid(items);
@@ -739,11 +786,11 @@
 
     var cats = selectedCats();
     if (cats.length) {
-      filterNoteEl.textContent = 'Filtering: ' + cats.map(function (c) { return catLabelById[c]; }).join(' + ') + ' — click a category again to remove it.';
+      filterNoteEl.textContent = tr('hub.filtering', { list: cats.map(function (c) { return catLabel(c); }).join(' + ') }, 'Filtering: ' + cats.map(function (c) { return catLabelById[c]; }).join(' + ') + ' — click a category again to remove it.');
     } else if (query) {
-      filterNoteEl.textContent = 'Searching all tools for “' + query + '”.';
+      filterNoteEl.textContent = tr('hub.searching', { q: query }, 'Searching all tools for “' + query + '”.');
     } else {
-      filterNoteEl.textContent = 'Select one or more categories to narrow the list.';
+      filterNoteEl.textContent = tr('hub.filterNote', null, 'Select one or more categories to narrow the list.');
     }
   }
 
@@ -822,6 +869,16 @@
 
     global.addEventListener('fluxlabs:statechange', function () {
       if (registry) {
+        renderAll();
+      } else {
+        renderContextBar();
+        renderProSection();
+      }
+    });
+
+    doc.addEventListener('fluxlabs:langchange', function () {
+      if (registry) {
+        renderChips();
         renderAll();
       } else {
         renderContextBar();

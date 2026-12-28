@@ -9,6 +9,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   /* ----------------------------------------------------------- Pure core */
 
   var MARGIN = 4; // quiet zone in modules (QR spec)
@@ -45,7 +50,7 @@
   function encode(text, ecc) {
     var level = normalizeEcc(ecc);
     if (typeof text !== 'string' || text.length === 0) {
-      return { ok: false, error: 'empty', message: 'Type a URL or some text to generate a QR code.' };
+      return { ok: false, error: 'empty', message: tr('qr.errEmpty', null, 'Type a URL or some text to generate a QR code.') };
     }
     var qrcode = ensureQrcode();
     if (typeof qrcode !== 'function') {
@@ -56,7 +61,7 @@
       return {
         ok: false,
         error: 'too-long',
-        message: 'Too long for a QR code at level ' + level + ': ' + bytes + ' bytes (max ' + MAX_BYTES[level] + '). Shorten the text or choose a lower error-correction level.'
+        message: tr('qr.errTooLong', { level: level, bytes: bytes, max: MAX_BYTES[level] }, 'Too long for a QR code at level ' + level + ': ' + bytes + ' bytes (max ' + MAX_BYTES[level] + '). Shorten the text or choose a lower error-correction level.')
       };
     }
     var qr;
@@ -209,7 +214,7 @@
     canvasEl.hidden = true;
     placeholderEl.hidden = false;
     placeholderEl.textContent = message;
-    metaEl.textContent = 'Nothing to export yet';
+    metaEl.textContent = tr('qr.metaNone', null, 'Nothing to export yet');
     setDownloadsEnabled(false);
   }
 
@@ -237,7 +242,7 @@
     var size = parseInt(sizeSelect.value, 10) || 512;
 
     if (text.length === 0) {
-      showPlaceholder('Type a URL or any text to generate a QR code.');
+      showPlaceholder(tr('qr.placeholder', null, 'Type a URL or any text to generate a QR code.'));
       setStatus('', '');
       return;
     }
@@ -250,20 +255,20 @@
     current = encoded;
     canvasEl.hidden = false;
     placeholderEl.hidden = true;
-    canvasEl.setAttribute('aria-label', 'QR code for the entered text (' + encoded.size + '×' + encoded.size + ' modules)');
+    canvasEl.setAttribute('aria-label', tr('qr.canvasAriaFilled', { size: encoded.size }, 'QR code for the entered text (' + encoded.size + '×' + encoded.size + ' modules)'));
     drawCanvas(encoded, size, colors);
 
-    metaEl.textContent = 'Version ' + encoded.version + ' · ' + encoded.size + '×' + encoded.size + ' modules · ' +
-      encoded.ecc + ' (' + core.ECC_RECOVERY[encoded.ecc] + ' recovery) · ' + encoded.bytes + ' bytes · PNG ' + size + ' px';
+    metaEl.textContent = tr('qr.meta', { version: encoded.version, size: encoded.size, ecc: encoded.ecc, rec: core.ECC_RECOVERY[encoded.ecc], bytes: encoded.bytes, px: size }, 'Version ' + encoded.version + ' · ' + encoded.size + '×' + encoded.size + ' modules · ' +
+      encoded.ecc + ' (' + core.ECC_RECOVERY[encoded.ecc] + ' recovery) · ' + encoded.bytes + ' bytes · PNG ' + size + ' px');
 
     var ratio = core.contrastRatio(colors.fg, colors.bg);
     if (colors.fg === colors.bg) {
-      setStatus('Foreground and background are the same colour — the code cannot be scanned.', 'error');
+      setStatus(tr('qr.sameColor', null, 'Foreground and background are the same colour — the code cannot be scanned.'), 'error');
       setDownloadsEnabled(false);
       return;
     }
     if (ratio < 3) {
-      setStatus('Low contrast (' + ratio.toFixed(1) + ':1) — some scanners may not read this code. Dark on light scans best.', 'warn');
+      setStatus(tr('qr.lowContrast', { ratio: ratio.toFixed(1) }, 'Low contrast (' + ratio.toFixed(1) + ':1) — some scanners may not read this code. Dark on light scans best.'), 'warn');
     } else {
       setStatus('', '');
     }
@@ -292,7 +297,7 @@
   function showSuccess() {
     if (!global.FluxUI || typeof global.FluxUI.showLocalSuccess !== 'function') return;
     var href = typeof global.FluxUI.productHref === 'function' ? global.FluxUI.productHref('fluxbridge') : '/';
-    global.FluxUI.showLocalSuccess('qr-success', { href: href, label: 'Try FluxBridge free' });
+    global.FluxUI.showLocalSuccess('qr-success', { href: href, label: tr('common.tryFree', { name: 'FluxBridge' }, 'Try FluxBridge free →'), arrow: false });
   }
 
   function downloadPng() {
@@ -302,7 +307,7 @@
       canvasEl.toBlob(function (blob) {
         if (!blob) return;
         downloadBlob(blob, name);
-        setStatus('Downloaded ' + name + ' (' + canvasEl.width + '×' + canvasEl.height + ' px).', 'ok');
+        setStatus(tr('qr.downloadedPng', { name: name, w: canvasEl.width, h: canvasEl.height }, 'Downloaded ' + name + ' (' + canvasEl.width + '×' + canvasEl.height + ' px).'), 'ok');
         showSuccess();
       }, 'image/png');
     } else {
@@ -322,7 +327,7 @@
     var size = parseInt(sizeSelect.value, 10) || 512;
     var svg = core.buildSvg(current, { fg: colors.fg, bg: colors.bg, sizePx: size });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'qr-code.svg');
-    setStatus('Downloaded qr-code.svg (scalable vector).', 'ok');
+    setStatus(tr('qr.downloadedSvg', null, 'Downloaded qr-code.svg (scalable vector).'), 'ok');
     showSuccess();
   }
 
@@ -353,7 +358,7 @@
         for (var j = 0; j < eccButtons.length; j++) eccButtons[j].setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
         var level = btn.getAttribute('data-ecc');
-        if (eccNoteEl) eccNoteEl.textContent = level + ' recovers up to ' + core.ECC_RECOVERY[level] + ' damage';
+        if (eccNoteEl) eccNoteEl.textContent = tr('qr.eccNote', { level: level, pct: core.ECC_RECOVERY[level] }, level + ' recovers up to ' + core.ECC_RECOVERY[level] + ' damage');
         render();
       });
     }
@@ -376,6 +381,12 @@
 
     downloadPngBtn.addEventListener('click', downloadPng);
     downloadSvgBtn.addEventListener('click', downloadSvg);
+
+    document.addEventListener('fluxlabs:langchange', function () {
+      var lv = currentEcc();
+      if (eccNoteEl) eccNoteEl.textContent = tr('qr.eccNote', { level: lv, pct: core.ECC_RECOVERY[lv] }, lv + ' recovers up to ' + core.ECC_RECOVERY[lv] + ' damage');
+      render();
+    });
 
     render();
   }

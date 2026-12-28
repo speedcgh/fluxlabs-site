@@ -9,6 +9,11 @@
 (function (global) {
   'use strict';
 
+  function tr(key, vars, fallback) {
+    var I = global.FluxI18n;
+    return (I && typeof I.t === 'function') ? I.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+
   /* ----------------------------------------------------------- Pure core */
 
   function parsePageRanges(input, totalPages) {
@@ -33,18 +38,18 @@
       var single = /^(\d+)$/.exec(token);
       var range = /^(\d+)\s*[-–—]\s*(\d+)$/.exec(token);
       if (!single && !range) {
-        return { ok: false, error: 'Couldn\'t read "' + token + '". Use numbers like 1-3,5.' };
+        return { ok: false, error: tr('pdf.errBadToken', { token: token }, 'Couldn\'t read "' + token + '". Use numbers like 1-3,5.') };
       }
       var start = parseInt(single ? single[1] : range[1], 10);
       var end = parseInt(single ? single[1] : range[2], 10);
       if (start < 1 || start > total) {
-        return { ok: false, error: 'Page ' + start + ' is out of range (1–' + total + ').' };
+        return { ok: false, error: tr('pdf.errOutOfRange', { n: start, total: total }, 'Page ' + start + ' is out of range (1–' + total + ').') };
       }
       if (end < 1 || end > total) {
-        return { ok: false, error: 'Page ' + end + ' is out of range (1–' + total + ').' };
+        return { ok: false, error: tr('pdf.errOutOfRange', { n: end, total: total }, 'Page ' + end + ' is out of range (1–' + total + ').') };
       }
       if (start > end) {
-        return { ok: false, error: '"' + token + '" is backwards — write it as ' + end + '-' + start + '.' };
+        return { ok: false, error: tr('pdf.errBackwards', { token: token, a: end, b: start }, '"' + token + '" is backwards — write it as ' + end + '-' + start + '.') };
       }
       for (var p = start; p <= end; p++) {
         if (!seen[p]) { seen[p] = true; pages.push(p - 1); }
@@ -133,13 +138,13 @@
   }
 
   function metaText(item) {
-    if (item.status === 'reading') return 'Reading PDF…';
+    if (item.status === 'reading') return tr('pdf.reading', null, 'Reading PDF…');
     if (item.status === 'error') return item.error || 'Could not read this PDF.';
-    var parts = [item.pageCount + (item.pageCount === 1 ? ' page' : ' pages'), core.formatBytes(item.size)];
+    var parts = [tr(item.pageCount === 1 ? 'pdf.pageOne' : 'pdf.pageMany', { n: item.pageCount }, item.pageCount + (item.pageCount === 1 ? ' page' : ' pages')), core.formatBytes(item.size)];
     if (item.rangeError) {
       parts.push(item.rangeError);
     } else if (item.selectedPages && item.selectedPages.length && item.selectedPages.length !== item.pageCount) {
-      parts.push('selected ' + item.selectedPages.length + ' of ' + item.pageCount);
+      parts.push(tr('pdf.selected', { n: item.selectedPages.length, total: item.pageCount }, 'selected ' + item.selectedPages.length + ' of ' + item.pageCount));
     }
     return parts.join(' · ');
   }
@@ -168,13 +173,13 @@
         '</div>' +
         (item.status === 'ready' ?
           '<div class="range-field">' +
-            '<label for="pdf-range-' + item.id + '">Pages</label>' +
-            '<input id="pdf-range-' + item.id + '" class="input js-range' + (item.rangeError ? ' is-invalid' : '') + '" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="all (' + item.pageCount + ')" value="' + esc(item.range) + '" aria-describedby="pdf-meta-' + item.id + '"' + (item.rangeError ? ' aria-invalid="true"' : '') + '>' +
+            '<label for="pdf-range-' + item.id + '">' + esc(tr('pdf.pagesLabel', null, 'Pages')) + '</label>' +
+            '<input id="pdf-range-' + item.id + '" class="input js-range' + (item.rangeError ? ' is-invalid' : '') + '" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(tr('pdf.allPlaceholder', { n: item.pageCount }, 'all (' + item.pageCount + ')')) + '" value="' + esc(item.range) + '" aria-describedby="pdf-meta-' + item.id + '"' + (item.rangeError ? ' aria-invalid="true"' : '') + '>' +
           '</div>' : '') +
         '<div class="pdf-move">' +
-          '<button type="button" class="icon-btn js-move-up" aria-label="Move ' + esc(item.name) + ' up"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
-          '<button type="button" class="icon-btn js-move-down" aria-label="Move ' + esc(item.name) + ' down"' + (idx === items.length - 1 ? ' disabled' : '') + '>↓</button>' +
-          '<button type="button" class="icon-btn js-remove" aria-label="Remove ' + esc(item.name) + '">✕</button>' +
+          '<button type="button" class="icon-btn js-move-up" aria-label="' + esc(tr('pdf.moveUpAria', { name: item.name }, 'Move ' + item.name + ' up')) + '"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="icon-btn js-move-down" aria-label="' + esc(tr('pdf.moveDownAria', { name: item.name }, 'Move ' + item.name + ' down')) + '"' + (idx === items.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="icon-btn js-remove" aria-label="' + esc(tr('pdf.removeAria', { name: item.name }, 'Remove ' + item.name)) + '">✕</button>' +
         '</div>' +
       '</article>';
     });
@@ -209,17 +214,17 @@
     if (!items.length) {
       setStatus('', '');
     } else if (merging) {
-      setStatus('Building the PDF…', '');
+      setStatus(tr('pdf.building', null, 'Building the PDF…'), '');
     } else if (reading) {
-      setStatus('Reading PDF' + (items.length > 1 ? 's' : '') + '…', '');
+      setStatus(tr('pdf.reading', null, 'Reading PDF…'), '');
     } else if (!ready.length) {
-      setStatus('No valid PDFs yet — remove the files that could not be read.', 'error');
+      setStatus(tr('pdf.noValid', null, 'No valid PDFs yet — remove the files that could not be read.'), 'error');
     } else if (badRange) {
-      setStatus('Fix the page range marked in red to continue.', 'error');
+      setStatus(tr('pdf.fixRange', null, 'Fix the page range marked in red to continue.'), 'error');
     } else if (errors.length) {
-      setStatus(ready.length + (ready.length === 1 ? ' file' : ' files') + ' ready · ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' to output. ' + errors.length + ' file' + (errors.length === 1 ? ' was' : 's were') + ' skipped.', 'warn');
+      setStatus(tr(ready.length === 1 ? 'pdf.readyOne' : 'pdf.readyMany', { files: ready.length, pages: tr(totalPages === 1 ? 'pdf.pageOne' : 'pdf.pageMany', { n: totalPages }, totalPages + (totalPages === 1 ? ' page' : ' pages')) }, (ready.length === 1 ? '1 file' : ready.length + ' files') + ' ready · ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' to output.') + ' ' + tr(errors.length === 1 ? 'pdf.skippedOne' : 'pdf.skippedMany', { n: errors.length }, errors.length + (errors.length === 1 ? ' file was' : ' files were') + ' skipped.'), 'warn');
     } else {
-      setStatus(ready.length + (ready.length === 1 ? ' file' : ' files') + ' ready · ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' to output.', '');
+      setStatus(tr(ready.length === 1 ? 'pdf.readyOne' : 'pdf.readyMany', { files: ready.length, pages: tr(totalPages === 1 ? 'pdf.pageOne' : 'pdf.pageMany', { n: totalPages }, totalPages + (totalPages === 1 ? ' page' : ' pages')) }, (ready.length === 1 ? '1 file' : ready.length + ' files') + ' ready · ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' to output.'), '');
     }
   }
 
@@ -256,7 +261,8 @@
       renderList();
     }
     if (skipped) {
-      setStatus(skipped + ' file' + (skipped === 1 ? ' was' : 's were') + ' skipped — only .pdf files can be merged.', 'warn');
+      var skippedMsg = skipped + ' file' + (skipped === 1 ? ' was' : 's were') + ' skipped — only .pdf files can be merged.';
+      setStatus(skippedMsg, 'warn');
     }
   }
 
@@ -316,8 +322,8 @@
 
   function showResult(downloadNow) {
     if (!result) return;
-    resultTitleEl.textContent = result.name + ' is ready';
-    resultMetaEl.textContent = result.pages + (result.pages === 1 ? ' page' : ' pages') + ' · ' + core.formatBytes(result.bytes) + ' · created on this device';
+    resultTitleEl.textContent = tr('pdf.resultTitle', { name: result.name }, result.name + ' is ready');
+    resultMetaEl.textContent = tr('pdf.resultMeta', { pages: tr(result.pages === 1 ? 'pdf.pageOne' : 'pdf.pageMany', { n: result.pages }, result.pages + (result.pages === 1 ? ' page' : ' pages')), size: core.formatBytes(result.bytes) }, result.pages + (result.pages === 1 ? ' page' : ' pages') + ' · ' + core.formatBytes(result.bytes) + ' · created on this device');
     resultDlEl.href = result.url;
     resultDlEl.setAttribute('download', result.name);
     resultEl.hidden = false;
@@ -342,7 +348,7 @@
     if (!ready.length) return;
 
     merging = true;
-    mergeBtn.textContent = 'Merging…';
+    mergeBtn.textContent = tr('pdf.merging', null, 'Merging…');
     updateControls();
     clearResult();
     var successEl = $('pdf-success');
@@ -382,16 +388,16 @@
         bytes: blob.size
       };
       showResult(true);
-      setStatus('Merged ' + ready.length + (ready.length === 1 ? ' file' : ' files') + ' into ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' — ' + result.name + '.', 'ok');
+      setStatus(tr(ready.length === 1 ? 'pdf.mergedOne' : 'pdf.mergedMany', { files: ready.length, pages: tr(totalPages === 1 ? 'pdf.pageOne' : 'pdf.pageMany', { n: totalPages }, totalPages + (totalPages === 1 ? ' page' : ' pages')), name: result.name }, 'Merged ' + ready.length + (ready.length === 1 ? ' file' : ' files') + ' into ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' — ' + result.name + '.'), 'ok');
       if (global.FluxUI && typeof global.FluxUI.showLocalSuccess === 'function') {
-        global.FluxUI.showLocalSuccess('pdf-success', { href: '/tools/', label: 'More free FluxLabs tools' });
+        global.FluxUI.showLocalSuccess('pdf-success', { href: '/tools/', label: tr('common.moreFreeTools', null, 'More free FluxLabs tools') });
       }
     }).catch(function (err) {
       var msg = (err && err.message) ? err.message : 'unknown error';
       setStatus('Could not merge: ' + msg, 'error');
     }).then(function () {
       merging = false;
-      mergeBtn.textContent = 'Merge PDFs';
+      mergeBtn.textContent = tr('pdf.merge', null, 'Merge PDFs');
       updateControls({ keepMessage: true });
     });
   }
@@ -481,6 +487,12 @@
 
     mergeBtn.addEventListener('click', mergeAll);
     clearBtn.addEventListener('click', clearAll);
+
+    document.addEventListener('fluxlabs:langchange', function () {
+      renderList();
+      if (result) showResult(false);
+      updateControls({ keepMessage: true });
+    });
 
     renderList();
   }
