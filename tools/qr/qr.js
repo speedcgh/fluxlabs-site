@@ -289,6 +289,12 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  function showSuccess() {
+    if (!global.FluxUI || typeof global.FluxUI.showLocalSuccess !== 'function') return;
+    var href = typeof global.FluxUI.productHref === 'function' ? global.FluxUI.productHref('fluxbridge') : '/';
+    global.FluxUI.showLocalSuccess('qr-success', { href: href, label: 'Try FluxBridge free' });
+  }
+
   function downloadPng() {
     if (!current) return;
     var name = 'qr-code.png';
@@ -297,6 +303,7 @@
         if (!blob) return;
         downloadBlob(blob, name);
         setStatus('Downloaded ' + name + ' (' + canvasEl.width + '×' + canvasEl.height + ' px).', 'ok');
+        showSuccess();
       }, 'image/png');
     } else {
       var a = document.createElement('a');
@@ -305,6 +312,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      showSuccess();
     }
   }
 
@@ -315,6 +323,7 @@
     var svg = core.buildSvg(current, { fg: colors.fg, bg: colors.bg, sizePx: size });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'qr-code.svg');
     setStatus('Downloaded qr-code.svg (scalable vector).', 'ok');
+    showSuccess();
   }
 
   function init() {

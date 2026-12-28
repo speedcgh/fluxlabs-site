@@ -2086,3 +2086,304 @@ body.prefocus #pro-title:focus-visible { outline: none; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Free tool pages — below-workspace block, quiet promo line, success line
+   ========================================================================== */
+
+.tool-below {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+}
+.tool-below .promo-card { margin-top: 0; }
+
+/* SRT Sync desktop: the promo moved out of the right rail and sits below the
+   fold, so the first screen is the free tool only. */
+@media (min-width: 901px) {
+  .tool-page-srt .tool-layout { min-height: calc(100vh - 300px); }
+}
+
+.privacy-note {
+  margin: 10px 0 0;
+  max-width: 780px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.privacy-note code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.promo-kicker {
+  margin: 0 0 2px;
+  color: var(--accent-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Quiet single-line product notice (low-relevance pairings) */
+.promo-card.is-quiet { padding: 8px 16px; }
+.promo-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin: 0;
+  width: 100%;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.promo-quiet-main { min-width: 0; flex: 1 1 260px; }
+.promo-quiet-name { color: var(--ink); }
+.promo-quiet-name .badge { margin-left: 4px; vertical-align: 1px; }
+.promo-quiet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+
+/* Inline, non-modal success line shown right after a file is created/downloaded */
+.success-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius-card);
+  background: var(--green-soft);
+  color: var(--green-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.success-local { font-weight: 700; }
+.success-sep { color: var(--soft); }
+.success-next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.success-next:hover { color: var(--accent-dark); text-decoration: underline; }
+
+/* ==========================================================================
+   USB Tethering Check
+   ========================================================================== */
+
+.usb-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+@media (max-width: 900px) {
+  .usb-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.usb-run-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.usb-run-row .btn { flex: 0 0 auto; }
+.usb-run-meta { flex: 1 1 200px; }
+
+.usb-verdict {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+.usb-verdict-tag {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.usb-verdict-title { margin: 0 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; }
+.usb-verdict-desc { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.usb-verdict[data-outcome="ok"] {
+  border-color: var(--green-line);
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+.usb-verdict[data-outcome="ok"] .usb-verdict-tag { color: var(--green-ink); }
+.usb-verdict[data-outcome="ok"] .usb-verdict-desc { color: var(--green-ink); }
+.usb-verdict[data-outcome="dns-fail"],
+.usb-verdict[data-outcome="internet-fail"] {
+  border-color: var(--amber-line);
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.usb-verdict[data-outcome="dns-fail"] .usb-verdict-tag,
+.usb-verdict[data-outcome="internet-fail"] .usb-verdict-tag { color: var(--amber-ink); }
+.usb-verdict[data-outcome="both-fail"] {
+  border-color: var(--danger-line);
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+.usb-verdict[data-outcome="both-fail"] .usb-verdict-tag { color: var(--danger); }
+
+.usb-device { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.usb-device:empty { display: none; }
+.device-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-badge);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.device-chip.is-warn { border-color: var(--amber-line); background: var(--amber-soft); color: var(--amber-ink); }
+
+.usb-check-section { margin-top: 20px; }
+.usb-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+}
+.check-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.check-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+}
+.check-item.is-priority { border-color: var(--accent-line); background: var(--accent-soft); }
+.check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.check-ui { position: relative; flex: 0 0 auto; width: 24px; height: 24px; margin-top: 1px; }
+.check-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.check-box-visual {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  pointer-events: none;
+  position: relative;
+}
+.check-box:checked + .check-box-visual { border-color: var(--accent-solid); background: var(--accent-solid); }
+.check-box:checked + .check-box-visual::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
+  border: solid #ffffff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.check-box:focus-visible + .check-box-visual { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.check-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.check-group { color: var(--soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.check-first {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.check-item.is-priority .check-first { background: var(--accent-solid); border-color: var(--accent-solid); color: #ffffff; }
+.check-text { color: var(--ink); font-size: 14px; line-height: 1.45; }
+.check-item.is-priority .check-text { font-weight: 600; }
+.check-item.is-done .check-text { color: var(--soft); text-decoration: line-through; }
+.check-code {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.usb-copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+
+.probe-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.probe-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+}
+.probe-name { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+.probe-host { display: block; margin-top: 1px; color: var(--soft); font-family: var(--mono); font-size: 11.5px; word-break: break-all; }
+.probe-value { color: var(--muted); font-size: 13px; }
+.probe-row[data-state="ok"] { border-left-color: var(--green); }
+.probe-row[data-state="ok"] .probe-value { color: var(--green-ink); font-weight: 600; }
+.probe-row[data-state="fail"] { border-left-color: var(--danger); }
+.probe-row[data-state="fail"] .probe-value { color: var(--danger); font-weight: 600; }
+
+.more-tools-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.more-tools-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2px 14px;
+}
+.more-tools-list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.more-tools-list a:hover { color: var(--accent-dark); text-decoration: underline; }
+.more-tools-list strong { color: var(--ink); font-weight: 700; margin-right: 4px; }

@@ -294,6 +294,9 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     setStatus('Downloaded ' + a.download + ' (' + shifted.cues.length + ' cues).', 'ok');
+    if (global.FluxUI && typeof global.FluxUI.showLocalSuccess === 'function') {
+      global.FluxUI.showLocalSuccess('srt-success', { href: '/tools/', label: 'More free FluxLabs tools' });
+    }
   }
 
   function init() {

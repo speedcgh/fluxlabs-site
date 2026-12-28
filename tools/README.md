@@ -24,7 +24,14 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
   product IDs (`PRODUCTS`) to `fluxbridge` / `mirror` / `tools_pro`.
 - `shared/header-footer.js` — injects header, mobile menu, footer, the license bottom sheet
   (backdrop / Escape / close button light dismiss, focus trap, scroll lock), records tool usage
-  and renders `[data-recommend]` cards that switch to `Active` when a product is owned.
+  and renders `[data-recommend]` cards (one main product per card, free-to-try copy only, links
+  carry `?from=<product>&ref=tools-<slug>`). Also exposes `FluxUI.showLocalSuccess()` for the
+  inline "Downloaded locally ✓ — nothing was uploaded" success line.
+- `shared/network-probe.js` — shared Cloudflare public-endpoint probes (direct IP trace, DoH,
+  website reachability, HTTP RTT) + pure helpers for the four-way diagnosis. Used by
+  `usb-tethering-check/` and reusable by the Speed Test tool. Network diagnostic pages must use
+  the honest badge `No file upload · runs in your browser` (never `100% Local · No Upload`) and
+  list the endpoints they contact.
 - `vendor/` — `pdf-lib.min.js` (MIT) and `qrcode.js` (MIT). See `vendor/THIRD_PARTY_NOTICES.md`.
 
 ## Rules

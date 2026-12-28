@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "categories": [
     { "id": "subtitles", "label": "Subtitles" },
     { "id": "images", "label": "Images" },
     { "id": "pdf", "label": "PDF" },
-    { "id": "qr", "label": "QR Codes" }
+    { "id": "qr", "label": "QR Codes" },
+    { "id": "network", "label": "Network" }
   ],
   "tools": [
     {
@@ -63,6 +64,20 @@
       "relatedProduct": "fluxbridge",
       "keywords": ["qr", "qrcode", "barcode", "url", "link", "png", "svg", "generator"],
       "added": "2026-12-27"
+    },
+    {
+      "id": "usb-tethering-check",
+      "slug": "usb-tethering-check",
+      "path": "usb-tethering-check/",
+      "category": "network",
+      "title": "USB Tethering Check",
+      "desc": "Diagnose DNS vs internet",
+      "longDesc": "When USB tethering is not working, split the problem into direct IP, DNS and internet reachability with HTTP latency and a phone + Windows checklist. No file upload.",
+      "icon": "network",
+      "status": "live",
+      "relatedProduct": "fluxbridge",
+      "keywords": ["usb", "tethering", "network", "dns", "internet", "check", "diagnose", "hotspot", "latency", "ping", "troubleshoot"],
+      "added": "2026-12-28"
     }
   ]
 }

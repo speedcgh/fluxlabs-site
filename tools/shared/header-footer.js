@@ -271,9 +271,23 @@
 
   /* ---------------------------------------------------- Recommendation card */
 
-  function otherProduct(key) {
-    var order = ['fluxbridge', 'mirror'];
-    return key === 'fluxbridge' ? 'mirror' : 'fluxbridge';
+  /* One card = one main product. Every product link carries the click source
+     (?from=<product>&ref=tools-<slug>) so the landing page can tell which
+     free tool sent the visitor. No pricing or Pro-difference copy lives on
+     free tool pages — that belongs to the hub's ?intent=pro screen only. */
+
+  function toolSlug() {
+    return (doc.body && doc.body.getAttribute('data-tool-id')) || '';
+  }
+
+  function productHref(productKey) {
+    var product = FS.PRODUCTS[productKey];
+    if (!product) return '/';
+    var url = product.url || '/';
+    var params = ['from=' + encodeURIComponent(productKey)];
+    var slug = toolSlug();
+    if (slug) params.push('ref=' + encodeURIComponent('tools-' + slug));
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + params.join('&');
   }
 
   function productNameWithBadge(key) {
@@ -285,43 +299,68 @@
   function renderRecommendation(el) {
     var primaryKey = el.getAttribute('data-product');
     if (!FS.PRODUCTS[primaryKey] || !FS.PRODUCTS[primaryKey].available) primaryKey = 'mirror';
-    var secondaryKey = otherProduct(primaryKey);
     var primary = FS.PRODUCTS[primaryKey];
-    var secondary = FS.PRODUCTS[secondaryKey];
-    var customDesc = el.getAttribute('data-rec-desc') || '';
-    var primaryActive = FS.isActive(primaryKey);
-    var secondaryActive = FS.isActive(secondaryKey);
+    var active = FS.isActive(primaryKey);
+    var variant = el.getAttribute('data-rec-variant') || '';
+    var mode = el.getAttribute('data-rec-mode') || '';
+    var kicker = el.getAttribute('data-rec-kicker') || '';
 
-    var title = productNameWithBadge(primaryKey) + ' <span class="rec-sep" aria-hidden="true">·</span> ' + productNameWithBadge(secondaryKey);
     var desc;
-    var actions = '';
-
-    if (primaryActive && secondaryActive) {
-      desc = 'You own both FluxBridge and FluxLabs Mirror — thanks for supporting FluxLabs.';
-      actions = '<button type="button" class="btn btn-ghost btn-sm js-license-open" aria-haspopup="dialog">Manage licenses</button>';
-    } else if (primaryActive) {
+    if (active) {
       desc = 'You already have ' + primary.name + ' active on this browser — thanks for supporting FluxLabs.';
-      actions = '<a class="promo-link" href="' + primary.url + '">Open ' + escapeHtml(primary.name) + ' →</a>' +
-        '<a class="btn btn-ghost btn-sm" href="' + secondary.url + '">' + escapeHtml(secondary.name) + '</a>';
+    } else if (mode === 'ok' && el.getAttribute('data-rec-ok-desc')) {
+      desc = el.getAttribute('data-rec-ok-desc');
+    } else if (mode === 'fail' && el.getAttribute('data-rec-fail-desc')) {
+      desc = el.getAttribute('data-rec-fail-desc');
     } else {
-      desc = customDesc || primary.recDesc;
-      actions = '<a class="promo-link" href="' + primary.url + '">Explore →</a>';
-      if (!secondaryActive) {
-        actions += '<a class="promo-link" href="' + secondary.url + '">' + escapeHtml(secondary.name) + '</a>';
-      }
+      desc = el.getAttribute('data-rec-desc') || primary.recDesc;
+    }
+
+    var ctaLabel = active
+      ? ('Open ' + primary.name + ' →')
+      : (el.getAttribute('data-rec-cta') || ('Try ' + primary.name + ' free →'));
+    var href = productHref(primaryKey);
+    var moreHref = '/tools/';
+    var titleHtml = productNameWithBadge(primaryKey);
+    var actionsHtml = '<a class="promo-link" href="' + escapeHtml(href) + '">' + escapeHtml(ctaLabel) + '</a>' +
+      '<a class="promo-link promo-link-more" href="' + moreHref + '">More free FluxLabs tools →</a>';
+
+    if (variant === 'quiet') {
+      /* Low-relevance pairing: a quiet single line, no forced scenario copy. */
+      el.innerHTML = '<p class="promo-quiet">' +
+          '<span class="promo-quiet-main"><strong class="promo-quiet-name">' + titleHtml + '</strong> — ' + escapeHtml(desc) + '</span>' +
+          '<span class="promo-quiet-actions">' + actionsHtml + '</span>' +
+        '</p>';
+      return;
     }
 
     el.innerHTML = '' +
       '<div class="promo-main">' +
-        '<p class="promo-title">' + title + '</p>' +
+        (kicker ? '<p class="promo-kicker">' + escapeHtml(kicker) + '</p>' : '') +
+        '<p class="promo-title">' + titleHtml + '</p>' +
         '<p class="promo-desc">' + escapeHtml(desc) + '</p>' +
       '</div>' +
-      '<div class="promo-actions">' + actions + '</div>';
+      '<div class="promo-actions">' + actionsHtml + '</div>';
   }
 
   function mountRecommendations() {
     var nodes = doc.querySelectorAll('[data-recommend]');
     for (var i = 0; i < nodes.length; i++) renderRecommendation(nodes[i]);
+  }
+
+  /* Inline, non-modal success line shown right after a file is created or
+     downloaded: the local-privacy promise + one next action. */
+  function showLocalSuccess(target, options) {
+    var el = typeof target === 'string' ? doc.getElementById(target) : target;
+    if (!el) return;
+    var opts = options || {};
+    var html = '<span class="success-local">Downloaded locally ✓ — nothing was uploaded</span>';
+    if (opts.href && opts.label) {
+      html += '<span class="success-sep" aria-hidden="true">·</span>' +
+        '<a class="success-next" href="' + escapeHtml(opts.href) + '">' + escapeHtml(opts.label) + (opts.arrow === false ? '' : ' →') + '</a>';
+    }
+    el.innerHTML = html;
+    el.hidden = false;
   }
 
   /* ----------------------------------------------------------- Bottom sheet */
@@ -569,6 +608,8 @@
     openLicenseSheetFor: openLicenseSheetFor,
     closeLicenseSheet: closeSheet,
     mountRecommendations: mountRecommendations,
+    productHref: productHref,
+    showLocalSuccess: showLocalSuccess,
     showToast: showToast,
     escapeHtml: escapeHtml,
     ICON_CHECK: ICON_CHECK

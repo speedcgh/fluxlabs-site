@@ -371,6 +371,12 @@
     renderSummary();
   }
 
+  function showSuccess() {
+    if (!global.FluxUI || typeof global.FluxUI.showLocalSuccess !== 'function') return;
+    var href = typeof global.FluxUI.productHref === 'function' ? global.FluxUI.productHref('mirror') : '/mirror/';
+    global.FluxUI.showLocalSuccess('webp-success', { href: href, label: 'Try FluxLabs Mirror free' });
+  }
+
   function removeItem(item) {
     item.removed = true;
     if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
@@ -462,6 +468,7 @@
         a.click();
         document.body.removeChild(a);
         setStatus('Downloaded ' + item.outName + ' (' + core.formatBytes(item.outBytes) + ').', 'ok');
+        showSuccess();
       }
     });
 

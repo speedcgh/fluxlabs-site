@@ -38,7 +38,7 @@
 <header id="fl-header" class="site-header"></header>
 
 <main>
-  <div class="wrap tool-page">
+  <div class="wrap tool-page tool-page-srt">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/tools/">Tools</a>
       <span class="sep" aria-hidden="true">/</span>
@@ -88,6 +88,7 @@
           <button type="button" class="btn btn-ghost" id="srt-reset" disabled>Reset</button>
         </div>
         <p class="status-line mt-12" id="srt-status" role="status" aria-live="polite"></p>
+        <p class="success-line mt-12" id="srt-success" role="status" aria-live="polite" hidden></p>
         <noscript><p class="alert mt-12">SRT Sync needs JavaScript. Your file is processed in the browser only.</p></noscript>
       </section>
 
@@ -112,9 +113,11 @@
             <p class="preview-empty" id="srt-preview-empty">Drop a .srt file to preview its cues here.</p>
           </div>
         </section>
-
-        <section class="promo-card" data-recommend data-product="mirror" data-rec-desc="Mirror your Android on PC over USB to check subtitles live — free." aria-label="Recommended FluxLabs product"></section>
       </div>
+    </div>
+
+    <div class="tool-below">
+      <section class="promo-card is-quiet" data-recommend data-product="mirror" data-rec-variant="quiet" aria-label="More from FluxLabs"></section>
     </div>
   </div>
 </main>

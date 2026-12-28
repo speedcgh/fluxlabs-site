@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>USB Tethering Check — DNS vs Internet Diagnosis in Your Browser | FluxLabs Tools</title>
+  <meta name="description" content="USB tethering not working? Run a free in-browser check that splits the problem into direct IP, DNS and internet reachability with HTTP latency and a phone + Windows checklist. No file upload.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/usb-tethering-check/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="USB Tethering Check — DNS vs internet diagnosis in your browser">
+  <meta property="og:description" content="See whether DNS or the internet connection itself is failing when USB tethering is not working — direct IP, DNS, HTTP latency and a phone + Windows checklist. No file upload.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/usb-tethering-check/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="USB Tethering Check — DNS vs internet diagnosis">
+  <meta name="twitter:description" content="Split a broken USB tethering connection into DNS vs internet vs latency in seconds — free in your browser, no file upload.">
+  <link rel="stylesheet" href="../shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "USB Tethering Check",
+    "url": "https://getfluxlabs.com/tools/usb-tethering-check/",
+    "description": "Diagnose USB tethering problems in your browser: split direct IP, DNS and internet reachability with HTTP latency and a phone + Windows checklist.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="tool" data-tool-id="usb-tethering-check" data-related-product="fluxbridge">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <div class="wrap tool-page tool-page-usb">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">USB Tethering Check</span>
+    </nav>
+
+    <div class="tool-head">
+      <h1>USB Tethering Check</h1>
+      <p class="tool-sub">USB tethering not working? In a few seconds this check splits the problem into DNS, the internet connection itself, and latency — then gives you a phone + Windows checklist to fix it.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>No file upload · runs in your browser</p>
+      <p class="privacy-note">To test your connection, this page sends a few small requests to Cloudflare's public diagnostic endpoints: <code>1.1.1.1/cdn-cgi/trace</code>, <code>cloudflare-dns.com/dns-query</code>, <code>www.cloudflare.com</code> and <code>speed.cloudflare.com/__down?bytes=0</code>. No files are uploaded and no account is needed; results stay in this browser.</p>
+    </div>
+
+    <div class="tool-layout usb-layout">
+      <section class="panel usb-main" aria-label="USB tethering check">
+        <div class="usb-run-row">
+          <button type="button" class="btn btn-primary" id="usb-run">Run check again</button>
+          <p class="status-line usb-run-meta" id="usb-run-meta" role="status" aria-live="polite">Checking your connection…</p>
+        </div>
+
+        <div class="usb-verdict" id="usb-verdict" data-outcome="checking" role="status" aria-live="polite">
+          <p class="usb-verdict-tag" id="usb-verdict-tag">Checking</p>
+          <h2 class="usb-verdict-title" id="usb-verdict-title">Running the connection checks…</h2>
+          <p class="usb-verdict-desc" id="usb-verdict-desc">Direct IP, DNS and website reachability — usually 3–8 seconds.</p>
+        </div>
+
+        <div class="usb-device" id="usb-device" aria-label="Browser connection info"></div>
+
+        <section class="usb-check-section" aria-labelledby="usb-checklist-title">
+          <div class="usb-check-head">
+            <h2 class="panel-title" id="usb-checklist-title">USB tethering checklist</h2>
+            <p class="panel-note" id="usb-checklist-count">0 of 9 done</p>
+          </div>
+          <p class="panel-note">Items marked <span class="check-first">Check first</span> match your result. Tick them off — your ticks stay in this browser.</p>
+          <ul class="check-list" id="usb-checklist"></ul>
+        </section>
+
+        <div class="usb-copy-row">
+          <button type="button" class="btn btn-ghost" id="usb-copy">Copy diagnosis</button>
+          <p class="status-line" id="usb-copy-status" role="status" aria-live="polite"></p>
+        </div>
+        <noscript><p class="alert">USB Tethering Check needs JavaScript. The checks run in your browser only — no files are uploaded.</p></noscript>
+      </section>
+
+      <div class="tool-side usb-side">
+        <section class="panel" aria-label="Connection probe results">
+          <h2 class="panel-title">Connection checks</h2>
+          <ul class="probe-list" id="usb-probes">
+            <li class="probe-row" id="usb-probe-directip" data-state="pending">
+              <span class="probe-name">Direct IP<span class="probe-host">1.1.1.1/cdn-cgi/trace</span></span>
+              <span class="probe-value" id="usb-probe-directip-value">Waiting…</span>
+            </li>
+            <li class="probe-row" id="usb-probe-dns" data-state="pending">
+              <span class="probe-name">DNS lookup<span class="probe-host">cloudflare-dns.com/dns-query</span></span>
+              <span class="probe-value" id="usb-probe-dns-value">Waiting…</span>
+            </li>
+            <li class="probe-row" id="usb-probe-internet" data-state="pending">
+              <span class="probe-name">Website request<span class="probe-host">www.cloudflare.com</span></span>
+              <span class="probe-value" id="usb-probe-internet-value">Waiting…</span>
+            </li>
+            <li class="probe-row" id="usb-probe-latency" data-state="pending">
+              <span class="probe-name">HTTP round-trip<span class="probe-host">speed.cloudflare.com/__down?bytes=0</span></span>
+              <span class="probe-value" id="usb-probe-latency-value">Waiting…</span>
+            </li>
+          </ul>
+          <p class="panel-note mt-12">This is an HTTP check, not an ICMP ping. A browser cannot see Windows network adapters, Android toggles or raw packets — use the checklist for those.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="tool-below">
+      <section class="promo-card usb-promo" id="usb-promo" data-recommend data-product="fluxbridge" data-rec-ok-desc="All clear? Put your whole Windows PC on your phone's connection with one button — FluxBridge, one USB cable, automatic rollback. Free to try." data-rec-fail-desc="Still stuck? FluxBridge sets up a full-system USB bridge with one button and automatic rollback — free to try." data-rec-cta="Try FluxBridge free →" aria-label="Recommended FluxLabs product"></section>
+
+      <section class="panel more-tools" aria-labelledby="more-tools-title">
+        <div class="more-tools-head">
+          <h2 class="panel-title" id="more-tools-title">More free FluxLabs tools</h2>
+          <a class="promo-link" href="/tools/">All free FluxLabs tools →</a>
+        </div>
+        <ul class="more-tools-list">
+          <li><a href="/tools/srt-sync/"><strong>SRT Sync</strong> — shift .srt subtitle timing locally</a></li>
+          <li><a href="/tools/webp-compress/"><strong>WebP Compress</strong> — batch compress PNG, JPG and WebP images</a></li>
+          <li><a href="/tools/pdf-merge/"><strong>PDF Merge</strong> — merge, reorder and extract PDF pages</a></li>
+          <li><a href="/tools/qr/"><strong>QR Generator</strong> — create QR codes as PNG or SVG</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="../shared/flux-state.js" defer></script>
+<script src="../shared/header-footer.js" defer></script>
+<script src="../shared/network-probe.js" defer></script>
+<script src="usb-tethering-check.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

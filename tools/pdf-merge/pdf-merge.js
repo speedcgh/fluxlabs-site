@@ -345,6 +345,8 @@
     mergeBtn.textContent = 'Merging…';
     updateControls();
     clearResult();
+    var successEl = $('pdf-success');
+    if (successEl) successEl.hidden = true;
 
     var out;
     var totalPages = 0;
@@ -381,6 +383,9 @@
       };
       showResult(true);
       setStatus('Merged ' + ready.length + (ready.length === 1 ? ' file' : ' files') + ' into ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' — ' + result.name + '.', 'ok');
+      if (global.FluxUI && typeof global.FluxUI.showLocalSuccess === 'function') {
+        global.FluxUI.showLocalSuccess('pdf-success', { href: '/tools/', label: 'More free FluxLabs tools' });
+      }
     }).catch(function (err) {
       var msg = (err && err.message) ? err.message : 'unknown error';
       setStatus('Could not merge: ' + msg, 'error');
