@@ -21,8 +21,12 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
 
 ## Shared files
 
-- `shared/tools.css` — design tokens (light/dark via `prefers-color-scheme`), header/footer,
-  cards, drop zones, bottom sheet, 4–8px radii, ≥44px touch targets, safe-area padding.
+- `shared/tools.css` — design tokens (**default = light** bright palette; dark mode is opt-in
+  via `html[data-theme="dark"]`, `docs/fluxlabs-color-palette-benchmark-2026-12-28.md`),
+  header/footer, cards, drop zones, bottom sheet, 4–8px radii, ≥44px touch targets, safe-area padding.
+- `shared/theme.js` — loaded in `<head>`: applies the saved theme (`localStorage.fluxlabs_theme`)
+  before first paint; exposes `FluxTheme.toggle()`. The header theme button lives in
+  `header-footer.js` (`.js-theme-toggle`).
 - `shared/flux-state.js` — `localStorage` state: `fluxlabs_recent_tools`, `fluxlabs_tool_counts`,
   `fluxlabs_favorite_tools`, `fluxlabs_entitlements`. Handles Creem public license validation
   (`POST https://api.creem.io/v1/client/licenses/validate`, key only, no API key) and maps live
@@ -43,6 +47,9 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
 
 ## Rules
 
+- Every tool page `<head>` carries `<meta name="color-scheme" content="light">`,
+  a single `<meta name="theme-color" content="#f8fafc">`, and `<script src="../shared/theme.js"></script>`
+  right after the stylesheet (hub: `shared/theme.js`).
 - No inline `<script>` / `<style>` / `onclick` / `style=""` — all handlers live in the JS files
   so pages stay compatible with a strict `script-src 'self'; style-src 'self'` CSP.
 - No external fonts or CDN requests (only the site-wide Cloudflare Web Analytics beacon).

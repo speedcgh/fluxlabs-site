@@ -39,7 +39,7 @@
       name: 'FluxBridge',
       url: '/',
       recTitle: 'FluxBridge',
-      recDesc: "Share your phone's internet with your PC over one USB cable — free to try.",
+      recDesc: "Share your phone's internet with your PC over USB — free to try.",
       productIds: ['prod_29dGk7mtOGbMMFWZSmTxFZ', 'prod_5OAM3ITEUefk5zYvTBhrwA'],
       available: true
     },

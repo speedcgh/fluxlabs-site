@@ -21,6 +21,8 @@
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   var ICON_WARN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
+  var ICON_SUN = '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var ICON_MOON = '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 1010.5 10.5z"/></svg>';
 
   var headerEl, footerEl, sheet, backdrop, sheetMessage, sheetList, sheetStatus, sheetForm, sheetInput, sheetSubmit, sheetKeydownHandler;
   var sheetOpen = false;
@@ -92,6 +94,7 @@
           '<a class="nav-link" href="/">FluxBridge</a>' +
           '<a class="nav-link" href="/mirror/">Mirror</a>' +
           '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span><span class="license-label js-license-label">License</span></button>' +
+          '<button type="button" class="icon-btn theme-toggle js-theme-toggle" id="fl-theme-toggle" aria-label="Switch to dark theme" title="Dark theme">' + ICON_SUN + ICON_MOON + '</button>' +
           '<a class="nav-cta" href="/#download">Download</a>' +
         '</nav>' +
         '<button type="button" class="menu-toggle" id="fl-menu-toggle" aria-expanded="false" aria-controls="fl-mobile-menu" aria-label="Open menu">' + ICON_MENU + '</button>' +
@@ -101,6 +104,7 @@
         '<a href="/">FluxBridge</a>' +
         '<a href="/mirror/">Mirror</a>' +
         '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-label js-license-label">License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
+        '<button type="button" class="js-theme-toggle" id="fl-theme-toggle-mobile"><span class="js-theme-label">Dark theme</span>' + ICON_SUN + ICON_MOON + '</button>' +
         '<a class="mm-cta" href="/#download">Download</a>' +
       '</nav>';
   }
@@ -574,6 +578,34 @@
     });
   }
 
+  /* ------------------------------------------------------------ Theme toggle */
+
+  function syncThemeControls() {
+    var theme = (global.FluxTheme && global.FluxTheme.get) ? global.FluxTheme.get() : 'light';
+    var dark = theme === 'dark';
+    var btns = doc.querySelectorAll('.js-theme-toggle');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var label = b.querySelector('.js-theme-label');
+      if (label) label.textContent = dark ? 'Light theme' : 'Dark theme';
+      b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      b.setAttribute('title', dark ? 'Light theme' : 'Dark theme');
+      b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    }
+  }
+
+  function bindTheme() {
+    doc.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.js-theme-toggle') : null;
+      if (!btn) return;
+      e.preventDefault();
+      if (global.FluxTheme) global.FluxTheme.toggle();
+      syncThemeControls();
+    });
+    doc.addEventListener('fluxlabs:themechange', syncThemeControls);
+    syncThemeControls();
+  }
+
   function bindLicenseTriggers() {
     doc.addEventListener('click', function (e) {
       var target = e.target && e.target.closest ? e.target : null;
@@ -604,6 +636,7 @@
     }
     bindSheet();
     bindMenu();
+    bindTheme();
     bindLicenseTriggers();
     updateHeaderState();
     mountRecommendations();

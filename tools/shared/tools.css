@@ -2,14 +2,18 @@
    FluxLabs Tools — shared styles (tools/shared/tools.css)
    Design tokens from downloads/fluxlabs-tools-design/DESIGN_TOKENS.md
    UI standard: docs/ui-ux-standard.md (>=44px targets, 4–8px radii, safe-area,
-   native dark mode via prefers-color-scheme, bottom-sheet light dismiss).
+   bottom-sheet light dismiss).
+   2026-12-28 bright palette (docs/fluxlabs-color-palette-benchmark-2026-12-28.md):
+   DEFAULT = light (bright white/off-white canvas for every visitor, regardless
+   of the OS colour scheme). Dark mode is an explicit opt-in via the header
+   theme toggle (html[data-theme="dark"], saved in localStorage).
    No external fonts or scripts. No inline styles.
    ========================================================================== */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Light tokens — actual getfluxlabs.com palette */
+  /* Light tokens — default bright palette */
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
@@ -41,16 +45,20 @@
   --drop-bg: #f8fafc;
   --sheet-backdrop: rgba(15, 23, 42, 0.45);
   --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-sheet: 0 -12px 40px rgba(15, 23, 42, 0.22);
 
-  /* Active (Pro) vs FREE state tokens — docs/fluxlabs-hub-redesign-research-2026-12-28.md §4.2 */
+  /* Active (Pro) vs FREE state tokens — bright soft-green PRO chip vs neutral FREE */
   --state-active-surface: #f0fdf4;
   --state-active-line: #15803d;
   --state-active-bar: #15803d;
   --state-active-ink: #166534;
   --state-active-muted: #475569;
-  --state-active-badge-bg: #166534;
-  --state-active-badge-ink: #ffffff;
+  --state-active-badge-bg: #dcfce7;
+  --state-active-badge-ink: #166534;
+  --state-active-badge-line: #16a34a;
+  --state-active-tick-bg: #15803d;
+  --state-active-tick-ink: #ffffff;
   --state-active-tile-bg: #dcfce7;
   --state-active-tile-ink: #166534;
   --state-free-surface: #ffffff;
@@ -69,56 +77,61 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1220;
-    --surface: #111c2e;
-    --surface-2: #16233a;
-    --ink: #f8fafc;
-    --muted: #94a3b8;
-    --soft: #8294ac;
-    --line: #1e293b;
-    --line-strong: #334155;
-    --accent: #3b82f6;
-    --accent-dark: #60a5fa;
-    /* Filled buttons: white text on #2563eb keeps WCAG AA (5.17:1) in dark mode */
-    --accent-solid: #2563eb;
-    --accent-solid-hover: #1d4ed8;
-    --accent-soft: rgba(37, 99, 235, 0.18);
-    --accent-line: #1e40af;
-    --accent-ink: #93c5fd;
-    --green: #4ade80;
-    --green-soft: rgba(22, 163, 74, 0.16);
-    --green-line: #166534;
-    --green-ink: #86efac;
-    --amber-soft: rgba(250, 204, 21, 0.12);
-    --amber-line: #854d0e;
-    --amber-ink: #fde68a;
-    --danger: #f87171;
-    --danger-soft: rgba(220, 38, 38, 0.14);
-    --danger-line: #7f1d1d;
-    --header-bg: rgba(11, 18, 32, 0.92);
-    --drop-bg: #0e1728;
-    --sheet-backdrop: rgba(2, 6, 15, 0.66);
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    --shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.55);
+/* Dark mode is opt-in (manual toggle) — a lifted slate palette instead of
+   the old near-black navy, so dark mode feels calm and readable too. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #273549;
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+  --soft: #94a3b8;
+  --line: #334155;
+  --line-strong: #475569;
+  --accent: #60a5fa;
+  --accent-dark: #93c5fd;
+  /* Filled buttons: white text on #2563eb keeps WCAG AA (5.17:1) in dark mode */
+  --accent-solid: #2563eb;
+  --accent-solid-hover: #1d4ed8;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-line: #3b82f6;
+  --accent-ink: #93c5fd;
+  --green: #4ade80;
+  --green-soft: rgba(22, 163, 74, 0.16);
+  --green-line: #166534;
+  --green-ink: #86efac;
+  --amber-soft: rgba(250, 204, 21, 0.12);
+  --amber-line: #854d0e;
+  --amber-ink: #fde68a;
+  --danger: #f87171;
+  --danger-soft: rgba(220, 38, 38, 0.14);
+  --danger-line: #7f1d1d;
+  --header-bg: rgba(15, 23, 42, 0.92);
+  --drop-bg: #172033;
+  --sheet-backdrop: rgba(2, 6, 15, 0.66);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.55);
 
-    /* Active (Pro) vs FREE state tokens — dark mode */
-    --state-active-surface: #122a32;
-    --state-active-line: #22c55e;
-    --state-active-bar: #4ade80;
-    --state-active-ink: #86efac;
-    --state-active-muted: #94a3b8;
-    --state-active-badge-bg: #4ade80;
-    --state-active-badge-ink: #052e16;
-    --state-active-tile-bg: #14532d;
-    --state-active-tile-ink: #bbf7d0;
-    --state-free-surface: #111c2e;
-    --state-free-line: #334155;
-    --state-free-badge-bg: #16233a;
-    --state-free-badge-line: #334155;
-    --state-free-badge-ink: #f8fafc;
-  }
+  /* Active (Pro) vs FREE state tokens — dark slate mode */
+  --state-active-surface: #17352f;
+  --state-active-line: #22c55e;
+  --state-active-bar: #4ade80;
+  --state-active-ink: #86efac;
+  --state-active-muted: #cbd5e1;
+  --state-active-badge-bg: #4ade80;
+  --state-active-badge-ink: #052e16;
+  --state-active-badge-line: #4ade80;
+  --state-active-tick-bg: #4ade80;
+  --state-active-tick-ink: #052e16;
+  --state-active-tile-bg: #14532d;
+  --state-active-tile-ink: #bbf7d0;
+  --state-free-surface: #1e293b;
+  --state-free-line: #475569;
+  --state-free-badge-bg: #334155;
+  --state-free-badge-line: #475569;
+  --state-free-badge-ink: #f8fafc;
 }
 
 *,
@@ -308,6 +321,21 @@ code, .mono { font-family: var(--mono); }
 }
 .menu-toggle svg { width: 22px; height: 22px; }
 
+/* Manual theme toggle (default = light; dark mode is opt-in) */
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  margin-left: 2px;
+}
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+.mobile-menu .js-theme-toggle svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.mobile-menu .js-theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .mobile-menu .js-theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .mobile-menu .js-theme-toggle .icon-moon { display: none; }
+
 .mobile-menu {
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -395,17 +423,15 @@ code, .mono { font-family: var(--mono); }
   color: var(--hero-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  .hero {
-    --hero-ink: #f8fafc;
-    --hero-lead: #cbd5e1;
-    --hero-eyebrow: #93c5fd;
-    background-color: #0f172a;
-    background-image:
-      radial-gradient(620px 300px at 88% -20%, rgba(37, 99, 235, 0.38), transparent 70%),
-      radial-gradient(520px 260px at 100% 12%, rgba(56, 189, 248, 0.22), transparent 72%);
-    border-bottom-color: #1e293b;
-  }
+:root[data-theme="dark"] .hero {
+  --hero-ink: #f8fafc;
+  --hero-lead: #cbd5e1;
+  --hero-eyebrow: #93c5fd;
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(620px 300px at 88% -20%, rgba(37, 99, 235, 0.38), transparent 70%),
+    radial-gradient(520px 260px at 100% 12%, rgba(56, 189, 248, 0.22), transparent 72%);
+  border-bottom-color: #334155;
 }
 
 .hero .wrap { position: relative; }
@@ -470,7 +496,7 @@ code, .mono { font-family: var(--mono); }
 .badge svg { width: 13px; height: 13px; flex: 0 0 auto; }
 
 .badge-active {
-  border-color: var(--state-active-badge-bg);
+  border-color: var(--state-active-badge-line);
   background: var(--state-active-badge-bg);
   color: var(--state-active-badge-ink);
   font-weight: 800;
@@ -556,6 +582,7 @@ code, .mono { font-family: var(--mono); }
 }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
 .icon-btn svg { width: 18px; height: 18px; }
+.icon-btn.theme-toggle svg { width: 19px; height: 19px; }
 
 .link-btn {
   display: inline-flex;
@@ -1014,6 +1041,7 @@ body.track-a .hub-subrow[hidden] { display: none; }
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .tool-card:hover {
@@ -1374,8 +1402,8 @@ body.intent-pro .pro-section { padding: 14px 0 2px; }
   height: 18px;
   border-radius: 50%;
   border: 2px solid var(--state-active-surface);
-  background: var(--state-active-badge-bg);
-  color: var(--state-active-badge-ink);
+  background: var(--state-active-tick-bg);
+  color: var(--state-active-tick-ink);
 }
 .tile-check svg { width: 10px; height: 10px; }
 .product-head-text { min-width: 0; flex: 1 1 auto; }
@@ -2973,6 +3001,7 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--ink);
+  box-shadow: var(--shadow-card);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .fl-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
@@ -3045,7 +3074,7 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   color: var(--state-free-badge-ink);
 }
 .hub-state-badge[data-status="active"] {
-  border-color: var(--state-active-badge-bg);
+  border-color: var(--state-active-badge-line);
   background: var(--state-active-badge-bg);
   color: var(--state-active-badge-ink);
 }
