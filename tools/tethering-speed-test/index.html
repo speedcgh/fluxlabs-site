@@ -47,10 +47,23 @@
 
     <div class="tool-head">
       <h1>USB vs Wi-Fi Tethering Speed Test</h1>
-      <p class="tool-sub">Run the same speed test once over your phone's Wi-Fi hotspot and once over USB tethering (or FluxBridge), save both results, and see which connection is faster and steadier — right in your browser.</p>
+      <p class="tool-sub">Run the same test on your Wi-Fi hotspot and on USB tethering, then compare.</p>
       <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>No file upload · runs in your browser</p>
-      <p class="privacy-note">To measure your connection, this page sends 10 tiny requests to <code>speed.cloudflare.com/__down?bytes=0</code> (latency) and downloads one test file from <code>speed.cloudflare.com/__down?bytes=5242880</code> (5 MB by default). Upload is not tested — nothing is uploaded from your device. No account is needed; saved results stay in this browser.</p>
-    </div>
+      <details class="how-it-works">
+        <summary>How it works</summary>
+        <div class="how-it-works-body">
+          <p class="privacy-note">To measure your connection, this page sends 10 tiny requests to <code>speed.cloudflare.com/__down?bytes=0</code> (latency) and downloads one test file from <code>speed.cloudflare.com/__down?bytes=5242880</code> (5 MB by default). Upload is not tested — nothing is uploaded from your device. No account is needed; saved results stay in this browser.</p>
+          <ul class="tst-how-list">
+            <li><strong>Ping &amp; jitter</strong> — 10 tiny requests to <code>speed.cloudflare.com/__down?bytes=0</code>. Jitter is the average change between consecutive samples.</li>
+            <li><strong>Download</strong> — one streamed download from <code>speed.cloudflare.com/__down?bytes=…</code> (5 MB by default), timed with <code>performance.now()</code>. You can cancel at any time.</li>
+            <li><strong>Upload is not tested</strong> — skipped to save mobile data.</li>
+            <li><strong>HTTP to Cloudflare edge</strong> — not an ICMP ping and no UDP packet-loss test.</li>
+          </ul>
+          <h3>Browser connection info</h3>
+          <div class="usb-device" id="tst-device"></div>
+          <p class="panel-note">Read from <code>navigator.connection</code> when your browser exposes it — a rough estimate, not a measurement. Hidden on browsers that do not provide it.</p>
+        </div>
+      </details>    </div>
 
     <div class="tool-layout tst-layout">
       <div class="tst-stack">
@@ -138,42 +151,66 @@
         </section>
       </div>
 
-      <div class="tool-side tst-side">
-        <section class="panel" aria-label="Browser connection info">
-          <h2 class="panel-title">Browser connection info</h2>
-          <div class="usb-device" id="tst-device"></div>
-          <p class="panel-note mt-8">Read from <code>navigator.connection</code> when your browser exposes it — a rough estimate, not a measurement. Hidden on browsers that do not provide it.</p>
-        </section>
+    </div>
 
-        <section class="panel" aria-label="How this test measures speed">
-          <h2 class="panel-title">How this test measures</h2>
-          <ul class="tst-how-list">
-            <li><strong>Ping &amp; jitter</strong> — 10 tiny requests to <code>speed.cloudflare.com/__down?bytes=0</code>. Jitter is the average change between consecutive samples.</li>
-            <li><strong>Download</strong> — one streamed download from <code>speed.cloudflare.com/__down?bytes=…</code> (5 MB by default), timed with <code>performance.now()</code>. You can cancel at any time.</li>
-            <li><strong>Upload is not tested</strong> — skipped to save mobile data.</li>
-            <li><strong>HTTP to Cloudflare edge</strong> — not an ICMP ping and no UDP packet-loss test.</li>
-          </ul>
-        </section>
+    <section class="fl-more" aria-labelledby="fl-more-title">
+      <div class="fl-more-head">
+        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/">All free tools →</a>
       </div>
-    </div>
-
-    <div class="tool-below">
-      <section class="promo-card tst-promo" id="tst-promo" data-recommend data-product="fluxbridge" data-rec-desc="USB faster? Keep it — FluxBridge routes your whole Windows PC through your phone over one USB cable. Free to try." data-rec-ok-desc="USB faster? Keep it — FluxBridge routes your whole Windows PC through your phone over one USB cable. Free to try." data-rec-fail-desc="Wi-Fi won this run? FluxBridge still puts your whole Windows PC on your phone's connection over one USB cable — free to try." data-rec-cta="Try FluxBridge free →" aria-label="Recommended FluxLabs product"></section>
-
-      <section class="panel more-tools" aria-labelledby="more-tools-title">
-        <div class="more-tools-head">
-          <h2 class="panel-title" id="more-tools-title">More free FluxLabs tools</h2>
-          <a class="promo-link" href="/tools/">All free FluxLabs tools →</a>
-        </div>
-        <ul class="more-tools-list">
-          <li><a href="/tools/usb-tethering-check/"><strong>USB Tethering Check</strong><span>Diagnose DNS vs internet when tethering fails</span></a></li>
-          <li><a href="/tools/srt-sync/"><strong>SRT Sync</strong><span>Shift .srt subtitle timing locally</span></a></li>
-          <li><a href="/tools/webp-compress/"><strong>WebP Compress</strong><span>Batch compress PNG, JPG and WebP images</span></a></li>
-          <li><a href="/tools/pdf-merge/"><strong>PDF Merge</strong><span>Merge, reorder and extract PDF pages</span></a></li>
-          <li><a href="/tools/qr/"><strong>QR Generator</strong><span>Create QR codes as PNG or SVG</span></a></li>
-        </ul>
-      </section>
-    </div>
+      <div class="fl-more-grid">
+        <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-cta="Try FluxBridge free →" id="tst-promo" data-rec-desc="USB faster? Keep it — FluxBridge routes your whole Windows PC through your phone over one USB cable. Free to try." data-rec-ok-desc="USB faster? Keep it — FluxBridge routes your whole Windows PC through your phone over one USB cable. Free to try." data-rec-fail-desc="Wi-Fi won this run? FluxBridge still puts your whole Windows PC on your phone's connection over one USB cable — free to try."></article>
+        <article class="fl-card is-product" data-recommend data-product="mirror" data-rec-variant="unified" data-rec-desc="Mirror your Android phone or Android TV on your PC over USB." data-rec-cta="Try FluxLabs Mirror free →"></article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
+            <p class="fl-card-desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
+            <p class="fl-card-desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
+            <p class="fl-card-desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
+            <p class="fl-card-desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
+            <p class="fl-card-desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 </main>
 

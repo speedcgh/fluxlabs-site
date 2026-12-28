@@ -1,21 +1,27 @@
 /* ==========================================================================
    FluxLabs Tools — hub page logic (tools/hub.js)
+   Simple UI (2026-12-28, docs/fluxlabs-simple-ui-benchmark-2026-12-28.md):
+   hero -> search -> folded category filter (<details>) -> card grid -> products.
    Reads the single registry tools/tools.json and renders:
-   - category chips (wrap, multi-select), live search, auto-fill tool grid
+   - category chips (wrap, multi-select, inside <details id="chip-details">,
+     auto-opened when a filter is active), live search, auto-fill tool grid
    - "Recently used" strip + pinned favorites (FluxState)
-   - context bar (#from-banner): a quiet 48px bar (no event banner) when the
-     visitor arrives with ?from=fluxbridge|mirror
-   - product panel (#pro-panel inside #pro-section):
-       ?intent=pro  -> single-product upgrade panel (FREE vs PRO 2-box compare
-                       + Yearly primary / Monthly secondary / Activate key link)
-                       or, when the product is already active on this browser,
-                       an ACTIVE panel (Manage license / Open <product>, no
-                       price buttons). Mobile (<=760px) gets a sticky price CTA.
+   - context bar (#from-banner): a quiet 48px bar when the visitor arrives
+     with ?from=fluxbridge|mirror (hidden on the ?intent=pro purchase screen)
+   - payment panel (#pro-panel inside #pro-section):
+       ?intent=pro  -> single-product upgrade panel: H1 + one-line lead, a flat
+                       two-column compare (what changes | your plan) and the
+                       three actions: Yearly / Monthly / Activate key.
+                       When the product is already active: ACTIVE panel
+                       (Manage license / Open <product>, no price buttons).
+                       Mobile (<=760px) gets a sticky price CTA.
        ?from= only  -> compact product strip (Upgrade to Pro -> / Manage license)
        neither      -> hidden (new visitors see the free tools first)
-   - apps block (#apps-block): "Other FluxLabs app" row for product-aware
-     visitors, or the "FLUXLABS APPS · FREE TO TRY" block below the tools for
-     new visitors.
+   - "Also from FluxLabs" lineup (#pro-also, ?intent=pro only): both products
+     right under the panel -> then the free tools list
+   - apps block (#apps-block): "FLUXLABS APPS · FREE TO TRY" rows with a
+     neutral FREE badge or a solid green ✓ PRO badge (or the track A "Other
+     FluxLabs app" row when arriving with ?from= without intent)
    URL context (from, intent) is preserved whenever search / category filters
    are written to the URL, and carried into internal tool links.
    ========================================================================== */
@@ -55,7 +61,7 @@
       pageLabel: 'FluxBridge page →',
       openLabel: 'Open FluxBridge →',
       upgradeTitle: 'Upgrade FluxBridge to Pro',
-      upgradeLead: 'Stop refilling every 30 minutes. Unlimited connection time, no ads — $29.99/year or $4.99/month.',
+      upgradeLead: 'Stop refilling every 30 minutes. Unlimited connection time, no ads.',
       desc: "Share your phone's internet with your PC over one USB cable.",
       devices: 'Up to 2 devices',
       freePlanTitle: 'Your plan · FREE',
@@ -82,7 +88,7 @@
       pageLabel: 'FluxLabs Mirror page →',
       openLabel: 'Open FluxLabs Mirror →',
       upgradeTitle: 'Upgrade FluxLabs Mirror to Pro',
-      upgradeLead: 'Stop refilling every 30 minutes. 1440p, 60–120 fps, no sponsor card — $29.99/year or $4.99/month.',
+      upgradeLead: 'Stop refilling every 30 minutes. 1440p, 60–120 fps, no sponsor card.',
       desc: 'Mirror your Android phone or TV on your PC over USB.',
       devices: 'Up to 2 PCs',
       freePlanTitle: 'Your plan · FREE',
@@ -133,7 +139,8 @@
   var loadFailed = false;
 
   var gridEl, countEl, chipsEl, recentEl, searchEl, searchClearEl, emptyEl, emptyTextEl, clearFiltersEl, filterNoteEl, subrowEl;
-  var fromBannerEl, proSectionEl, proPanelEl, appsEl, stickyEl;
+  var fromBannerEl, proSectionEl, proPanelEl, alsoEl, appsEl, stickyEl;
+  var chipDetailsEl = null, chipSummaryEl = null;
   var mobileMq = null;
 
   function esc(value) {
@@ -436,34 +443,28 @@
     var proItems = info.proBenefits.map(function (t) {
       return '<li>' + CHECK_ICON + '<span>' + esc(t) + '</span></li>';
     }).join('');
+    /* Simple upgrade panel: H1 + one-line lead, a flat two-column compare
+       (what changes | your plan), then the three payment actions. */
     return '<article class="product-card product-panel is-free" data-product="' + esc(key) + '" aria-label="' + esc(info.name) + ' — Free plan">' +
-      '<div class="panel-grid">' +
-        '<div class="panel-col panel-col-free">' +
-          '<div class="product-head">' +
-            '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
-            '<div class="product-head-text">' +
-              '<div class="product-title-row">' +
-                '<h2 class="product-name">' + esc(info.name) + '</h2>' +
-                '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
-              '</div>' +
-              '<p class="product-desc">' + esc(info.desc) + '</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="upgrade-intro">' +
+      '<div class="product-head">' +
+        '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
+        '<div class="product-head-text">' +
+          '<div class="product-title-row">' +
             '<h1 class="upgrade-title" id="pro-title" tabindex="-1">' + esc(info.upgradeTitle) + '</h1>' +
-            '<p class="upgrade-lead">' + esc(info.upgradeLead) + '</p>' +
+            '<div class="product-badges">' + statusBadgeFor(key) + '</div>' +
           '</div>' +
-          '<section class="plan-box plan-box-free" aria-label="' + esc(info.freePlanTitle) + '">' +
-            '<h3 class="plan-box-title">' + esc(info.freePlanTitle) + '</h3>' +
-            '<ul class="plan-list plan-list-free">' + freeItems + '</ul>' +
-          '</section>' +
+          '<p class="upgrade-lead">' + esc(info.upgradeLead) + '</p>' +
         '</div>' +
-        '<div class="panel-col panel-col-pro">' +
-          '<section class="plan-box plan-box-pro" aria-label="' + esc(info.proTitle) + '">' +
-            '<h3 class="plan-box-title">' + esc(info.proTitle) + '</h3>' +
-            '<ul class="plan-list plan-list-check">' + proItems + '</ul>' +
-          '</section>' +
-        '</div>' +
+      '</div>' +
+      '<div class="panel-grid">' +
+        '<section class="plan-box plan-box-pro" aria-label="' + esc(info.proTitle) + '">' +
+          '<h2 class="plan-box-title">' + esc(info.proTitle) + '</h2>' +
+          '<ul class="plan-list plan-list-check">' + proItems + '</ul>' +
+        '</section>' +
+        '<section class="plan-box plan-box-free" aria-label="' + esc(info.freePlanTitle) + '">' +
+          '<h2 class="plan-box-title">' + esc(info.freePlanTitle) + '</h2>' +
+          '<ul class="plan-list plan-list-free">' + freeItems + '</ul>' +
+        '</section>' +
       '</div>' +
       '<div class="product-cta product-cta-upgrade">' +
         '<div class="plan-actions">' + planLinksHtml(key, 'panel') + '</div>' +
@@ -536,6 +537,7 @@
     if (track === 'B') {
       proSectionEl.hidden = true;
       proPanelEl.innerHTML = '';
+      if (alsoEl) { alsoEl.hidden = true; alsoEl.innerHTML = ''; }
       renderStickyCta('');
       return;
     }
@@ -544,6 +546,7 @@
     if (!info) {
       proSectionEl.hidden = true;
       proPanelEl.innerHTML = '';
+      if (alsoEl) { alsoEl.hidden = true; alsoEl.innerHTML = ''; }
       renderStickyCta('');
       return;
     }
@@ -551,13 +554,31 @@
     proSectionEl.hidden = false;
     if (track === 'A-from') {
       proPanelEl.innerHTML = productStripHtml(key, info, active);
+      if (alsoEl) { alsoEl.hidden = true; alsoEl.innerHTML = ''; }
     } else {
       proPanelEl.innerHTML = active ? activePanelHtml(key, info) : upgradePanelHtml(key, info);
+      if (alsoEl) {
+        alsoEl.innerHTML = alsoBlockHtml(key);
+        alsoEl.hidden = false;
+      }
     }
     renderStickyCta((track === 'A-pro' && !active && isMobileView()) ? key : '');
   }
 
   /* ------------------------------------------------------------ apps block */
+
+  /* Hub state badge: solid green ✓ PRO vs neutral FREE. The biggest visual
+     contrast on the hub (docs/fluxlabs-hub-launcher-spec.md §15-3). */
+  function hubStateBadgeHtml(key) {
+    if (FS.isActive(key)) {
+      return '<span class="badge badge-active hub-state-badge" data-status="active">' + CHECK_ICON + 'PRO</span>';
+    }
+    var entry = FS.getEntitlement(key);
+    if (entry && entry.status === 'invalid') {
+      return '<span class="badge badge-warn hub-state-badge" data-status="recheck">' + WARN_ICON + 'RECHECK</span>';
+    }
+    return '<span class="badge badge-free hub-state-badge" data-status="free">FREE</span>';
+  }
 
   function appRowHtml(key, opts) {
     var info = FROM_INFO[key];
@@ -566,29 +587,41 @@
     var actions;
     if (active) {
       actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
-        '<a class="promo-link" href="' + esc(opts.activeHref || info.pageHref) + '">' + esc(info.openLabel) + '</a>';
+        '<a class="promo-link" href="' + esc(opts.activeHref || withContext(info.pageHref)) + '">' + esc(info.openLabel) + '</a>';
     } else if (opts.mode === 'track-b') {
       actions = '<a class="btn btn-ghost btn-sm" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">See Pro →</a>';
     } else {
-      actions = '<a class="btn btn-ghost btn-sm" href="' + esc(withContext(info.pageHref)) + '" data-view="' + esc(key) + '">View ' + esc(info.name) + ' →</a>';
+      actions = '<a class="btn btn-ghost btn-sm" href="' + esc(opts.viewHref || withContext(info.pageHref)) + '" data-view="' + esc(key) + '">View ' + esc(info.name) + ' →</a>';
     }
-    var meta = active
-      ? statusBadgeFor(key)
-      : '<p class="app-row-meta">' + (opts.meta || 'Free 30-min · Pro $4.99') + '</p>';
-    return '<div class="app-row' + (active ? ' is-active' : '') + '" data-app="' + esc(key) + '">' +
+    var meta = (!active && opts.meta) ? '<p class="app-row-meta">' + esc(opts.meta) + '</p>' : '';
+    return '<div class="app-row' + (active ? ' is-active' : ' is-free') + '" data-app="' + esc(key) + '" data-status="' + (active ? 'active' : 'free') + '">' +
       '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + (active ? '<span class="tile-check">' + CHECK_ICON + '</span>' : '') + '</span>' +
       '<div class="app-row-main">' +
-        '<div class="app-row-title-row"><' + headingTag + ' class="app-row-name">' + esc(info.name) + '</' + headingTag + '></div>' +
-        '<p class="app-row-desc">' + esc(info.desc) + '</p>' +
+        '<div class="app-row-title-row"><' + headingTag + ' class="app-row-name">' + esc(info.name) + '</' + headingTag + '>' + hubStateBadgeHtml(key) + '</div>' +
+        '<p class="app-row-desc">' + esc(info.desc) + '</p>' + meta +
       '</div>' +
-      meta +
       '<div class="app-row-actions">' + actions + '</div>' +
     '</div>';
+  }
+
+  function alsoBlockHtml(key) {
+    var other = otherKey(key);
+    return '<section class="apps-block also-block" aria-labelledby="also-title">' +
+      '<p class="apps-eyebrow" id="also-title">Also from FluxLabs</p>' +
+      appRowHtml(key, { mode: 'lineup', headingTag: 'h2' }) +
+      appRowHtml(other, { mode: 'lineup', headingTag: 'h2' }) +
+    '</section>';
   }
 
   function renderAppsBlock() {
     if (!appsEl) return;
     var track = trackName();
+    if (track === 'A-pro') {
+      /* ?intent=pro shows the "Also from FluxLabs" lineup right under the
+         panel, so the below-tools apps slot stays empty. */
+      appsEl.innerHTML = '';
+      return;
+    }
     if (track === 'B') {
       appsEl.innerHTML = '<section class="apps-block" aria-labelledby="apps-title">' +
         '<div class="apps-head"><h2 class="apps-eyebrow" id="apps-title">FLUXLABS APPS · FREE TO TRY</h2></div>' +
@@ -614,7 +647,9 @@
   function renderContextBar() {
     if (!fromBannerEl) return;
     var info = activeFrom();
-    if (!info) {
+    /* ?intent=pro: the upgrade panel + "Also from FluxLabs" lineup speak for
+       themselves — no context bar copy or badge clutter on the purchase screen. */
+    if (!info || intent === 'pro') {
       fromBannerEl.hidden = true;
       fromBannerEl.innerHTML = '';
       return;
@@ -679,6 +714,15 @@
     if (!registry) return;
     var list = filteredTools();
     renderChips();
+    var catsNow = selectedCats();
+    if (chipDetailsEl) {
+      if (catsNow.length) chipDetailsEl.open = true;
+      if (chipSummaryEl) {
+        chipSummaryEl.textContent = catsNow.length
+          ? ('Category: ' + catsNow.map(function (c) { return catLabelById[c]; }).join(' + '))
+          : 'Filter by category';
+      }
+    }
     renderGrid();
     renderCount((registry.tools || []).length, list.length);
     renderRecent();
@@ -832,8 +876,11 @@
     fromBannerEl = doc.getElementById('from-banner');
     proSectionEl = doc.getElementById('pro-section');
     proPanelEl = doc.getElementById('pro-panel');
+    alsoEl = doc.getElementById('pro-also');
     appsEl = doc.getElementById('apps-block');
     stickyEl = doc.getElementById('pro-sticky');
+    chipDetailsEl = doc.getElementById('chip-details');
+    chipSummaryEl = doc.getElementById('chip-summary');
     if (!gridEl) return;
     mobileMq = typeof global.matchMedia === 'function' ? global.matchMedia('(max-width: 760px)') : null;
     readContextFromUrl();

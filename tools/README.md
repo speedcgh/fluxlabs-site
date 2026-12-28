@@ -6,9 +6,14 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
 ## Add a new tool (3 lines)
 
 1. Create the folder with its page: `tools/<slug>/index.html` (copy the `<head>` meta + JSON-LD
-   and the script order from an existing tool, e.g. `tools/srt-sync/index.html`). Set
-   `<body data-tool-id="<slug>" data-related-product="mirror|fluxbridge">` and a
-   `<section data-recommend data-product="...">` recommendation card.
+   and the script order from an existing tool, e.g. `tools/usb-tethering-check/index.html`). Set
+   `<body data-tool-id="<slug>" data-related-product="mirror|fluxbridge">`.
+   Simple UI (2026-12-28, `docs/fluxlabs-simple-ui-benchmark-2026-12-28.md`): first screen = title +
+   one-line sub + one small trust badge + the tool workspace; long explanations go in one
+   `<details class="how-it-works">` accordion; at the bottom put ONE unified
+   `<section class="fl-more">` grid — the two products first (`data-recommend` +
+   `data-rec-variant="unified"`, `Free to try` copy only, no pricing) then the other free tools in
+   the same `.fl-card` anatomy.
 2. Add one entry to `tools/tools.json` (`id`, `slug`, `path`, `category`, `title`, `desc`,
    `icon`, `status`, `relatedProduct`, `keywords`) — the hub cards, category chips, search and
    recent strip pick it up automatically. Use an existing category id or add one to `categories`.
@@ -25,8 +30,10 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
 - `shared/header-footer.js` — injects header, mobile menu, footer, the license bottom sheet
   (backdrop / Escape / close button light dismiss, focus trap, scroll lock), records tool usage
   and renders `[data-recommend]` cards (one main product per card, free-to-try copy only, links
-  carry `?from=<product>&ref=tools-<slug>`). Also exposes `FluxUI.showLocalSuccess()` for the
-  inline "Downloaded locally ✓ — nothing was uploaded" success line.
+  carry `?from=<product>&ref=tools-<slug>`). `data-rec-variant="unified"` renders the card as a
+  `.fl-card` inside the page's unified FluxLabs list (same anatomy as the free-tool cards, flips
+  to the green Active state when the product is owned). Also exposes `FluxUI.showLocalSuccess()`
+  for the inline "Downloaded locally ✓ — nothing was uploaded" success line.
 - `shared/network-probe.js` — shared Cloudflare public-endpoint probes (direct IP trace, DoH,
   website reachability, HTTP RTT) + pure helpers for the four-way diagnosis. Used by
   `usb-tethering-check/` and reusable by the Speed Test tool. Network diagnostic pages must use

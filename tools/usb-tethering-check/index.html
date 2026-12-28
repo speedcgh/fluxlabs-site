@@ -47,9 +47,15 @@
 
     <div class="tool-head">
       <h1>USB Tethering Check</h1>
-      <p class="tool-sub">USB tethering not working? In a few seconds this check splits the problem into DNS, the internet connection itself, and latency — then gives you a phone + Windows checklist to fix it.</p>
+      <p class="tool-sub">See whether DNS or the internet connection is failing — then work the checklist.</p>
       <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>No file upload · runs in your browser</p>
-      <p class="privacy-note">To test your connection, this page sends a few small requests to Cloudflare's public diagnostic endpoints: <code>1.1.1.1/cdn-cgi/trace</code>, <code>cloudflare-dns.com/dns-query</code>, <code>www.cloudflare.com</code> and <code>speed.cloudflare.com/__down?bytes=0</code>. No files are uploaded and no account is needed; results stay in this browser.</p>
+      <details class="how-it-works">
+        <summary>How it works</summary>
+        <div class="how-it-works-body">
+          <p class="privacy-note">To test your connection, this page sends a few small requests to Cloudflare's public diagnostic endpoints: <code>1.1.1.1/cdn-cgi/trace</code>, <code>cloudflare-dns.com/dns-query</code>, <code>www.cloudflare.com</code> and <code>speed.cloudflare.com/__down?bytes=0</code>. No files are uploaded and no account is needed; results stay in this browser.</p>
+          <p>This is an HTTP check, not an ICMP ping. A browser cannot see Windows network adapters, Android toggles or raw packets — use the checklist for those.</p>
+        </div>
+      </details>
     </div>
 
     <div class="tool-layout usb-layout">
@@ -104,27 +110,68 @@
               <span class="probe-value" id="usb-probe-latency-value">Waiting…</span>
             </li>
           </ul>
-          <p class="panel-note mt-12">This is an HTTP check, not an ICMP ping. A browser cannot see Windows network adapters, Android toggles or raw packets — use the checklist for those.</p>
         </section>
       </div>
     </div>
 
-    <div class="tool-below">
-      <section class="promo-card usb-promo" id="usb-promo" data-recommend data-product="fluxbridge" data-rec-ok-desc="All clear? Put your whole Windows PC on your phone's connection with one button — FluxBridge, one USB cable, automatic rollback. Free to try." data-rec-fail-desc="Still stuck? FluxBridge sets up a full-system USB bridge with one button and automatic rollback — free to try." data-rec-cta="Try FluxBridge free →" aria-label="Recommended FluxLabs product"></section>
-
-      <section class="panel more-tools" aria-labelledby="more-tools-title">
-        <div class="more-tools-head">
-          <h2 class="panel-title" id="more-tools-title">More free FluxLabs tools</h2>
-          <a class="promo-link" href="/tools/">All free FluxLabs tools →</a>
-        </div>
-        <ul class="more-tools-list">
-          <li><a href="/tools/srt-sync/"><strong>SRT Sync</strong><span>Shift .srt subtitle timing locally</span></a></li>
-          <li><a href="/tools/webp-compress/"><strong>WebP Compress</strong><span>Batch compress PNG, JPG and WebP images</span></a></li>
-          <li><a href="/tools/pdf-merge/"><strong>PDF Merge</strong><span>Merge, reorder and extract PDF pages</span></a></li>
-          <li><a href="/tools/qr/"><strong>QR Generator</strong><span>Create QR codes as PNG or SVG</span></a></li>
-        </ul>
-      </section>
-    </div>
+    <section class="fl-more" aria-labelledby="fl-more-title">
+      <div class="fl-more-head">
+        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/">All free tools →</a>
+      </div>
+      <div class="fl-more-grid">
+        <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-desc="Share your phone's internet with your PC over one USB cable." data-rec-cta="Try FluxBridge free →" id="usb-promo" data-rec-ok-desc="All clear? Put your whole Windows PC on your phone's connection with one button — FluxBridge, one USB cable, automatic rollback. Free to try." data-rec-fail-desc="Still stuck? FluxBridge sets up a full-system USB bridge with one button and automatic rollback — free to try."></article>
+        <article class="fl-card is-product" data-recommend data-product="mirror" data-rec-variant="unified" data-rec-desc="Mirror your Android phone or Android TV on your PC over USB." data-rec-cta="Try FluxLabs Mirror free →"></article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
+            <p class="fl-card-desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
+            <p class="fl-card-desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
+            <p class="fl-card-desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
+            <p class="fl-card-desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 </main>
 

@@ -34,6 +34,11 @@
     mirror: 'Enter your FluxLabs Mirror license key from your Creem receipt.'
   };
 
+  var PRODUCT_ICONS = {
+    fluxbridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a10 10 0 0114 0"/><path d="M8.5 15.5a5 5 0 017 0"/><circle cx="12" cy="19" r="1"/></svg>',
+    mirror: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
+  };
+
   /* ------------------------------------------------------ ?from= / ?intent= */
 
   function readContext() {
@@ -331,6 +336,25 @@
           '<span class="promo-quiet-main"><strong class="promo-quiet-name">' + titleHtml + '</strong> — ' + escapeHtml(desc) + '</span>' +
           '<span class="promo-quiet-actions">' + actionsHtml + '</span>' +
         '</p>';
+      return;
+    }
+
+    if (variant === 'unified') {
+      /* Unified FluxLabs list card: same anatomy as the free-tool cards next
+         to it (icon tile, name, one line, small label, link). Free tools show
+         only 'Free to try' / 'Try … free →' — never pricing. */
+      if (el.classList) el.classList.toggle('is-active', active);
+      el.innerHTML = '' +
+        '<span class="tool-icon" aria-hidden="true">' + (PRODUCT_ICONS[primaryKey] || '') + '</span>' +
+        '<div class="fl-card-body">' +
+          '<p class="fl-card-name"><a href="' + escapeHtml(href) + '">' + escapeHtml(primary.name) + '</a>' +
+            (active ? ' <span class="badge badge-active">' + ICON_CHECK + 'ACTIVE · PRO</span>' : '') + '</p>' +
+          '<p class="fl-card-desc">' + escapeHtml(desc) + '</p>' +
+          '<span class="fl-card-foot">' +
+            (active ? '' : '<span class="fl-card-tag">Free to try</span>') +
+            '<span class="fl-card-cta">' + escapeHtml(ctaLabel) + '</span>' +
+          '</span>' +
+        '</div>';
       return;
     }
 

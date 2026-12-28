@@ -391,7 +391,7 @@ code, .mono { font-family: var(--mono); }
   --hero-eyebrow: var(--accent-dark);
   background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--line);
-  padding: 44px 0 40px;
+  padding: 28px 0 24px;
   color: var(--hero-ink);
 }
 
@@ -418,17 +418,17 @@ code, .mono { font-family: var(--mono); }
   text-transform: uppercase;
 }
 .hero h1 {
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   color: var(--hero-ink);
-  font-size: clamp(30px, 4.6vw, 44px);
-  line-height: 1.12;
+  font-size: clamp(26px, 3.8vw, 36px);
+  line-height: 1.14;
   letter-spacing: -0.02em;
   max-width: 720px;
 }
 .hero-lead {
-  margin: 12px 0 0;
+  margin: 0 0 10px;
   color: var(--hero-lead);
-  font-size: clamp(15.5px, 1.6vw, 18px);
+  font-size: clamp(15px, 1.5vw, 17px);
   max-width: 640px;
 }
 
@@ -927,6 +927,27 @@ body.track-a .hub-subrow[hidden] { display: none; }
 .chip .chip-count { color: var(--soft); font-weight: 600; font-size: 12.5px; }
 .chip[aria-pressed="true"] .chip-count { color: var(--accent-ink); }
 
+/* Category filter chips live in a <details> accordion so the first screen
+   stays search + card grid (docs/fluxlabs-simple-ui-benchmark-2026-12-28.md). */
+.chip-filter { margin: 0 0 12px; }
+.chip-filter-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+.chip-filter-summary::-webkit-details-marker { display: none; }
+.chip-filter-summary::after { content: "▾"; font-size: 12px; transition: transform 0.15s ease; }
+.chip-filter[open] .chip-filter-summary::after { transform: rotate(180deg); }
+.chip-filter-summary:hover { color: var(--accent-dark); text-decoration: underline; }
+.chip-filter .chips { margin: 2px 0 4px; }
+
 .hub-subrow {
   display: flex;
   flex-wrap: wrap;
@@ -1385,12 +1406,15 @@ body.intent-pro .pro-section { padding: 14px 0 2px; }
 }
 .product-status { font-size: 12.5px; padding: 4px 10px; }
 
-/* Upgrade panel (?intent=pro, FREE) — 2-box compare: Your plan vs What changes */
+/* Upgrade panel (?intent=pro, FREE) — flat 2-column compare: What changes | Your plan.
+   No nested card borders (docs/fluxlabs-simple-ui-benchmark-2026-12-28.md §2.4). */
 .panel-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 14px 18px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px 28px;
   align-items: start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 .panel-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .upgrade-title {
@@ -1416,13 +1440,14 @@ body.intent-pro .pro-section { padding: 14px 0 2px; }
 .active-status-line .mono { color: var(--state-active-ink); font-weight: 700; }
 
 .plan-box {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  padding: 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
   min-width: 0;
 }
-.plan-box-pro { border: 1px solid var(--accent-line); background: var(--accent-soft); }
+.plan-box-pro { padding: 0; }
+.plan-box-free { padding-left: 20px; border-left: 1px solid var(--line); }
 .plan-box-title {
   margin: 0 0 6px;
   color: var(--muted);
@@ -1431,7 +1456,7 @@ body.intent-pro .pro-section { padding: 14px 0 2px; }
   letter-spacing: 0.01em;
   line-height: 1.35;
 }
-.plan-box-pro .plan-box-title { color: var(--accent-ink); }
+.plan-box-pro .plan-box-title { color: var(--ink); }
 .plan-list {
   margin: 0;
   padding: 0;
@@ -1445,7 +1470,7 @@ body.intent-pro .pro-section { padding: 14px 0 2px; }
 }
 .plan-list li { display: flex; align-items: flex-start; gap: 7px; }
 .plan-list-free li::before { content: "\2022"; color: var(--soft); font-weight: 700; flex: 0 0 auto; }
-.plan-list-check li svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 2px; color: var(--accent-ink); }
+.plan-list-check li svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 2px; color: var(--state-active-line); }
 
 /* CTA row */
 .product-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
@@ -1537,6 +1562,7 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   body.has-sticky-cta .site-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 
   .panel-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .plan-box-free { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 8px; }
   .product-panel { padding: 12px; gap: 8px; }
   body.intent-pro .pro-section { padding: 10px 0 0; }
   body.intent-pro .product-panel .product-desc { display: none; }
@@ -2408,10 +2434,7 @@ body.prefocus #pro-title:focus-visible { outline: none; }
    USB vs Wi-Fi Tethering Speed Test
    ========================================================================== */
 
-.tst-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
-@media (max-width: 900px) {
-  .tst-layout { grid-template-columns: minmax(0, 1fr); }
-}
+.tst-layout { grid-template-columns: minmax(0, 1fr); }
 .tst-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
 .tst-data-warn { margin: 0 0 14px; }
@@ -2615,10 +2638,7 @@ body.prefocus #pro-title:focus-visible { outline: none; }
    Screen Mirroring Fit & Bitrate Planner (/tools/mirroring-calculator/)
    ========================================================================== */
 
-.mrp-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
-@media (max-width: 900px) {
-  .mrp-layout { grid-template-columns: minmax(0, 1fr); }
-}
+.mrp-layout { grid-template-columns: minmax(0, 1fr); }
 .mrp-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .mt-10 { margin-top: 10px; }
 
@@ -2865,3 +2885,180 @@ body.prefocus #pro-title:focus-visible { outline: none; }
 
 .status-line.is-ok { color: var(--green-ink); }
 .status-line.is-warn { color: var(--amber-ink); }
+
+/* ==========================================================================
+   Simple UI (2026-12-28) — docs/fluxlabs-simple-ui-benchmark-2026-12-28.md
+   1) How it works: one folded <details> per tool page for long explanations.
+   2) Unified FluxLabs list: products first, then free tools, one card anatomy.
+   3) Hub FREE vs PRO state badges.
+   ========================================================================== */
+
+.how-it-works {
+  margin: 6px 0 0;
+  max-width: 840px;
+  border-top: 1px solid var(--line);
+}
+.how-it-works > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+.how-it-works > summary::-webkit-details-marker { display: none; }
+.how-it-works > summary::after { content: "▾"; font-size: 12px; transition: transform 0.15s ease; }
+.how-it-works[open] > summary::after { transform: rotate(180deg); }
+.how-it-works > summary:hover { color: var(--accent-dark); text-decoration: underline; }
+.how-it-works-body {
+  padding: 2px 2px 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.how-it-works-body p { margin: 0 0 8px; }
+.how-it-works-body ul { margin: 0 0 8px; padding-left: 18px; }
+.how-it-works-body li { margin: 0 0 4px; }
+.how-it-works-body strong { color: var(--ink); }
+.how-it-works-body .privacy-note { margin: 0 0 8px; max-width: none; }
+.how-it-works-body .panel-note { font-size: 13px; }
+.how-it-works-body .usb-device { margin-top: 4px; }
+.how-it-works-body .mrp-how-list,
+.how-it-works-body .tst-how-list { margin: 0 0 12px; }
+.how-it-works-body h3 {
+  margin: 12px 0 4px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+/* Unified "More from FluxLabs" list (replaces the promo banner + more-tools box) */
+.fl-more {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.fl-more-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+.fl-more-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.fl-more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 12px;
+}
+.fl-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.fl-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.fl-card .tool-icon { width: 38px; height: 38px; margin-top: 1px; }
+.fl-card .tool-icon svg { width: 19px; height: 19px; }
+.fl-card-body { min-width: 0; flex: 1 1 auto; }
+.fl-card-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.fl-card-name a { color: var(--ink); text-decoration: none; }
+.fl-card-name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.fl-card:hover .fl-card-name a { color: var(--accent-dark); }
+.fl-card-name .badge { margin-left: 4px; vertical-align: 1px; }
+.fl-card-desc {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.fl-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.fl-card-cta { color: var(--accent); font-weight: 700; }
+.fl-card-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-badge);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.fl-card.is-product { border-color: var(--accent-line); }
+.fl-card.is-product .tool-icon { background: var(--accent-solid); color: #ffffff; }
+.fl-card.is-product.is-active {
+  border: 2px solid var(--state-active-line);
+  border-left: 4px solid var(--state-active-bar);
+  background: var(--state-active-surface);
+  padding-left: 15px;
+}
+.fl-card.is-product.is-active .tool-icon { background: var(--state-active-tile-bg); color: var(--state-active-tile-ink); }
+.fl-card.is-product.is-active .fl-card-name a { color: var(--state-active-ink); }
+.fl-card.is-product.is-active .fl-card-desc { color: var(--state-active-muted); }
+.fl-card.is-product.is-active .fl-card-cta { color: var(--state-active-ink); }
+
+/* Hub FREE vs PRO state badges (solid green PRO vs neutral FREE) */
+.hub-state-badge {
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+.hub-state-badge[data-status="free"] {
+  border: 1.5px solid var(--state-free-badge-line);
+  background: var(--state-free-badge-bg);
+  color: var(--state-free-badge-ink);
+}
+.hub-state-badge[data-status="active"] {
+  border-color: var(--state-active-badge-bg);
+  background: var(--state-active-badge-bg);
+  color: var(--state-active-badge-ink);
+}
+.app-row.is-free .app-row-name { color: var(--ink); }
+.app-row.is-active { border-top-color: var(--state-active-line); }
+.app-row.is-active .app-row-name { color: var(--state-active-ink); }
+.app-row .app-row-meta { margin: 2px 0 0; color: var(--soft); font-size: 12.5px; font-weight: 600; }
+
+/* "Also from FluxLabs" lineup on ?intent=pro (sits right under the panel) */
+.also-slot[hidden] { display: none; }
+.also-block { margin-top: 12px; }
+.also-block .apps-eyebrow { margin-bottom: 0; }
+
+@media (max-width: 560px) {
+  .fl-more-grid { grid-template-columns: minmax(0, 1fr); }
+}

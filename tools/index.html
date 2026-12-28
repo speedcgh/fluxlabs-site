@@ -39,16 +39,16 @@
 
   <section class="hero" id="hub-hero">
     <div class="wrap">
-      <p class="eyebrow">FREE LOCAL WEB TOOLS</p>
       <h1>Free tools that never upload your files.</h1>
+      <p class="hero-lead">7 free browser tools — subtitles, images, PDF, QR and USB tethering.</p>
       <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
-      <p class="hero-lead">SRT sync, WebP compression, PDF merge, QR codes and a USB tethering check — all free in your browser. Every file stays on this device.</p>
     </div>
   </section>
 
   <section class="pro-section" id="pro-section" aria-labelledby="pro-title" hidden>
     <div class="wrap">
       <div class="pro-panel" id="pro-panel"></div>
+      <div class="also-slot" id="pro-also" hidden></div>
     </div>
   </section>
 
@@ -57,8 +57,7 @@
   <section class="hub-section" id="free-tools" aria-labelledby="free-tools-title">
     <div class="wrap">
       <div class="hub-head" id="hub-head">
-        <h2 class="hub-title" id="free-tools-title">Free local tools<span class="hub-title-tail"> — never upload your files</span></h2>
-        <p class="hub-head-note">100% local · No account · No upload</p>
+        <h2 class="hub-title" id="free-tools-title">Free local tools</h2>
       </div>
 
       <div class="hub-toolbar">
@@ -73,7 +72,10 @@
 
       <div class="recent-block" id="recent-block" hidden></div>
 
-      <div class="chips" id="category-chips" role="group" aria-label="Filter by category"></div>
+      <details class="chip-filter" id="chip-details">
+        <summary class="chip-filter-summary" id="chip-summary">Filter by category</summary>
+        <div class="chips" id="category-chips" role="group" aria-label="Filter by category"></div>
+      </details>
 
       <div class="hub-subrow" id="hub-subrow" hidden>
         <p id="hub-filter-note">Select one or more categories to narrow the list.</p>

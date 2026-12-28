@@ -47,8 +47,14 @@
 
     <div class="tool-head">
       <h1>WebP Compress</h1>
-      <p class="tool-sub">Convert PNG, JPG and WebP images into smaller WebP files. Your images never leave this device.</p>
+      <p class="tool-sub">Convert PNG, JPG and WebP images to smaller WebP files — on your device.</p>
       <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
+      <details class="how-it-works">
+        <summary>How it works</summary>
+        <div class="how-it-works-body">
+          <p>Images are converted to WebP in this browser. <strong>Quality</strong> sets the encoder quality (10–100%); <strong>Max width</strong> only shrinks images wider than the limit — nothing is upscaled. Nothing is uploaded.</p>
+        </div>
+      </details>
     </div>
 
     <div class="stack">
@@ -97,10 +103,66 @@
       <p class="success-line mt-12" id="webp-success" role="status" aria-live="polite" hidden></p>
       <noscript><p class="alert">WebP Compress needs JavaScript. Images are converted in your browser only.</p></noscript>
 
-      <div class="tool-below">
-        <section class="promo-card" data-recommend data-product="mirror" data-rec-kicker="Compressing screenshots from your phone?" data-rec-desc="Mirror your Android phone on your PC over USB with FluxLabs Mirror — free to try." data-rec-cta="Try FluxLabs Mirror free →" aria-label="Recommended FluxLabs product"></section>
-      </div>
     </div>
+
+    <section class="fl-more" aria-labelledby="fl-more-title">
+      <div class="fl-more-head">
+        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/">All free tools →</a>
+      </div>
+      <div class="fl-more-grid">
+        <article class="fl-card is-product" data-recommend data-product="mirror" data-rec-variant="unified" data-rec-desc="Mirror your Android phone or Android TV on your PC over USB." data-rec-cta="Try FluxLabs Mirror free →"></article>
+        <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-desc="Share your phone's internet with your PC over one USB cable." data-rec-cta="Try FluxBridge free →"></article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
+            <p class="fl-card-desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
+            <p class="fl-card-desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
+            <p class="fl-card-desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
+            <p class="fl-card-desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><rect x="9" y="7" width="6" height="6" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/mirroring-calculator/">Screen Mirroring Fit & Bitrate Planner</a></p>
+            <p class="fl-card-desc">Black bars, --max-size and GB/h</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 </main>
 

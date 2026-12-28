@@ -47,9 +47,31 @@
 
     <div class="tool-head">
       <h1>Screen Mirroring Fit &amp; Bitrate Planner</h1>
-      <p class="tool-sub">Read this PC's display, pick your phone, tablet or Android TV resolution, and see the black bars, an 8-px aligned <code>--max-size</code>, the bitrate guide and the data use per hour — all in one screen.</p>
+      <p class="tool-sub">Read this PC's display, pick a device resolution, and see the black bars, an 8-px aligned <code>--max-size</code>, the bitrate guide and GB per hour.</p>
       <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% Local · No Upload</p>
-      <p class="privacy-note">Reads only <code>window.screen</code>, <code>devicePixelRatio</code>, your browser window size and <code>requestAnimationFrame</code> timing (120 frames, only when you press the refresh-rate button). Nothing is sent anywhere and the screen itself is never captured — every calculation runs in this browser.</p>
+      <details class="how-it-works">
+        <summary>How it works</summary>
+        <div class="how-it-works-body">
+          <p class="privacy-note">Reads only <code>window.screen</code>, <code>devicePixelRatio</code>, your browser window size and <code>requestAnimationFrame</code> timing (120 frames, only when you press the refresh-rate button). Nothing is sent anywhere and the screen itself is never captured — every calculation runs in this browser.</p>
+          <h3>How this planner calculates</h3>
+          <ul class="mrp-how-list">
+            <li><strong>Your PC display</strong> — <code>screen.width × devicePixelRatio</code> gives the physical size used for the fit preview (1920×1080 at 125% scaling becomes 1920×1080). Edit the numbers to test another monitor.</li>
+            <li><strong>Refresh rate</strong> — <code>requestAnimationFrame</code> is sampled for 120 frames; the median frame interval gives Hz (snapped to 60 / 90 / 120 / 144 when within 4%).</li>
+            <li><strong>--max-size</strong> — limits both sides; the other side keeps the aspect ratio (1920×1080 with <code>--max-size=1024</code> → 1024×576). The recommended value is the largest multiple of 8 whose video fits your PC display — or native when the device already fits.</li>
+            <li><strong>8-px alignment</strong> — scrcpy rounds the video size to the encoder's alignment; this planner uses 8 px (scrcpy <code>--min-size-alignment=8</code> forces it).</li>
+            <li><strong>Bitrate</strong> — scrcpy's defaults are 8 Mbps video and 128 kbps audio. Guides: USB 8–16 Mbps, Wi-Fi 2–8 Mbps, 30 / 60 / 120 fps — rules of thumb, not measurements.</li>
+            <li><strong>Data</strong> — GB/h = total Mbps × 0.45 (8 Mbps + 128 kbps → 3.66 GB/h).</li>
+          </ul>
+          <h3>Defaults &amp; sources</h3>
+          <ul class="mrp-how-list">
+            <li>scrcpy video docs — default 8 Mbps, <code>--max-size</code> example 1920×1080 → 1024×576, alignment rules. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/video.md" rel="noopener noreferrer" target="_blank">video.md</a></li>
+            <li>scrcpy window docs — default render fit <code>letterbox</code>. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/window.md" rel="noopener noreferrer" target="_blank">window.md</a></li>
+            <li>scrcpy audio docs — default audio bit rate 128 kbps. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md" rel="noopener noreferrer" target="_blank">audio.md</a></li>
+            <li>MDN — <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen" rel="noopener noreferrer" target="_blank">Screen API</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" rel="noopener noreferrer" target="_blank">requestAnimationFrame</a>.</li>
+          </ul>
+          <p class="panel-note">Bitrate ranges are community guidance; the real values depend on your encoder, cable and Wi-Fi.</p>
+        </div>
+      </details>
     </div>
 
     <div class="tool-layout mrp-layout">
@@ -221,49 +243,66 @@
         </section>
       </div>
 
-      <div class="tool-side mrp-side">
-        <section class="panel" aria-label="How this planner calculates">
-          <h2 class="panel-title">How this planner calculates</h2>
-          <ul class="mrp-how-list">
-            <li><strong>Your PC display</strong> — <code>screen.width × devicePixelRatio</code> gives the physical size used for the fit preview (1920×1080 at 125% scaling becomes 1920×1080). Edit the numbers to test another monitor.</li>
-            <li><strong>Refresh rate</strong> — <code>requestAnimationFrame</code> is sampled for 120 frames; the median frame interval gives Hz (snapped to 60 / 90 / 120 / 144 when within 4%).</li>
-            <li><strong>--max-size</strong> — limits both sides; the other side keeps the aspect ratio (1920×1080 with <code>--max-size=1024</code> → 1024×576). The recommended value is the largest multiple of 8 whose video fits your PC display — or native when the device already fits.</li>
-            <li><strong>8-px alignment</strong> — scrcpy rounds the video size to the encoder's alignment; this planner uses 8 px (scrcpy <code>--min-size-alignment=8</code> forces it).</li>
-            <li><strong>Bitrate</strong> — scrcpy's defaults are 8 Mbps video and 128 kbps audio. Guides: USB 8–16 Mbps, Wi-Fi 2–8 Mbps, 30 / 60 / 120 fps — rules of thumb, not measurements.</li>
-            <li><strong>Data</strong> — GB/h = total Mbps × 0.45 (8 Mbps + 128 kbps → 3.66 GB/h).</li>
-          </ul>
-        </section>
-        <section class="panel" aria-label="Defaults and sources">
-          <h2 class="panel-title">Defaults &amp; sources</h2>
-          <ul class="mrp-how-list">
-            <li>scrcpy video docs — default 8 Mbps, <code>--max-size</code> example 1920×1080 → 1024×576, alignment rules. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/video.md" rel="noopener noreferrer" target="_blank">video.md</a></li>
-            <li>scrcpy window docs — default render fit <code>letterbox</code>. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/window.md" rel="noopener noreferrer" target="_blank">window.md</a></li>
-            <li>scrcpy audio docs — default audio bit rate 128 kbps. <a href="https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md" rel="noopener noreferrer" target="_blank">audio.md</a></li>
-            <li>MDN — <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen" rel="noopener noreferrer" target="_blank">Screen API</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" rel="noopener noreferrer" target="_blank">requestAnimationFrame</a>.</li>
-          </ul>
-          <p class="panel-note mt-8">Bitrate ranges are community guidance; the real values depend on your encoder, cable and Wi-Fi.</p>
-        </section>
+    </div>
+
+    <section class="fl-more" aria-labelledby="fl-more-title">
+      <div class="fl-more-head">
+        <h2 class="fl-more-title" id="fl-more-title">More from FluxLabs</h2>
+        <a class="promo-link" href="/tools/">All free tools →</a>
       </div>
-    </div>
-
-    <div class="tool-below">
-      <section class="promo-card mrp-promo" id="mrp-promo" data-recommend data-product="mirror" data-rec-desc="These are the settings FluxLabs Mirror uses — mirror and control your Android phone, tablet, or Android TV on Windows in one click. Free to try." data-rec-cta="Try FluxLabs Mirror free →" aria-label="Recommended FluxLabs product"></section>
-
-      <section class="panel more-tools" aria-labelledby="more-tools-title">
-        <div class="more-tools-head">
-          <h2 class="panel-title" id="more-tools-title">More free FluxLabs tools</h2>
-          <a class="promo-link" href="/tools/">All free FluxLabs tools →</a>
-        </div>
-        <ul class="more-tools-list">
-          <li><a href="/tools/tethering-speed-test/"><strong>USB vs Wi-Fi Tethering Speed Test</strong><span>Compare hotspot vs USB speed, ping and jitter</span></a></li>
-          <li><a href="/tools/usb-tethering-check/"><strong>USB Tethering Check</strong><span>Diagnose DNS vs internet when tethering fails</span></a></li>
-          <li><a href="/tools/srt-sync/"><strong>SRT Sync</strong><span>Shift .srt subtitle timing locally</span></a></li>
-          <li><a href="/tools/webp-compress/"><strong>WebP Compress</strong><span>Batch compress PNG, JPG and WebP images</span></a></li>
-          <li><a href="/tools/pdf-merge/"><strong>PDF Merge</strong><span>Merge, reorder and extract PDF pages</span></a></li>
-          <li><a href="/tools/qr/"><strong>QR Generator</strong><span>Create QR codes as PNG or SVG</span></a></li>
-        </ul>
-      </section>
-    </div>
+      <div class="fl-more-grid">
+        <article class="fl-card is-product" data-recommend data-product="mirror" data-rec-variant="unified" data-rec-cta="Try FluxLabs Mirror free →" id="mrp-promo" data-rec-desc="These are the settings FluxLabs Mirror uses — mirror and control your Android phone, tablet, or Android TV on Windows in one click. Free to try."></article>
+        <article class="fl-card is-product" data-recommend data-product="fluxbridge" data-rec-variant="unified" data-rec-desc="Share your phone's internet with your PC over one USB cable." data-rec-cta="Try FluxBridge free →"></article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12.5h4.5M13.5 12.5H17M7 15.5h2.5M11.5 15.5H17"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/srt-sync/">SRT Sync</a></p>
+            <p class="fl-card-desc">Shift subtitle timing</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/webp-compress/">WebP Compress</a></p>
+            <p class="fl-card-desc">Batch compress images</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/pdf-merge/">PDF Merge</a></p>
+            <p class="fl-card-desc">Merge and split pages</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/qr/">QR Generator</a></p>
+            <p class="fl-card-desc">Create PNG or SVG codes</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/usb-tethering-check/">USB Tethering Check</a></p>
+            <p class="fl-card-desc">Diagnose DNS vs internet</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+        <article class="fl-card">
+          <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M8 7l4-4 4 4"/><rect x="6" y="11" width="12" height="6" rx="1.5"/><path d="M4 21h16M9 17v4M15 17v4"/></svg></span>
+          <div class="fl-card-body">
+            <p class="fl-card-name"><a href="/tools/tethering-speed-test/">USB vs Wi-Fi Tethering Speed Test</a></p>
+            <p class="fl-card-desc">Compare hotspot vs USB speed</p>
+            <span class="fl-card-foot"><span class="fl-card-cta">Open tool →</span></span>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 </main>
 
