@@ -1,7 +1,7 @@
 /* ==========================================================================
    FluxLabs Tools — hub page logic (tools/hub.js)
    Simple UI (2026-12-28, docs/fluxlabs-simple-ui-benchmark-2026-12-28.md):
-   hero -> search -> folded category filter (<details>) -> card grid -> products.
+   hero -> search -> folded category filter (<details>) -> ONE unified card grid.
    Reads the single registry tools/tools.json and renders:
    - category chips (wrap, multi-select, inside <details id="chip-details">,
      auto-opened when a filter is active), live search, auto-fill tool grid
@@ -16,12 +16,18 @@
                        (Manage license / Open <product>, no price buttons).
                        Mobile (<=760px) gets a sticky price CTA.
        ?from= only  -> compact product strip (Upgrade to Pro -> / Manage license)
-       neither      -> hidden (new visitors see the free tools first)
-   - "Also from FluxLabs" lineup (#pro-also, ?intent=pro only): both products
-     right under the panel -> then the free tools list
-   - apps block (#apps-block): "FLUXLABS APPS · FREE TO TRY" rows with a
-     neutral FREE badge or a solid green ✓ PRO badge (or the track A "Other
-     FluxLabs app" row when arriving with ?from= without intent)
+       neither      -> hidden (new visitors see the unified grid first)
+   - ONE unified grid (#tool-grid) of .fl-card cards — no separate product box:
+       default "All"  -> FluxBridge, FluxLabs Mirror, then the 7 free tools
+                         (9 cards = a complete 3x3 square on desktop)
+       filter/search  -> category filter narrows to the matching free tools;
+                         a text search also keeps a product card when its own
+                         name/description matches
+     Product cards use the exact same .fl-card anatomy as the free-tool cards
+     and differ only by the FREE vs green ✓ PRO badge and the action
+     (See Pro → | Manage license · Open →).
+   - a quiet one-line "Already bought? Activate a license" link under the grid
+     (#grid-quiet, hidden on ?intent=pro where the panel already offers it)
    URL context (from, intent) is preserved whenever search / category filters
    are written to the URL, and carried into internal tool links.
    ========================================================================== */
@@ -139,7 +145,7 @@
   var loadFailed = false;
 
   var gridEl, countEl, chipsEl, recentEl, searchEl, searchClearEl, emptyEl, emptyTextEl, clearFiltersEl, filterNoteEl, subrowEl;
-  var fromBannerEl, proSectionEl, proPanelEl, alsoEl, appsEl, stickyEl;
+  var fromBannerEl, proSectionEl, proPanelEl, stickyEl;
   var chipDetailsEl = null, chipSummaryEl = null;
   var mobileMq = null;
 
@@ -169,7 +175,7 @@
 
   /* 'A-pro'  = ?intent=pro (single-product upgrade / active panel)
      'A-from' = ?from=<product> without intent (compact product strip)
-     'B'      = new visitor (hero -> free tools -> apps block) */
+     'B'      = new visitor (hero -> unified grid: products + free tools) */
   function trackName() {
     if (intent === 'pro') return 'A-pro';
     if (activeFrom()) return 'A-from';
@@ -295,12 +301,42 @@
     }).map(function (x) { return x.tool; });
   }
 
+  function matchesProductQuery(key, q) {
+    if (!q) return true;
+    var info = FROM_INFO[key];
+    if (!info) return false;
+    var hay = [info.name, info.desc, key, 'fluxlabs'].join(' ').toLowerCase();
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    for (var i = 0; i < terms.length; i++) {
+      if (hay.indexOf(terms[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  /* The single unified grid: FluxBridge + FluxLabs Mirror lead the default
+     "All" state, then the free tools follow directly (9 cards = 3x3 on
+     desktop). A category filter narrows to the matching free tools only, and
+     a text search also keeps a product card when its own name/description
+     matches. */
+  function gridItems() {
+    var cats = selectedCats();
+    var items = [];
+    if (registry && !cats.length) {
+      PRODUCT_ORDER.forEach(function (key) {
+        if (matchesProductQuery(key, query)) items.push({ kind: 'product', key: key });
+      });
+    }
+    filteredTools().forEach(function (tool) { items.push({ kind: 'tool', tool: tool }); });
+    return items;
+  }
+
   function renderChips() {
     var tools = registry.tools || [];
     var counts = {};
     tools.forEach(function (t) { counts[t.category] = (counts[t.category] || 0) + 1; });
     var cats = selectedCats();
-    var html = '<button type="button" class="chip" data-cat="__all" aria-pressed="' + (cats.length === 0 ? 'true' : 'false') + '">All <span class="chip-count">' + tools.length + '</span></button>';
+    var total = tools.length + PRODUCT_ORDER.length;
+    var html = '<button type="button" class="chip" data-cat="__all" aria-pressed="' + (cats.length === 0 ? 'true' : 'false') + '">All <span class="chip-count">' + total + '</span></button>';
     (registry.categories || []).forEach(function (cat) {
       var n = counts[cat.id] || 0;
       if (!n) return;
@@ -311,9 +347,30 @@
     chipsEl.innerHTML = html;
   }
 
-  function renderGrid() {
+  function toolCardHtml(tool, counts, favs, srcInfo) {
+    var toolId = tool.id;
+    var pinned = favs.indexOf(toolId) !== -1;
+    var used = counts[toolId] || 0;
+    var related = Boolean(srcInfo && tool.relatedProduct === srcInfo.key);
+    var meta = '';
+    if (related) meta += '<span class="badge badge-for for-product">For ' + esc(srcInfo.name) + '</span>';
+    if (pinned) meta += '<span class="fl-card-tag tool-pinned-flag">Pinned</span>';
+    if (used > 0) meta += '<span class="fl-card-tag tool-used">Used ' + used + '×</span>';
+    if (tool.status && tool.status !== 'live') meta += '<span class="badge badge-warn">' + esc(tool.status) + '</span>';
+    return '<article class="fl-card" data-id="' + esc(toolId) + '">' +
+      '<span class="tool-icon" aria-hidden="true">' + iconFor(tool.icon) + '</span>' +
+      '<div class="fl-card-body">' +
+        '<h3 class="fl-card-name"><a href="' + esc(withContext(tool.path || (tool.slug + '/'))) + '">' + esc(tool.title) + '</a></h3>' +
+        '<p class="fl-card-desc">' + esc(tool.desc) + '</p>' +
+        '<span class="fl-card-foot">' + meta + '<span class="fl-card-cta">Open tool →</span></span>' +
+      '</div>' +
+      '<button type="button" class="fav-btn" data-fav="' + esc(toolId) + '" aria-pressed="' + (pinned ? 'true' : 'false') + '" aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + esc(tool.title) + ' to the top">' + STAR_ICON + '</button>' +
+    '</article>';
+  }
+
+  function renderGrid(items) {
     if (!registry) return;
-    var list = filteredTools();
+    var list = items || gridItems();
     var counts = FS.getCounts();
     var favs = FS.getFavorites();
     var srcInfo = activeFrom();
@@ -332,25 +389,12 @@
     emptyEl.hidden = true;
 
     var html = '';
-    list.forEach(function (tool) {
-      var pinned = favs.indexOf(tool.id) !== -1;
-      var used = counts[tool.id] || 0;
-      var related = Boolean(srcInfo && tool.relatedProduct === srcInfo.key);
-      var meta = '';
-      if (related) meta += '<span class="badge badge-for for-product">For ' + esc(srcInfo.name) + '</span>';
-      meta += '<span class="tool-open">Open tool →</span>';
-      if (pinned) meta += '<span class="tool-pinned-flag">Pinned</span>';
-      if (used > 0) meta += '<span class="tool-used">Used ' + used + '×</span>';
-      if (tool.status && tool.status !== 'live') meta += '<span class="badge badge-warn">' + esc(tool.status) + '</span>';
-      html += '<article class="tool-card" data-id="' + esc(tool.id) + '">' +
-        '<span class="tool-icon">' + iconFor(tool.icon) + '</span>' +
-        '<div class="tool-body">' +
-          '<h3 class="tool-title"><a href="' + esc(withContext(tool.path || (tool.slug + '/'))) + '">' + esc(tool.title) + '</a></h3>' +
-          '<p class="tool-desc">' + esc(tool.desc) + '</p>' +
-          '<div class="tool-meta">' + meta + '</div>' +
-        '</div>' +
-        '<button type="button" class="fav-btn" data-fav="' + esc(tool.id) + '" aria-pressed="' + (pinned ? 'true' : 'false') + '" aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + esc(tool.title) + ' to the top">' + STAR_ICON + '</button>' +
-      '</article>';
+    list.forEach(function (item) {
+      if (item.kind === 'product') {
+        html += productCardHtml(item.key);
+      } else {
+        html += toolCardHtml(item.tool, counts, favs, srcInfo);
+      }
     });
     gridEl.innerHTML = html;
 
@@ -361,13 +405,14 @@
     }
   }
 
-  function renderCount(total, shown) {
-    var n = (registry.tools || []).length;
+  function renderCount(items) {
+    var nTools = (registry.tools || []).length;
+    var total = nTools + PRODUCT_ORDER.length;
     if (loadFailed) { countEl.textContent = 'Could not load tools'; return; }
-    if (shown === total && !query && selectedCats().length === 0) {
-      countEl.textContent = n + (n === 1 ? ' tool' : ' tools') + ' · free · no upload';
+    if (!query && selectedCats().length === 0) {
+      countEl.textContent = PRODUCT_ORDER.length + ' apps · ' + nTools + ' free tools · no upload';
     } else {
-      countEl.textContent = 'Showing ' + shown + ' of ' + n + (n === 1 ? ' tool' : ' tools');
+      countEl.textContent = 'Showing ' + (items ? items.length : 0) + ' of ' + total;
     }
   }
 
@@ -537,7 +582,6 @@
     if (track === 'B') {
       proSectionEl.hidden = true;
       proPanelEl.innerHTML = '';
-      if (alsoEl) { alsoEl.hidden = true; alsoEl.innerHTML = ''; }
       renderStickyCta('');
       return;
     }
@@ -546,7 +590,6 @@
     if (!info) {
       proSectionEl.hidden = true;
       proPanelEl.innerHTML = '';
-      if (alsoEl) { alsoEl.hidden = true; alsoEl.innerHTML = ''; }
       renderStickyCta('');
       return;
     }
@@ -554,21 +597,16 @@
     proSectionEl.hidden = false;
     if (track === 'A-from') {
       proPanelEl.innerHTML = productStripHtml(key, info, active);
-      if (alsoEl) { alsoEl.hidden = true; alsoEl.innerHTML = ''; }
     } else {
       proPanelEl.innerHTML = active ? activePanelHtml(key, info) : upgradePanelHtml(key, info);
-      if (alsoEl) {
-        alsoEl.innerHTML = alsoBlockHtml(key);
-        alsoEl.hidden = false;
-      }
     }
     renderStickyCta((track === 'A-pro' && !active && isMobileView()) ? key : '');
   }
 
-  /* ------------------------------------------------------------ apps block */
+  /* --------------------------------------------------- product grid cards */
 
   /* Hub state badge: solid green ✓ PRO vs neutral FREE. The biggest visual
-     contrast on the hub (docs/fluxlabs-hub-launcher-spec.md §15-3). */
+     contrast on the unified grid (docs/fluxlabs-hub-launcher-spec.md §15-3). */
   function hubStateBadgeHtml(key) {
     if (FS.isActive(key)) {
       return '<span class="badge badge-active hub-state-badge" data-status="active">' + CHECK_ICON + 'PRO</span>';
@@ -580,66 +618,30 @@
     return '<span class="badge badge-free hub-state-badge" data-status="free">FREE</span>';
   }
 
-  function appRowHtml(key, opts) {
+  /* FluxBridge / FluxLabs Mirror are the first two cards of the ONE unified
+     grid: the exact .fl-card anatomy of the free-tool cards beside them,
+     differing only by the FREE vs ✓ PRO badge and the action
+     (See Pro → when free; Manage license · Open → when active). */
+  function productCardHtml(key) {
     var info = FROM_INFO[key];
     var active = FS.isActive(key);
-    var headingTag = opts.headingTag || 'h3';
+    var entry = FS.getEntitlement(key);
+    var status = active ? 'active' : ((entry && entry.status === 'invalid') ? 'recheck' : 'free');
     var actions;
     if (active) {
       actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">Manage license</button>' +
-        '<a class="promo-link" href="' + esc(opts.activeHref || withContext(info.pageHref)) + '">' + esc(info.openLabel) + '</a>';
-    } else if (opts.mode === 'track-b') {
-      actions = '<a class="btn btn-ghost btn-sm" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">See Pro →</a>';
+        '<a class="fl-card-cta fl-card-open" href="' + esc(withContext(info.pageHref)) + '" data-open="' + esc(key) + '">Open →</a>';
     } else {
-      actions = '<a class="btn btn-ghost btn-sm" href="' + esc(opts.viewHref || withContext(info.pageHref)) + '" data-view="' + esc(key) + '">View ' + esc(info.name) + ' →</a>';
+      actions = '<a class="fl-card-cta" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">See Pro →</a>';
     }
-    var meta = (!active && opts.meta) ? '<p class="app-row-meta">' + esc(opts.meta) + '</p>' : '';
-    return '<div class="app-row' + (active ? ' is-active' : ' is-free') + '" data-app="' + esc(key) + '" data-status="' + (active ? 'active' : 'free') + '">' +
-      '<span class="product-mark" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + (active ? '<span class="tile-check">' + CHECK_ICON + '</span>' : '') + '</span>' +
-      '<div class="app-row-main">' +
-        '<div class="app-row-title-row"><' + headingTag + ' class="app-row-name">' + esc(info.name) + '</' + headingTag + '>' + hubStateBadgeHtml(key) + '</div>' +
-        '<p class="app-row-desc">' + esc(info.desc) + '</p>' + meta +
+    return '<article class="fl-card is-product' + (active ? ' is-active' : '') + '" data-app="' + esc(key) + '" data-status="' + status + '">' +
+      '<span class="tool-icon" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
+      '<div class="fl-card-body">' +
+        '<h3 class="fl-card-name">' + esc(info.name) + ' ' + hubStateBadgeHtml(key) + '</h3>' +
+        '<p class="fl-card-desc">' + esc(info.desc) + '</p>' +
+        '<span class="fl-card-foot">' + actions + '</span>' +
       '</div>' +
-      '<div class="app-row-actions">' + actions + '</div>' +
-    '</div>';
-  }
-
-  function alsoBlockHtml(key) {
-    var other = otherKey(key);
-    return '<section class="apps-block also-block" aria-labelledby="also-title">' +
-      '<p class="apps-eyebrow" id="also-title">Also from FluxLabs</p>' +
-      appRowHtml(key, { mode: 'lineup', headingTag: 'h2' }) +
-      appRowHtml(other, { mode: 'lineup', headingTag: 'h2' }) +
-    '</section>';
-  }
-
-  function renderAppsBlock() {
-    if (!appsEl) return;
-    var track = trackName();
-    if (track === 'A-pro') {
-      /* ?intent=pro shows the "Also from FluxLabs" lineup right under the
-         panel, so the below-tools apps slot stays empty. */
-      appsEl.innerHTML = '';
-      return;
-    }
-    if (track === 'B') {
-      appsEl.innerHTML = '<section class="apps-block" aria-labelledby="apps-title">' +
-        '<div class="apps-head"><h2 class="apps-eyebrow" id="apps-title">FLUXLABS APPS · FREE TO TRY</h2></div>' +
-        appRowHtml('fluxbridge', { mode: 'track-b', headingTag: 'h3', meta: 'Free 30-min sessions' }) +
-        appRowHtml('mirror', { mode: 'track-b', headingTag: 'h3', meta: 'Free 30-min sessions' }) +
-        '<div class="apps-foot">' +
-          '<p class="apps-note">All web tools are free — no account, no upload.</p>' +
-          '<button type="button" class="link-btn js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet">Already bought? Activate a license</button>' +
-        '</div>' +
-      '</section>';
-      return;
-    }
-    var key = panelKey();
-    var other = otherKey(key);
-    appsEl.innerHTML = '<section class="apps-block apps-block-other" aria-label="Other FluxLabs app">' +
-      '<p class="apps-eyebrow">Other FluxLabs app</p>' +
-      appRowHtml(other, { mode: 'other', headingTag: 'h2', activeHref: withContext(FROM_INFO[other].pageHref) }) +
-    '</section>';
+    '</article>';
   }
 
   /* ------------------------------------------------------------ context bar */
@@ -647,7 +649,7 @@
   function renderContextBar() {
     if (!fromBannerEl) return;
     var info = activeFrom();
-    /* ?intent=pro: the upgrade panel + "Also from FluxLabs" lineup speak for
+    /* ?intent=pro: the upgrade panel + the unified grid speak for
        themselves — no context bar copy or badge clutter on the purchase screen. */
     if (!info || intent === 'pro') {
       fromBannerEl.hidden = true;
@@ -712,7 +714,7 @@
 
   function renderAll() {
     if (!registry) return;
-    var list = filteredTools();
+    var items = gridItems();
     renderChips();
     var catsNow = selectedCats();
     if (chipDetailsEl) {
@@ -723,12 +725,11 @@
           : 'Filter by category';
       }
     }
-    renderGrid();
-    renderCount((registry.tools || []).length, list.length);
+    renderGrid(items);
+    renderCount(items);
     renderRecent();
     renderContextBar();
     renderProSection();
-    renderAppsBlock();
 
     var hasFilter = Boolean(query) || selectedCats().length > 0;
     if (subrowEl) subrowEl.hidden = !hasFilter;
@@ -825,7 +826,6 @@
       } else {
         renderContextBar();
         renderProSection();
-        renderAppsBlock();
       }
     });
 
@@ -876,8 +876,6 @@
     fromBannerEl = doc.getElementById('from-banner');
     proSectionEl = doc.getElementById('pro-section');
     proPanelEl = doc.getElementById('pro-panel');
-    alsoEl = doc.getElementById('pro-also');
-    appsEl = doc.getElementById('apps-block');
     stickyEl = doc.getElementById('pro-sticky');
     chipDetailsEl = doc.getElementById('chip-details');
     chipSummaryEl = doc.getElementById('chip-summary');
@@ -888,7 +886,6 @@
     renderContextBar();
     if (FS) {
       renderProSection();
-      renderAppsBlock();
     }
     bindEvents();
     loadTools();
@@ -900,6 +897,7 @@
     normalizeIntent: normalizeIntent,
     buildQueryString: buildQueryString,
     PRODUCT_PLANS: PRODUCT_PLANS,
+    PRODUCT_ORDER: PRODUCT_ORDER,
     FROM_INFO: FROM_INFO
   };
 

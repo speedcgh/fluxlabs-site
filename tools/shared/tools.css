@@ -1026,28 +1026,22 @@ body.track-a .hub-subrow[hidden] { display: none; }
 .recent-name { font-weight: 700; font-size: 14px; line-height: 1.3; }
 .recent-time { color: var(--soft); font-size: 12px; line-height: 1.3; }
 
+/* ONE unified grid (2026-12-28): FluxBridge + FluxLabs Mirror + the 7 free
+   tools = 9 .fl-card cards -> a complete 3x3 square on desktop. */
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+  align-items: stretch;
+}
+.tool-grid > .fl-card { height: 100%; }
+@media (max-width: 900px) {
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .tool-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-.tool-card {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-}
-.tool-card:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow);
-}
 .tool-icon {
   display: inline-flex;
   align-items: center;
@@ -1061,41 +1055,6 @@ body.track-a .hub-subrow[hidden] { display: none; }
   flex: 0 0 auto;
 }
 .tool-icon svg { width: 21px; height: 21px; }
-.tool-body { min-width: 0; flex: 1 1 auto; }
-.tool-title {
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.tool-title a {
-  color: var(--ink);
-  text-decoration: none;
-}
-.tool-title a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-}
-.tool-card:hover .tool-title a { color: var(--accent-dark); }
-.tool-desc {
-  margin: 3px 0 8px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.45;
-}
-.tool-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 13.5px;
-}
-.tool-open { color: var(--accent); font-weight: 600; }
-.tool-used { color: var(--soft); font-size: 12.5px; }
-.tool-pinned-flag { color: var(--amber-ink); font-size: 12.5px; font-weight: 700; }
 
 .fav-btn {
   position: relative;
@@ -1127,70 +1086,20 @@ body.track-a .hub-subrow[hidden] { display: none; }
 }
 .empty-state p { margin: 0 0 12px; }
 
-/* ==========================================================================
-   Apps block (track B: FLUXLABS APPS · FREE TO TRY after the tools /
-   track A: "Other FluxLabs app" 1-row)
-   ========================================================================== */
-
-.apps-block {
-  margin-top: 22px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-.apps-eyebrow {
-  margin: 0 0 4px;
-  color: var(--accent-dark);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.apps-block-other { padding-top: 12px; }
-.apps-block-other .apps-eyebrow { color: var(--soft); }
-.app-row {
+/* Quiet one-line footer under the unified grid: no box, no card. Hidden on
+   ?intent=pro where the upgrade panel already offers "Activate your key". */
+.grid-quiet {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  gap: 0 10px;
+  margin: 10px 0 0;
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
-.apps-head + .app-row,
-.apps-eyebrow + .app-row { border-top: 0; }
-.apps-block-other .app-row { border-top: 0; padding-bottom: 0; }
-.app-row .product-mark { margin-top: 0; }
-.app-row-main { flex: 1 1 200px; min-width: 0; }
-.app-row-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.app-row-name {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.app-row-desc { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-.app-row-meta { margin: 0; color: var(--soft); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.app-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-left: auto; }
-.app-row.is-active .product-mark { background: var(--state-active-tile-bg); color: var(--state-active-tile-ink); }
-.apps-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.apps-note { margin: 0; color: var(--soft); font-size: 12.5px; }
-
-@media (max-width: 560px) {
-  .app-row { gap: 8px 10px; }
-  .app-row-meta { flex: 1 1 auto; }
-  .app-row-actions { margin-left: 0; width: 100%; }
-  .app-row-actions .btn { flex: 0 1 auto; }
-}
+.grid-quiet .link-btn { font-size: 13px; }
+body.intent-pro .grid-quiet { display: none; }
 
 /* Promo / recommendation card (1-line) */
 .promo-card {
@@ -3033,7 +2942,8 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   font-size: 13px;
   line-height: 1.3;
 }
-.fl-card-cta { color: var(--accent); font-weight: 700; }
+.fl-card-cta { color: var(--accent); font-weight: 700; text-decoration: none; }
+a.fl-card-cta:hover { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 3px; }
 .fl-card-tag {
   display: inline-flex;
   align-items: center;
@@ -3057,10 +2967,12 @@ body.prefocus #pro-title:focus-visible { outline: none; }
 }
 .fl-card.is-product.is-active .tool-icon { background: var(--state-active-tile-bg); color: var(--state-active-tile-ink); }
 .fl-card.is-product.is-active .fl-card-name a { color: var(--state-active-ink); }
+.fl-card.is-product.is-active .fl-card-name { color: var(--state-active-ink); }
 .fl-card.is-product.is-active .fl-card-desc { color: var(--state-active-muted); }
 .fl-card.is-product.is-active .fl-card-cta { color: var(--state-active-ink); }
 
-/* Hub FREE vs PRO state badges (solid green PRO vs neutral FREE) */
+/* Hub FREE vs PRO state badges (solid green PRO vs neutral FREE) — inside the
+   unified grid's product cards, sized to sit inline with the 15px card name. */
 .hub-state-badge {
   padding: 5px 12px;
   font-size: 13px;
@@ -3068,6 +2980,7 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   letter-spacing: 0.05em;
   line-height: 1.2;
 }
+.fl-card-name .hub-state-badge { padding: 2px 8px; font-size: 12px; letter-spacing: 0.04em; }
 .hub-state-badge[data-status="free"] {
   border: 1.5px solid var(--state-free-badge-line);
   background: var(--state-free-badge-bg);
@@ -3078,15 +2991,6 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   background: var(--state-active-badge-bg);
   color: var(--state-active-badge-ink);
 }
-.app-row.is-free .app-row-name { color: var(--ink); }
-.app-row.is-active { border-top-color: var(--state-active-line); }
-.app-row.is-active .app-row-name { color: var(--state-active-ink); }
-.app-row .app-row-meta { margin: 2px 0 0; color: var(--soft); font-size: 12.5px; font-weight: 600; }
-
-/* "Also from FluxLabs" lineup on ?intent=pro (sits right under the panel) */
-.also-slot[hidden] { display: none; }
-.also-block { margin-top: 12px; }
-.also-block .apps-eyebrow { margin-bottom: 0; }
 
 @media (max-width: 560px) {
   .fl-more-grid { grid-template-columns: minmax(0, 1fr); }
