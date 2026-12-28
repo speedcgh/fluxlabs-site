@@ -78,6 +78,20 @@
       "relatedProduct": "fluxbridge",
       "keywords": ["usb", "tethering", "network", "dns", "internet", "check", "diagnose", "hotspot", "latency", "ping", "troubleshoot"],
       "added": "2026-12-28"
+    },
+    {
+      "id": "tethering-speed-test",
+      "slug": "tethering-speed-test",
+      "path": "tethering-speed-test/",
+      "category": "network",
+      "title": "USB vs Wi-Fi Tethering Speed Test",
+      "desc": "Compare hotspot vs USB speed",
+      "longDesc": "Run a free in-browser speed test on a phone's Wi-Fi hotspot and USB tethering, save both results and compare download speed, median ping and jitter side by side. No file upload.",
+      "icon": "network",
+      "status": "live",
+      "relatedProduct": "fluxbridge",
+      "keywords": ["usb", "tethering", "wifi", "hotspot", "speed", "test", "speedtest", "ping", "jitter", "compare", "mbps", "network", "fluxbridge"],
+      "added": "2026-12-28"
     }
   ]
 }

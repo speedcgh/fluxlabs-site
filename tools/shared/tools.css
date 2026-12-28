@@ -2387,3 +2387,202 @@ body.prefocus #pro-title:focus-visible { outline: none; }
 }
 .more-tools-list a:hover { color: var(--accent-dark); text-decoration: underline; }
 .more-tools-list strong { color: var(--ink); font-weight: 700; margin-right: 4px; }
+
+/* ==========================================================================
+   USB vs Wi-Fi Tethering Speed Test
+   ========================================================================== */
+
+.tst-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+@media (max-width: 900px) {
+  .tst-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.tst-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.tst-data-warn { margin: 0 0 14px; }
+
+.tst-size-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.tst-run-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+.tst-run-row .btn { flex: 0 0 auto; }
+.tst-run-meta { flex: 1 1 200px; }
+
+.tst-progress { margin-top: 14px; }
+.tst-progress-track {
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.tst-progress-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: var(--accent-solid);
+  transition: width 0.12s linear;
+}
+.tst-progress-text { margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+#tst-phases { margin-top: 14px; }
+.probe-row[data-state="active"] { border-left-color: var(--accent); }
+.probe-row[data-state="active"] .probe-value { color: var(--accent-ink); font-weight: 600; }
+.probe-row[data-state="cancelled"] { border-left-color: var(--soft); }
+.probe-row[data-state="cancelled"] .probe-value { color: var(--soft); }
+
+.tst-result {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.tst-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.tst-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.tst-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.tst-metric-label {
+  color: var(--soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tst-metric-value {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tst-metric-unit { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+.tst-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.tst-save-row .btn { flex: 1 1 210px; }
+.tst-save-row .btn[data-filled="true"] { border-color: var(--green-line); color: var(--green-ink); }
+
+.tst-slot-status { margin-top: 14px; font-size: 13px; }
+
+/* A/B comparison card */
+.tst-compare-verdict {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.tst-cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.tst-cmp-card {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.tst-cmp-card[data-winner="usb"] { border-color: var(--accent-line); }
+.tst-cmp-title {
+  margin: 0 0 8px;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tst-cmp-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tst-cmp-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-badge);
+  background: var(--surface);
+  min-width: 0;
+}
+.tst-cmp-side.is-winner { border-color: var(--accent-solid); box-shadow: inset 0 0 0 1px var(--accent-solid); }
+.tst-cmp-side-name { color: var(--soft); font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+.tst-cmp-side-value { color: var(--ink); font-size: 19px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tst-cmp-delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tst-cmp-win {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-badge);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.tst-cmp-win[data-win="usb"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.tst-cmp-win[data-win="wifi"] { border-color: var(--green-line); background: var(--green-soft); color: var(--green-ink); }
+
+.tst-how-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tst-how-list code { font-size: 12px; word-break: break-all; }
+.tst-how-list strong { color: var(--ink); }
+
+@media (max-width: 440px) {
+  .tst-cmp-pair { grid-template-columns: minmax(0, 1fr); }
+  .tst-save-row .btn { flex-basis: 100%; white-space: normal; }
+}

@@ -1,15 +1,17 @@
 /* ==========================================================================
    FluxLabs Tools — shared network probe module (tools/shared/network-probe.js)
    Pure Web APIs only (fetch + performance.now + navigator.onLine/connection).
-   Used by USB Tethering Check now; reusable by the Speed Test tool later.
+   Used by USB Tethering Check and USB vs Wi-Fi Tethering Speed Test.
 
    Diagnostic requests go to Cloudflare's public endpoints:
      - https://1.1.1.1/cdn-cgi/trace                 (IP literal — no DNS needed)
      - https://cloudflare-dns.com/dns-query?...      (DoH JSON, name=www.cloudflare.com&type=A)
      - https://www.cloudflare.com/                   (normal website request, no-cors)
      - https://speed.cloudflare.com/__down?bytes=0   (tiny HTTP RTT sample)
-   No file is uploaded. Pure helpers are exported on globalThis.FluxNetProbe
-   for unit tests (V8 via py_mini_racer).
+     - https://speed.cloudflare.com/__down?bytes=N   (streamed download speed sample)
+   No file is uploaded (the speed test downloads only). Pure helpers and the
+   A/B comparison functions are exported on globalThis.FluxNetProbe for unit
+   tests (V8 via py_mini_racer).
    ========================================================================== */
 
 (function (global) {
@@ -19,14 +21,31 @@
     directIp: 'https://1.1.1.1/cdn-cgi/trace',
     dns: 'https://cloudflare-dns.com/dns-query?name=www.cloudflare.com&type=A',
     internet: 'https://www.cloudflare.com/',
-    latency: 'https://speed.cloudflare.com/__down?bytes=0'
+    latency: 'https://speed.cloudflare.com/__down?bytes=0',
+    speedDownBase: 'https://speed.cloudflare.com/__down'
   };
 
   var DEFAULTS = {
     probeTimeoutMs: 6000,
     latencySamples: 8,
-    latencyTimeoutMs: 4000
+    latencyTimeoutMs: 4000,
+    speedLatencySamples: 10,
+    downloadBytes: 5242880,
+    downloadTimeoutMs: 45000
   };
+
+  /* Speed test: two saved slots (A/B). Labels are the exact slot names shown
+     on the page, in the comparison card and in the copied report. */
+  var SLOTS = [
+    { id: 'wifi', label: 'Wi-Fi hotspot', short: 'Wi-Fi' },
+    { id: 'usb', label: 'USB tethering / FluxBridge', short: 'USB' }
+  ];
+
+  var COMPARE_METRICS = [
+    { key: 'mbps', label: 'Download speed', unit: 'Mbps', higherIsBetter: true },
+    { key: 'ping', label: 'Median ping', unit: 'ms', higherIsBetter: false },
+    { key: 'jitter', label: 'Jitter', unit: 'ms', higherIsBetter: false }
+  ];
 
   var OUTCOME_IDS = ['ok', 'dns-fail', 'internet-fail', 'both-fail'];
 
@@ -70,6 +89,60 @@
       mean: round1(sum / n),
       jitter: jitterCount ? round1(jitterSum / jitterCount) : 0
     };
+  }
+
+  function round2(n) {
+    return Math.round(Number(n) * 100) / 100;
+  }
+
+  function slotLabel(id) {
+    for (var i = 0; i < SLOTS.length; i++) {
+      if (SLOTS[i].id === id) return SLOTS[i].label;
+    }
+    return String(id || '');
+  }
+
+  /* Cloudflare public speed endpoint for a download of N bytes. */
+  function downloadUrl(bytes) {
+    var n = Math.floor(Number(bytes));
+    if (!isFinite(n) || n < 0) n = 0;
+    return ENDPOINTS.speedDownBase + '?bytes=' + n;
+  }
+
+  function mbToBytes(mb) {
+    var m = Number(mb);
+    if (!isFinite(m) || m <= 0) return DEFAULTS.downloadBytes;
+    return Math.floor(m * 1048576);
+  }
+
+  /* Mbps from bytes transferred over a duration in milliseconds. */
+  function computeMbps(bytes, ms) {
+    var b = Number(bytes), t = Number(ms);
+    if (!isFinite(b) || !isFinite(t) || b <= 0 || t <= 0) return 0;
+    return round2((b * 8) / (t / 1000) / 1000000);
+  }
+
+  function formatMbps(value) {
+    if (value === null || value === undefined || value === '' || !isFinite(Number(value))) return '—';
+    var v = Number(value);
+    return (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10)) + ' Mbps';
+  }
+
+  function formatDataSize(bytes) {
+    var b = Number(bytes);
+    if (!isFinite(b) || b < 0) return '—';
+    if (b >= 1048576) return (Math.round((b / 1048576) * 10) / 10).toFixed(1) + ' MB';
+    if (b >= 1024) return (Math.round((b / 1024) * 10) / 10).toFixed(1) + ' KB';
+    return Math.round(b) + ' B';
+  }
+
+  /* Local "YYYY-MM-DD HH:MM" stamp for a saved slot's ISO time. */
+  function formatStamp(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
   /* 1.1.1.1/cdn-cgi/trace returns plain key=value lines. */
@@ -256,7 +329,7 @@
 
   /* Runs one request and resolves (never rejects) with
      { ok, ms, status, type, body, error }. ms covers headers + body read. */
-  function timedRequest(fetchImpl, url, options, timeoutMs, nowFn, readBody) {
+  function timedRequest(fetchImpl, url, options, timeoutMs, nowFn, readBody, externalSignal) {
     var started = nowFn();
     var opts = {};
     var k;
@@ -265,6 +338,9 @@
         if (Object.prototype.hasOwnProperty.call(options, k)) opts[k] = options[k];
       }
     }
+    if (externalSignal && externalSignal.aborted) {
+      return Promise.resolve({ ok: false, ms: 0, status: 0, type: '', body: null, error: 'cancelled' });
+    }
     var controller = null;
     if (typeof global.AbortController === 'function') {
       controller = new global.AbortController();
@@ -272,9 +348,16 @@
     }
     return new Promise(function (resolve) {
       var settled = false;
+      var onAbort = function () {
+        try { if (controller) controller.abort(); } catch (e) { /* ignore */ }
+      };
+      if (externalSignal && controller && externalSignal.addEventListener) {
+        externalSignal.addEventListener('abort', onAbort, { once: true });
+      }
       var timer = global.setTimeout(function () {
         if (settled) return;
         settled = true;
+        if (externalSignal && externalSignal.removeEventListener) externalSignal.removeEventListener('abort', onAbort);
         try { if (controller) controller.abort(); } catch (e) { /* ignore */ }
         resolve({ ok: false, ms: round1(nowFn() - started), status: 0, type: '', body: null, error: 'timeout' });
       }, timeoutMs || DEFAULTS.probeTimeoutMs);
@@ -283,6 +366,7 @@
         if (settled) return;
         settled = true;
         global.clearTimeout(timer);
+        if (externalSignal && externalSignal.removeEventListener) externalSignal.removeEventListener('abort', onAbort);
         result.ms = round1(nowFn() - started);
         result.type = result.type || '';
         result.body = result.body === undefined ? null : result.body;
@@ -314,7 +398,8 @@
         });
       }).catch(function (err) {
         var msg = (err && err.name === 'AbortError') ? 'aborted' : ((err && err.message) ? err.message : 'network error');
-        if (/failed to fetch|networkerror|load failed/i.test(msg)) msg = 'unreachable';
+        if (externalSignal && externalSignal.aborted) msg = 'cancelled';
+        else if (/failed to fetch|networkerror|load failed/i.test(msg)) msg = 'unreachable';
         finish({ ok: false, status: 0, error: msg });
       });
     });
@@ -384,29 +469,172 @@
     var nowFn = o.now || defaultNow;
     var total = (typeof o.samples === 'number' && o.samples > 0) ? Math.floor(o.samples) : DEFAULTS.latencySamples;
     var sampleTimeoutMs = o.sampleTimeoutMs || DEFAULTS.latencyTimeoutMs;
-    if (!fetchImpl) return Promise.resolve({ ok: false, attempted: 0, failed: 0, samples: [], stats: computeStats([]) });
+    var externalSignal = o.signal || null;
+    var onSample = typeof o.onSample === 'function' ? o.onSample : null;
+    if (!fetchImpl) return Promise.resolve({ ok: false, attempted: 0, failed: 0, cancelled: false, samples: [], stats: computeStats([]) });
 
     var samples = [];
     var failures = 0;
     var attempted = 0;
 
+    function isCancelled() { return Boolean(externalSignal && externalSignal.aborted); }
+
     function done() {
-      return { ok: samples.length > 0, attempted: attempted, failed: failures, samples: samples, stats: computeStats(samples) };
+      return { ok: samples.length > 0, attempted: attempted, failed: failures, cancelled: isCancelled(), samples: samples, stats: computeStats(samples) };
     }
 
     function next() {
       if (attempted >= total) return Promise.resolve(done());
+      if (isCancelled()) return Promise.resolve(done());
       attempted++;
       return timedRequest(fetchImpl, ENDPOINTS.latency, { cache: 'no-store', mode: 'cors' }, sampleTimeoutMs, nowFn,
-        function (res) { return res.arrayBuffer ? res.arrayBuffer() : null; }
+        function (res) { return res.arrayBuffer ? res.arrayBuffer() : null; }, externalSignal
       ).then(function (r) {
-        if (r.ok) { failures = 0; samples.push(r.ms); } else { failures++; }
+        if (isCancelled()) return done();
+        if (r.ok) {
+          failures = 0;
+          samples.push(r.ms);
+          if (onSample) onSample({ index: samples.length, attempted: attempted, total: total, ms: r.ms, ok: true, stats: computeStats(samples) });
+        } else {
+          failures++;
+          if (onSample) onSample({ index: samples.length, attempted: attempted, total: total, ms: null, ok: false });
+        }
         /* Two failures in a row: the endpoint is not reachable — stop early. */
         if (failures >= 2) return done();
         return next();
       });
     }
     return next();
+  }
+
+  /* Streamed download from speed.cloudflare.com/__down?bytes=N.
+     Reads the response body with ReadableStream (res.body.getReader()) so the
+     page can show live progress and cancel mid-download. Resolves (never
+     rejects) with { ok, bytes, expected, durationMs, mbps, error, cancelled }. */
+  function measureDownload(options) {
+    var o = options || {};
+    var fetchImpl = o.fetch || defaultFetch();
+    var nowFn = o.now || defaultNow;
+    var onProgress = typeof o.onProgress === 'function' ? o.onProgress : function () {};
+    var expected = (typeof o.bytes === 'number' && o.bytes > 0) ? Math.floor(o.bytes) : DEFAULTS.downloadBytes;
+    var timeoutMs = o.timeoutMs || DEFAULTS.downloadTimeoutMs;
+    var externalSignal = o.signal || null;
+    if (!fetchImpl) {
+      return Promise.resolve({ ok: false, bytes: 0, expected: expected, durationMs: 0, mbps: 0, error: 'fetch unavailable', cancelled: false });
+    }
+    if (externalSignal && externalSignal.aborted) {
+      return Promise.resolve({ ok: false, bytes: 0, expected: expected, durationMs: 0, mbps: 0, error: 'cancelled', cancelled: true });
+    }
+    var controller = typeof global.AbortController === 'function' ? new global.AbortController() : null;
+    var started = nowFn();
+    var loaded = 0;
+
+    return new Promise(function (resolve) {
+      var settled = false;
+      var lastProgressAt = started;
+      var onAbort = function () {
+        try { if (controller) controller.abort(); } catch (e) { /* ignore */ }
+      };
+      if (externalSignal && controller && externalSignal.addEventListener) {
+        externalSignal.addEventListener('abort', onAbort, { once: true });
+      }
+      var timer = global.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        if (externalSignal && externalSignal.removeEventListener) externalSignal.removeEventListener('abort', onAbort);
+        try { if (controller) controller.abort(); } catch (e) { /* ignore */ }
+        resolve({ ok: false, bytes: loaded, expected: expected, durationMs: round1(nowFn() - started), mbps: 0, error: 'timeout', cancelled: false });
+      }, timeoutMs);
+
+      function finish(res) {
+        if (settled) return;
+        settled = true;
+        global.clearTimeout(timer);
+        if (externalSignal && externalSignal.removeEventListener) externalSignal.removeEventListener('abort', onAbort);
+        res.expected = expected;
+        res.durationMs = round1(nowFn() - started);
+        if (!(res.durationMs > 0)) res.durationMs = 0.1;
+        res.mbps = res.ok ? computeMbps(res.bytes, res.durationMs) : 0;
+        res.cancelled = Boolean((externalSignal && externalSignal.aborted) || res.error === 'cancelled');
+        resolve(res);
+      }
+
+      function report(force) {
+        var nowMs = nowFn();
+        if (!force && (nowMs - lastProgressAt) < 60) return;
+        lastProgressAt = nowMs;
+        var elapsed = nowMs - started;
+        onProgress({ loaded: loaded, expected: expected, elapsedMs: round1(elapsed), mbps: computeMbps(loaded, elapsed) });
+      }
+
+      var pending;
+      try {
+        var fetchOpts = { cache: 'no-store', mode: 'cors' };
+        if (controller) fetchOpts.signal = controller.signal;
+        pending = fetchImpl(downloadUrl(expected), fetchOpts);
+      } catch (e) {
+        finish({ ok: false, bytes: 0, error: 'fetch failed' });
+        return;
+      }
+
+      Promise.resolve(pending).then(function (res) {
+        if (!res) { finish({ ok: false, bytes: 0, error: 'no response' }); return; }
+        if (!res.ok) { finish({ ok: false, bytes: 0, status: res.status || 0, error: 'HTTP ' + (res.status || 0) }); return; }
+
+        function readViaReader() {
+          var reader = res.body.getReader();
+          function pump() {
+            return reader.read().then(function (chunk) {
+              if (settled) {
+                try { if (reader.cancel) reader.cancel(); } catch (e) { /* ignore */ }
+                return true;
+              }
+              if (chunk.done) return true;
+              var value = chunk.value;
+              if (value) loaded += (typeof value.byteLength === 'number' ? value.byteLength : (value.length || 0));
+              report(false);
+              return pump();
+            });
+          }
+          return pump();
+        }
+
+        function readViaBuffer() {
+          if (typeof res.arrayBuffer === 'function') {
+            return res.arrayBuffer().then(function (buf) { loaded = buf ? buf.byteLength : 0; report(true); return true; });
+          }
+          if (typeof res.text === 'function') {
+            return res.text().then(function (t) { loaded = t ? t.length : 0; report(true); return true; });
+          }
+          loaded = 0;
+          return Promise.resolve(true);
+        }
+
+        var useReader = Boolean(res.body && typeof res.body.getReader === 'function');
+        var reading;
+        try {
+          reading = useReader ? readViaReader() : readViaBuffer();
+        } catch (e) {
+          finish({ ok: false, bytes: 0, error: 'read failed' });
+          return;
+        }
+        Promise.resolve(reading).then(function () {
+          report(true);
+          if (settled) return;
+          if (externalSignal && externalSignal.aborted) { finish({ ok: false, bytes: loaded, error: 'cancelled' }); return; }
+          if (!loaded) { finish({ ok: false, bytes: 0, error: 'empty response' }); return; }
+          finish({ ok: true, bytes: loaded, error: '' });
+        }).catch(function (err) {
+          if (settled) return;
+          var wasCancelled = Boolean(externalSignal && externalSignal.aborted) || (err && err.name === 'AbortError');
+          finish({ ok: false, bytes: loaded, error: wasCancelled ? 'cancelled' : 'stream failed' });
+        });
+      }).catch(function (err) {
+        if (settled) return;
+        var wasCancelled = Boolean(externalSignal && externalSignal.aborted) || (err && err.name === 'AbortError');
+        finish({ ok: false, bytes: loaded, error: wasCancelled ? 'cancelled' : 'unreachable' });
+      });
+    });
   }
 
   /* Run every probe. onUpdate(result) fires as each probe settles so the UI
@@ -449,7 +677,8 @@
         fetch: fetchImpl,
         now: nowFn,
         samples: o.latencySamples,
-        sampleTimeoutMs: o.latencyTimeoutMs
+        sampleTimeoutMs: o.latencyTimeoutMs,
+        signal: o.signal
       }).then(function (lat) {
         result.latency = lat;
         result.outcome = classifyProbes(result);
@@ -459,11 +688,182 @@
     });
   }
 
+  /* ------------------------------------------------------ speed test A/B */
+
+  /* Validate a saved slot object; returns a clean copy or null. */
+  function sanitizeSlot(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var rawPing = (raw.ping === null || raw.ping === undefined || raw.ping === '') ? NaN : Number(raw.ping);
+    var rawJitter = (raw.jitter === null || raw.jitter === undefined || raw.jitter === '') ? NaN : Number(raw.jitter);
+    var mbps = Number(raw.mbps);
+    if (!isFinite(mbps) || mbps <= 0) return null;
+    if (!isFinite(rawPing) || rawPing < 0) return null;
+    if (!isFinite(rawJitter) || rawJitter < 0) return null;
+    return {
+      mbps: round2(mbps),
+      ping: round1(rawPing),
+      jitter: round1(rawJitter),
+      pingMin: isFinite(Number(raw.pingMin)) ? round1(raw.pingMin) : round1(rawPing),
+      pingMax: isFinite(Number(raw.pingMax)) ? round1(raw.pingMax) : round1(rawPing),
+      pingCount: isFinite(Number(raw.pingCount)) ? Math.max(0, Math.floor(Number(raw.pingCount))) : 0,
+      bytes: isFinite(Number(raw.bytes)) ? Math.max(0, Math.floor(Number(raw.bytes))) : 0,
+      sizeMb: isFinite(Number(raw.sizeMb)) ? round1(raw.sizeMb) : 0,
+      durationMs: isFinite(Number(raw.durationMs)) ? round1(raw.durationMs) : 0,
+      at: typeof raw.at === 'string' ? raw.at : '',
+      connection: typeof raw.connection === 'string' ? raw.connection : ''
+    };
+  }
+
+  /* Parse the localStorage value ({ version, slots: { wifi, usb } }); tolerant
+     of corrupt JSON and partial data. */
+  function parseStoredSlots(raw) {
+    var data = raw;
+    if (typeof raw === 'string') {
+      if (!raw) return { wifi: null, usb: null };
+      try { data = JSON.parse(raw); } catch (e) { return { wifi: null, usb: null }; }
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { wifi: null, usb: null };
+    var src = (data.slots && typeof data.slots === 'object') ? data.slots : data;
+    return { wifi: sanitizeSlot(src.wifi), usb: sanitizeSlot(src.usb) };
+  }
+
+  function formatSignedNumber(value, decimals) {
+    var v = Number(value);
+    if (!isFinite(v)) return '—';
+    var abs = Math.abs(v);
+    var digits = (typeof decimals === 'number') ? decimals : 1;
+    var text = abs >= 100 ? String(Math.round(abs)) : abs.toFixed(digits);
+    return (v > 0 ? '+' : (v < 0 ? '-' : '')) + text;
+  }
+
+  /* Compare the two saved slots. Returns null when either slot is missing.
+     Delta is always USB − Wi-Fi; each metric names its winner (usb/wifi/tie).
+     A difference within 0.5% of the pair average (min 0.05 Mbps / 0.5 ms)
+     counts as a tie. */
+  function compareSlots(wifiRaw, usbRaw) {
+    var wifi = sanitizeSlot(wifiRaw);
+    var usb = sanitizeSlot(usbRaw);
+    if (!wifi || !usb) return null;
+    var metrics = [];
+    var usbWins = 0, wifiWins = 0, ties = 0;
+    for (var i = 0; i < COMPARE_METRICS.length; i++) {
+      var def = COMPARE_METRICS[i];
+      var wv = wifi[def.key];
+      var uv = usb[def.key];
+      var delta = round2(uv - wv);
+      var avg = (Math.abs(wv) + Math.abs(uv)) / 2;
+      /* Ties: within 0.5% of the pair average; at least 0.05 Mbps or 0.5 ms
+         (sub-millisecond jitter noise is not a meaningful win). */
+      var tieEps = Math.max(def.unit === 'ms' ? 0.5 : 0.05, avg * 0.005);
+      var winner = 'tie';
+      if (Math.abs(delta) > tieEps) {
+        if (def.higherIsBetter) winner = delta > 0 ? 'usb' : 'wifi';
+        else winner = delta < 0 ? 'usb' : 'wifi';
+      }
+      if (winner === 'usb') usbWins++;
+      else if (winner === 'wifi') wifiWins++;
+      else ties++;
+      metrics.push({
+        key: def.key,
+        label: def.label,
+        unit: def.unit,
+        higherIsBetter: def.higherIsBetter,
+        wifi: round2(wv),
+        usb: round2(uv),
+        delta: delta,
+        pct: wv > 0 ? round1((delta / wv) * 100) : null,
+        winner: winner
+      });
+    }
+    var winner = usbWins > wifiWins ? 'usb' : (wifiWins > usbWins ? 'wifi' : 'tie');
+    var summary;
+    if (winner === 'tie') {
+      summary = 'Even match — ' + usbWins + (usbWins === 1 ? ' win' : ' wins') + ' each' +
+        (ties ? ' · ' + ties + (ties === 1 ? ' tie' : ' ties') : '');
+    } else {
+      summary = slotLabel(winner) + ' wins ' + Math.max(usbWins, wifiWins) + ' of ' + COMPARE_METRICS.length + ' metrics';
+    }
+    return {
+      metrics: metrics,
+      usbWins: usbWins,
+      wifiWins: wifiWins,
+      ties: ties,
+      winner: winner,
+      summary: summary,
+      wifi: wifi,
+      usb: usb
+    };
+  }
+
+  /* "+33.4 Mbps (+73.9%)" — delta text for one compared metric. */
+  function formatDelta(metric) {
+    if (!metric) return '—';
+    var d = Number(metric.delta);
+    if (!isFinite(d)) return '—';
+    var out = formatSignedNumber(d, 1) + ' ' + metric.unit;
+    if (metric.pct !== null && metric.pct !== undefined && isFinite(Number(metric.pct))) {
+      var p = Math.abs(Number(metric.pct));
+      var sign = d > 0 ? '+' : (d < 0 ? '-' : '');
+      out += ' (' + sign + (Math.round(p * 10) / 10).toFixed(1) + '%)';
+    }
+    return out;
+  }
+
+  function winnerLabelFor(metric) {
+    if (!metric) return '';
+    if (metric.winner === 'tie') return 'Tie';
+    var side = metric.winner === 'usb' ? 'USB' : 'Wi-Fi';
+    if (metric.key === 'mbps') return side + ' faster';
+    if (metric.key === 'ping') return side + ' lower ping';
+    return side + ' lower jitter';
+  }
+
+  /* Plain-text comparison for the Copy button (and tests). */
+  function buildCompareReport(wifiRaw, usbRaw, isoTime) {
+    var cmp = compareSlots(wifiRaw, usbRaw);
+    if (!cmp) return '';
+    function slotLine(label, slot) {
+      return label + ': ' + formatMbps(slot.mbps) + ' · ping ' + slot.ping + ' ms · jitter ' + slot.jitter + ' ms' +
+        (slot.sizeMb ? ' · ' + formatDataSize(mbToBytes(slot.sizeMb)) : '') +
+        (slot.at ? ' · ' + formatStamp(slot.at) : '');
+    }
+    var lines = [];
+    lines.push('USB vs Wi-Fi Tethering Speed Test — FluxLabs Tools');
+    lines.push('https://getfluxlabs.com/tools/tethering-speed-test/');
+    if (isoTime) lines.push('Time: ' + isoTime);
+    lines.push(slotLine('Wi-Fi hotspot', cmp.wifi));
+    lines.push(slotLine('USB tethering / FluxBridge', cmp.usb));
+    lines.push('Delta (USB - Wi-Fi):');
+    for (var i = 0; i < cmp.metrics.length; i++) {
+      var m = cmp.metrics[i];
+      lines.push('  ' + m.label + ': ' + formatDelta(m) + ' · ' + winnerLabelFor(m));
+    }
+    lines.push('Winner: ' + cmp.summary);
+    lines.push('Note: HTTP to Cloudflare edge — not an ICMP ping. Download only; upload is not tested.');
+    return lines.join('\n');
+  }
+
   global.FluxNetProbe = {
     ENDPOINTS: ENDPOINTS,
     DEFAULTS: DEFAULTS,
     OUTCOME_IDS: OUTCOME_IDS,
     CHECKLIST: CHECKLIST,
+    SLOTS: SLOTS,
+    COMPARE_METRICS: COMPARE_METRICS,
+    slotLabel: slotLabel,
+    downloadUrl: downloadUrl,
+    mbToBytes: mbToBytes,
+    computeMbps: computeMbps,
+    formatMbps: formatMbps,
+    formatDataSize: formatDataSize,
+    formatStamp: formatStamp,
+    sanitizeSlot: sanitizeSlot,
+    parseStoredSlots: parseStoredSlots,
+    compareSlots: compareSlots,
+    formatDelta: formatDelta,
+    winnerLabelFor: winnerLabelFor,
+    buildCompareReport: buildCompareReport,
+    measureDownload: measureDownload,
     computeStats: computeStats,
     parseTrace: parseTrace,
     parseDoh: parseDoh,

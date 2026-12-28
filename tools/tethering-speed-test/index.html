@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <title>USB vs Wi-Fi Tethering Speed Test — Compare Hotspot vs USB Speed in Your Browser | FluxLabs Tools</title>
+  <meta name="description" content="Compare your phone's Wi-Fi hotspot and USB tethering (or FluxBridge) side by side. Run a free in-browser speed test, save each result and see the Mbps, ping and jitter difference. No file upload — about 5 MB of mobile data per run.">
+  <link rel="canonical" href="https://getfluxlabs.com/tools/tethering-speed-test/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FluxLabs Tools">
+  <meta property="og:title" content="USB vs Wi-Fi Tethering Speed Test — save and compare both connections">
+  <meta property="og:description" content="Run a free speed test over Wi-Fi hotspot and USB tethering, save both results in your browser and compare download speed, ping and jitter side by side. No file upload.">
+  <meta property="og:url" content="https://getfluxlabs.com/tools/tethering-speed-test/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="USB vs Wi-Fi Tethering Speed Test">
+  <meta name="twitter:description" content="Test Wi-Fi hotspot and USB tethering one after the other, save both results and see the difference in Mbps, ping and jitter — free in your browser.">
+  <link rel="stylesheet" href="../shared/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "USB vs Wi-Fi Tethering Speed Test",
+    "url": "https://getfluxlabs.com/tools/tethering-speed-test/",
+    "description": "Run a free in-browser speed test on a phone's Wi-Fi hotspot and on USB tethering, save both results and compare download speed, median ping and jitter side by side. No file upload.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FluxLabs", "url": "https://getfluxlabs.com/" }
+  }
+  </script>
+</head>
+<body data-page="tool" data-tool-id="tethering-speed-test" data-related-product="fluxbridge">
+
+<header id="fl-header" class="site-header"></header>
+
+<main>
+  <div class="wrap tool-page tool-page-speed">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Tethering Speed Test</span>
+    </nav>
+
+    <div class="tool-head">
+      <h1>USB vs Wi-Fi Tethering Speed Test</h1>
+      <p class="tool-sub">Run the same speed test once over your phone's Wi-Fi hotspot and once over USB tethering (or FluxBridge), save both results, and see which connection is faster and steadier — right in your browser.</p>
+      <p class="badge-local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>No file upload · runs in your browser</p>
+      <p class="privacy-note">To measure your connection, this page sends 10 tiny requests to <code>speed.cloudflare.com/__down?bytes=0</code> (latency) and downloads one test file from <code>speed.cloudflare.com/__down?bytes=5242880</code> (5 MB by default). Upload is not tested — nothing is uploaded from your device. No account is needed; saved results stay in this browser.</p>
+    </div>
+
+    <div class="tool-layout tst-layout">
+      <div class="tst-stack">
+        <section class="panel" aria-label="Tethering speed test">
+          <p class="alert tst-data-warn" id="tst-data-warn">Download test uses mobile data: about 5 MB per run (choose 3, 5 or 10 MB below). Upload is skipped to save data.</p>
+
+          <div class="tst-size-row">
+            <span class="field-label" id="tst-size-label">Download size</span>
+            <div class="seg" id="tst-sizes" role="group" aria-labelledby="tst-size-label">
+              <button type="button" class="seg-btn" data-size-mb="3" aria-pressed="false">3 MB</button>
+              <button type="button" class="seg-btn" data-size-mb="5" aria-pressed="true">5 MB</button>
+              <button type="button" class="seg-btn" data-size-mb="10" aria-pressed="false">10 MB</button>
+            </div>
+          </div>
+
+          <div class="tst-run-row">
+            <button type="button" class="btn btn-primary" id="tst-run">Start speed test</button>
+            <button type="button" class="btn btn-ghost" id="tst-cancel" hidden>Cancel</button>
+            <p class="status-line tst-run-meta" id="tst-run-meta" role="status" aria-live="polite">Ready — one run uses about 5 MB of mobile data.</p>
+          </div>
+
+          <div class="tst-progress" id="tst-progress" hidden>
+            <div class="tst-progress-track" id="tst-progress-track" role="progressbar" aria-label="Speed test progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="tst-progress-fill" id="tst-progress-fill"></span></div>
+            <p class="status-line tst-progress-text" id="tst-progress-text" role="status" aria-live="polite">Starting…</p>
+          </div>
+
+          <ul class="probe-list" id="tst-phases">
+            <li class="probe-row" id="tst-phase-ping" data-state="pending">
+              <span class="probe-name">Latency &amp; jitter<span class="probe-host">speed.cloudflare.com/__down?bytes=0 · 10 samples</span></span>
+              <span class="probe-value" id="tst-phase-ping-value">Not run yet</span>
+            </li>
+            <li class="probe-row" id="tst-phase-download" data-state="pending">
+              <span class="probe-name">Download<span class="probe-host">speed.cloudflare.com/__down?bytes=5242880</span></span>
+              <span class="probe-value" id="tst-phase-download-value">Not run yet</span>
+            </li>
+          </ul>
+
+          <section class="tst-result" id="tst-result" hidden aria-label="Latest speed test result">
+            <div class="tst-result-head">
+              <h2 class="panel-title">Latest result</h2>
+              <p class="panel-note" id="tst-result-time"></p>
+            </div>
+            <div class="tst-metrics">
+              <div class="tst-metric">
+                <span class="tst-metric-label">Download</span>
+                <span class="tst-metric-value" id="tst-res-mbps">—</span>
+                <span class="tst-metric-unit">Mbps</span>
+              </div>
+              <div class="tst-metric">
+                <span class="tst-metric-label">Median ping</span>
+                <span class="tst-metric-value" id="tst-res-ping">—</span>
+                <span class="tst-metric-unit">ms</span>
+              </div>
+              <div class="tst-metric">
+                <span class="tst-metric-label">Jitter</span>
+                <span class="tst-metric-value" id="tst-res-jitter">—</span>
+                <span class="tst-metric-unit">ms</span>
+              </div>
+            </div>
+            <p class="panel-note mt-8" id="tst-res-detail"></p>
+            <div class="tst-save-row">
+              <button type="button" class="btn btn-ghost" id="tst-save-wifi" disabled>Save as Wi-Fi hotspot</button>
+              <button type="button" class="btn btn-ghost" id="tst-save-usb" disabled>Save as USB tethering / FluxBridge</button>
+            </div>
+            <p class="status-line mt-8" id="tst-save-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <p class="status-line tst-slot-status" id="tst-slot-status" role="status" aria-live="polite"></p>
+          <noscript><p class="alert mt-12">Tethering Speed Test needs JavaScript. The measurement runs in your browser only — no files are uploaded.</p></noscript>
+        </section>
+
+        <section class="panel tst-compare" id="tst-compare" hidden aria-labelledby="tst-compare-title">
+          <div class="panel-head">
+            <h2 class="panel-title" id="tst-compare-title">Wi-Fi hotspot vs USB tethering</h2>
+            <span class="badge badge-for" id="tst-compare-badge">—</span>
+          </div>
+          <p class="tst-compare-verdict" id="tst-compare-verdict"></p>
+          <div class="tst-cmp-grid" id="tst-cmp-grid"></div>
+          <p class="panel-note mt-12" id="tst-compare-meta"></p>
+          <div class="usb-copy-row">
+            <button type="button" class="btn btn-ghost" id="tst-copy">Copy comparison</button>
+            <button type="button" class="btn btn-danger" id="tst-compare-reset">Reset saved results</button>
+            <p class="status-line" id="tst-copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="tool-side tst-side">
+        <section class="panel" aria-label="Browser connection info">
+          <h2 class="panel-title">Browser connection info</h2>
+          <div class="usb-device" id="tst-device"></div>
+          <p class="panel-note mt-8">Read from <code>navigator.connection</code> when your browser exposes it — a rough estimate, not a measurement. Hidden on browsers that do not provide it.</p>
+        </section>
+
+        <section class="panel" aria-label="How this test measures speed">
+          <h2 class="panel-title">How this test measures</h2>
+          <ul class="tst-how-list">
+            <li><strong>Ping &amp; jitter</strong> — 10 tiny requests to <code>speed.cloudflare.com/__down?bytes=0</code>. Jitter is the average change between consecutive samples.</li>
+            <li><strong>Download</strong> — one streamed download from <code>speed.cloudflare.com/__down?bytes=…</code> (5 MB by default), timed with <code>performance.now()</code>. You can cancel at any time.</li>
+            <li><strong>Upload is not tested</strong> — skipped to save mobile data.</li>
+            <li><strong>HTTP to Cloudflare edge</strong> — not an ICMP ping and no UDP packet-loss test.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="tool-below">
+      <section class="promo-card tst-promo" id="tst-promo" data-recommend data-product="fluxbridge" data-rec-desc="USB faster? Keep it — FluxBridge routes your whole Windows PC through your phone over one USB cable. Free to try." data-rec-ok-desc="USB faster? Keep it — FluxBridge routes your whole Windows PC through your phone over one USB cable. Free to try." data-rec-fail-desc="Wi-Fi won this run? FluxBridge still puts your whole Windows PC on your phone's connection over one USB cable — free to try." data-rec-cta="Try FluxBridge free →" aria-label="Recommended FluxLabs product"></section>
+
+      <section class="panel more-tools" aria-labelledby="more-tools-title">
+        <div class="more-tools-head">
+          <h2 class="panel-title" id="more-tools-title">More free FluxLabs tools</h2>
+          <a class="promo-link" href="/tools/">All free FluxLabs tools →</a>
+        </div>
+        <ul class="more-tools-list">
+          <li><a href="/tools/usb-tethering-check/"><strong>USB Tethering Check</strong> — diagnose DNS vs internet when tethering fails</a></li>
+          <li><a href="/tools/srt-sync/"><strong>SRT Sync</strong> — shift .srt subtitle timing locally</a></li>
+          <li><a href="/tools/webp-compress/"><strong>WebP Compress</strong> — batch compress PNG, JPG and WebP images</a></li>
+          <li><a href="/tools/pdf-merge/"><strong>PDF Merge</strong> — merge, reorder and extract PDF pages</a></li>
+          <li><a href="/tools/qr/"><strong>QR Generator</strong> — create QR codes as PNG or SVG</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="fl-footer" class="site-footer"></footer>
+
+<script src="../shared/flux-state.js" defer></script>
+<script src="../shared/header-footer.js" defer></script>
+<script src="../shared/network-probe.js" defer></script>
+<script src="tethering-speed-test.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
