@@ -2371,22 +2371,38 @@ body.prefocus #pro-title:focus-visible { outline: none; }
 }
 .more-tools-list {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 2px 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
 }
+.more-tools-list li { min-width: 0; }
 .more-tools-list a {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
   min-height: 44px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 13px;
+  line-height: 1.4;
   text-decoration: none;
 }
-.more-tools-list a:hover { color: var(--accent-dark); text-decoration: underline; }
-.more-tools-list strong { color: var(--ink); font-weight: 700; margin-right: 4px; }
+.more-tools-list a:hover { color: var(--accent-dark); }
+.more-tools-list a:hover strong { text-decoration: underline; }
+.more-tools-list strong {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.more-tools-list span { display: block; }
+@media (max-width: 640px) {
+  .more-tools-list { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ==========================================================================
    USB vs Wi-Fi Tethering Speed Test
@@ -2505,9 +2521,10 @@ body.prefocus #pro-title:focus-visible { outline: none; }
 }
 .tst-cmp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+.tst-stack { container-type: inline-size; }
 .tst-cmp-card {
   padding: 12px 14px;
   border: 1px solid var(--line);
@@ -2528,6 +2545,13 @@ body.prefocus #pro-title:focus-visible { outline: none; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+/* Once the panel is wide enough (desktop main column / wide tablet), the three
+   A/B metric cards sit in one tidy 3-column row instead of a 2 + 1 orphan.
+   Placed after .tst-cmp-pair so it wins the cascade at equal specificity. */
+@container (min-width: 480px) {
+  .tst-cmp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tst-cmp-pair { grid-template-columns: minmax(0, 1fr); }
 }
 .tst-cmp-side {
   display: flex;
