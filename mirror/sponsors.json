@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-29",
   "rotateSeconds": 25,
   "rechargeUrl": "https://getfluxlabs.com/mirror/sponsors.html",
   "items": [
@@ -136,31 +136,63 @@
       "id": "vpn",
       "slot": "partner",
       "enabled": true,
-      "url": "https://getfluxlabs.com/sponsors.html#vpn",
-      "badge": "PRIVACY VPN",
+      "url": "https://go.nordvpn.net/aff_c?offer_id=15&aff_id=164399&url_id=21645",
+      "badge": "NORDVPN",
       "bg": "#134E4A",
       "accent": "#2DD4BF",
-      "title": "Privacy VPN for public networks",
-      "subtitle": "Fast global servers · 30-day money-back guarantee",
+      "title": "NordVPN for fast, private browsing",
+      "subtitle": "Encrypted global servers · Protect public Wi-Fi",
       "cta": "See offer",
       "en": {
-        "title": "Privacy VPN for public networks",
-        "subtitle": "Fast global servers · 30-day money-back guarantee",
+        "title": "NordVPN for fast, private browsing",
+        "subtitle": "Encrypted global servers · Protect public Wi-Fi",
         "cta": "See offer"
       },
       "ko": {
-        "title": "공용 네트워크 개인정보 보호 VPN",
-        "subtitle": "초고속 글로벌 서버 · 30일 환불 보장",
+        "title": "공용 와이파이 보안 VPN · NordVPN",
+        "subtitle": "초고속 암호화 글로벌 서버로 안전하게",
         "cta": "프로모션 보기"
       },
       "ja": {
-        "title": "公共ネットワークのためのプライバシーVPN",
-        "subtitle": "高速グローバルサーバー・30日間返金保証",
-        "cta": "キャンペーンを見る"
+        "title": "公共Wi-Fiを守る高速VPN · NordVPN",
+        "subtitle": "暗号化されたグローバルサーバーで安全に接続",
+        "cta": "詳細を見る"
       },
       "es": {
-        "title": "VPN de privacidad para redes públicas",
-        "subtitle": "Servidores globales rápidos · garantía de reembolso de 30 días",
+        "title": "NordVPN para navegar con privacidad",
+        "subtitle": "Servidores globales cifrados · Protege Wi-Fi público",
+        "cta": "Ver oferta"
+      }
+    },
+    {
+      "id": "nordpass",
+      "slot": "partner",
+      "enabled": true,
+      "url": "https://go.nordpass.io/aff_c?offer_id=488&aff_id=164399&url_id=33221",
+      "badge": "NORDPASS",
+      "bg": "#0F172A",
+      "accent": "#60A5FA",
+      "title": "NordPass — Secure password manager",
+      "subtitle": "Autofill logins safely across PC & phone",
+      "cta": "See offer",
+      "en": {
+        "title": "NordPass — Secure password manager",
+        "subtitle": "Autofill logins safely across PC & phone",
+        "cta": "See offer"
+      },
+      "ko": {
+        "title": "NordPass — 안전한 비밀번호 관리자",
+        "subtitle": "PC·모바일 로그인 자동입력과 암호화 보관",
+        "cta": "자세히 보기"
+      },
+      "ja": {
+        "title": "NordPass — 安全なパスワード管理",
+        "subtitle": "PC・スマホでログインを安全に自動入力",
+        "cta": "詳細を見る"
+      },
+      "es": {
+        "title": "NordPass — Gestor seguro de contraseñas",
+        "subtitle": "Autocompleta accesos de forma segura en PC y móvil",
         "cta": "Ver oferta"
       }
     }
