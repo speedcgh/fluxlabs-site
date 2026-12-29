@@ -300,7 +300,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     setStatus(tr('srt.downloaded', { name: a.download, n: shifted.cues.length }, 'Downloaded ' + a.download + ' (' + shifted.cues.length + ' cues).'), 'ok');
     if (global.FluxUI && typeof global.FluxUI.showLocalSuccess === 'function') {
-      global.FluxUI.showLocalSuccess('srt-success', { href: '/tools/', label: tr('common.moreFreeTools', null, 'More free FluxLabs tools') });
+      global.FluxUI.showLocalSuccess('srt-success', { href: '/tools/', label: tr('common.moreFreeTools', null, 'More free GetFluxLabs tools') });
     }
   }
 

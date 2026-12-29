@@ -382,7 +382,7 @@
   function showSuccess() {
     if (!global.FluxUI || typeof global.FluxUI.showLocalSuccess !== 'function') return;
     var href = typeof global.FluxUI.productHref === 'function' ? global.FluxUI.productHref('mirror') : '/mirror/';
-    global.FluxUI.showLocalSuccess('webp-success', { href: href, label: tr('common.tryFree', { name: 'FluxLabs Mirror' }, 'Try FluxLabs Mirror free →'), arrow: false });
+    global.FluxUI.showLocalSuccess('webp-success', { href: href, label: tr('common.tryFree', { name: 'GetFluxLabs Mirror' }, 'Try GetFluxLabs Mirror free →'), arrow: false });
   }
 
   function removeItem(item) {

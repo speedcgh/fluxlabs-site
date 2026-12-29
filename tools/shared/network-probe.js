@@ -300,7 +300,7 @@
   function buildReport(result, isoTime, checklist) {
     var r = result || {};
     var lines = [];
-    lines.push('USB Tethering Check — FluxLabs Tools');
+    lines.push('USB Tethering Check — GetFluxLabs Tools');
     lines.push('https://getfluxlabs.com/tools/usb-tethering-check/');
     if (isoTime) lines.push('Time: ' + isoTime);
     lines.push('Result: ' + outcomeLabel(r.outcome) + (r.outcome ? ' (' + r.outcome + ')' : ''));
@@ -838,7 +838,7 @@
         (slot.at ? ' · ' + formatStamp(slot.at) : '');
     }
     var lines = [];
-    lines.push('USB vs Wi-Fi Tethering Speed Test — FluxLabs Tools');
+    lines.push('USB vs Wi-Fi Tethering Speed Test — GetFluxLabs Tools');
     lines.push('https://getfluxlabs.com/tools/tethering-speed-test/');
     if (isoTime) lines.push('Time: ' + isoTime);
     lines.push(slotLine('Wi-Fi hotspot', cmp.wifi));

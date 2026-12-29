@@ -1,4 +1,4 @@
-# FluxLabs — Official product pages
+# GetFluxLabs — Official product pages
 
-Public static site for FluxLabs products (FluxBridge).
+Public static site for GetFluxLabs products (FluxBridge).
 Live: https://getfluxlabs.com/

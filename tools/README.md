@@ -1,4 +1,4 @@
-# FluxLabs Tools
+# GetFluxLabs Tools
 
 Free, 100% local browser tools served from `https://getfluxlabs.com/tools/`.
 Everything runs in the visitor's browser — no uploads, no CDN (vendored libs live in `vendor/`).
@@ -51,7 +51,7 @@ Everything runs in the visitor's browser — no uploads, no CDN (vendored libs l
   (backdrop / Escape / close button light dismiss, focus trap, scroll lock), records tool usage
   and renders `[data-recommend]` cards (one main product per card, free-to-try copy only, links
   carry `?from=<product>&ref=tools-<slug>`). `data-rec-variant="unified"` renders the card as a
-  `.fl-card` inside the page's unified FluxLabs list (same anatomy as the free-tool cards, flips
+  `.fl-card` inside the page's unified GetFluxLabs list (same anatomy as the free-tool cards, flips
   to the green Active state when the product is owned). Also exposes `FluxUI.showLocalSuccess()`
   for the inline "Downloaded locally ✓ — nothing was uploaded" success line.
 - `shared/network-probe.js` — shared Cloudflare public-endpoint probes (direct IP trace, DoH,

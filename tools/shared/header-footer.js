@@ -56,7 +56,7 @@
 
   function licenseHint(productKey) {
     if (productKey === 'fluxbridge') return t('sheet.hintFluxbridge', null, 'Enter your FluxBridge license key from your Creem receipt.');
-    if (productKey === 'mirror') return t('sheet.hintMirror', null, 'Enter your FluxLabs Mirror license key from your Creem receipt.');
+    if (productKey === 'mirror') return t('sheet.hintMirror', null, 'Enter your GetFluxLabs Mirror license key from your Creem receipt.');
     return t('sheet.hintDefault', null, 'Enter the license key from your Creem receipt.');
   }
 
@@ -124,7 +124,7 @@
   function headerTemplate() {
     return '' +
       '<div class="wrap header-inner">' +
-        '<a class="brand" href="/tools/" aria-label="FluxLabs Tools home" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
+        '<a class="brand" href="/tools/" aria-label="GetFluxLabs Tools home" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>GetFluxLabs</a>' +
         '<nav class="nav-desktop" aria-label="Main" data-i18n-aria="common.mainNav">' +
           '<a class="nav-link is-active" href="/tools/" aria-current="page" data-i18n="common.navTools">Tools</a>' +
           '<a class="nav-link" href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
@@ -151,17 +151,17 @@
     return '' +
       '<div class="wrap">' +
         '<div class="footer-row">' +
-          '<a class="brand small" href="/tools/" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>FluxLabs</a>' +
-          '<nav class="footer-links" aria-label="FluxLabs links" data-i18n-aria="common.footerLinksAria">' +
+          '<a class="brand small" href="/tools/" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>GetFluxLabs</a>' +
+          '<nav class="footer-links" aria-label="GetFluxLabs links" data-i18n-aria="common.footerLinksAria">' +
             '<a href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
-            '<a href="/mirror/">FluxLabs Mirror</a>' +
+            '<a href="/mirror/">GetFluxLabs Mirror</a>' +
             '<a href="/terms.html" data-i18n="common.footerTerms">Terms</a>' +
             '<a href="/privacy.html" data-i18n="common.footerPrivacy">Privacy</a>' +
             '<a href="/licenses.html" data-i18n="common.footerLicenses">Licenses</a>' +
             '<a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>' +
           '</nav>' +
         '</div>' +
-        '<p class="footer-note" data-i18n="common.footerNote">© 2026 FluxLabs. All rights reserved. Tools run 100% in your browser — your files are never uploaded.</p>' +
+        '<p class="footer-note" data-i18n="common.footerNote">© 2026 GetFluxLabs. All rights reserved. Tools run 100% in your browser — your files are never uploaded.</p>' +
       '</div>';
   }
 
@@ -176,7 +176,7 @@
         '<div class="sheet-body">' +
           '<div class="license-status-grid" id="fl-license-status"></div>' +
           '<form class="license-form" id="fl-license-form" novalidate>' +
-            '<label class="field-label" for="fl-license-key" data-i18n="sheet.keyLabel">Have a FluxBridge or FluxLabs Mirror license key?</label>' +
+            '<label class="field-label" for="fl-license-key" data-i18n="sheet.keyLabel">Have a FluxBridge or GetFluxLabs Mirror license key?</label>' +
             '<div class="license-form-row">' +
               '<input id="fl-license-key" name="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX" aria-describedby="fl-license-message">' +
               '<button type="submit" class="btn btn-primary" id="fl-license-submit" data-i18n="sheet.activate">Activate</button>' +
@@ -184,7 +184,7 @@
             '<p class="status-line" id="fl-license-message" role="status" aria-live="polite"></p>' +
           '</form>' +
           '<div class="license-list" id="fl-license-list"></div>' +
-          '<p class="fineprint" data-i18n="sheet.fineprint">Keys are checked directly with Creem\'s public license API (api.creem.io/v1/client/licenses/validate) — FluxLabs servers never receive your key, and checking a key does not use up a device activation. The key is kept only in this browser\'s localStorage. FluxLabs Tools Pro is not on sale yet: every tool here is free.</p>' +
+          '<p class="fineprint" data-i18n="sheet.fineprint">Keys are checked directly with Creem\'s public license API (api.creem.io/v1/client/licenses/validate) — GetFluxLabs servers never receive your key, and checking a key does not use up a device activation. The key is kept only in this browser\'s localStorage. GetFluxLabs Tools Pro is not on sale yet: every tool here is free.</p>' +
         '</div>' +
       '</section>';
   }
@@ -251,7 +251,7 @@
       case 'disabled': return t('sheet.reasonDisabled', null, 'Disabled');
       case 'expired': return t('sheet.reasonExpired', null, 'Expired');
       case 'wrong_store': return t('sheet.reasonWrongStore', null, 'Different store');
-      case 'product_mismatch': return t('sheet.reasonProductMismatch', null, 'Not a FluxLabs key');
+      case 'product_mismatch': return t('sheet.reasonProductMismatch', null, 'Not a GetFluxLabs key');
       case 'bad_request': return t('sheet.reasonBadRequest', null, 'Rejected by Creem');
       default: return t('sheet.reasonInactive', null, 'Inactive');
     }
@@ -369,7 +369,7 @@
     else if (mode === 'fail' && el.getAttribute('data-rec-fail-desc')) fallbackDesc = el.getAttribute('data-rec-fail-desc');
     var desc;
     if (active) {
-      desc = t('product.activeThanks', { name: primary.name }, 'You already have ' + primary.name + ' active on this browser — thanks for supporting FluxLabs.');
+      desc = t('product.activeThanks', { name: primary.name }, 'You already have ' + primary.name + ' active on this browser — thanks for supporting GetFluxLabs.');
     } else {
       desc = t(recDescKey(el, primaryKey), null, fallbackDesc);
     }
@@ -381,7 +381,7 @@
     var moreHref = '/tools/';
     var titleHtml = productNameWithBadge(primaryKey);
     var actionsHtml = '<a class="promo-link" href="' + escapeHtml(href) + '">' + escapeHtml(ctaLabel) + '</a>' +
-      '<a class="promo-link promo-link-more" href="' + moreHref + '">' + escapeHtml(t('common.moreFreeToolsLink', null, 'More free FluxLabs tools →')) + '</a>';
+      '<a class="promo-link promo-link-more" href="' + moreHref + '">' + escapeHtml(t('common.moreFreeToolsLink', null, 'More free GetFluxLabs tools →')) + '</a>';
 
     if (variant === 'quiet') {
       /* Low-relevance pairing: a quiet single line, no forced scenario copy. */

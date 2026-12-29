@@ -1,4 +1,4 @@
-# FluxLabs Tools — third-party notices
+# GetFluxLabs Tools — third-party notices
 
 All third-party code in this folder is bundled locally so that every tool page runs
 with `script-src 'self'` (no CDN requests). Both libraries are MIT licensed.
