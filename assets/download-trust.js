@@ -60,7 +60,7 @@
     card.appendChild(head);
 
     card.appendChild(el('p', 'dt-tip',
-      'New indie release (code signing in progress). If Chrome shows \u2018Uncommon/Suspicious download\u2019, click Keep; on Windows SmartScreen click \u2018More info \u2192 Run anyway\u2019.'));
+      'New independent app release (code signing in progress). If Chrome shows \u2018Uncommon/Suspicious download\u2019, click Keep; on Windows SmartScreen click \u2018More info \u2192 Run anyway\u2019.'));
 
     root.appendChild(card);
   }
