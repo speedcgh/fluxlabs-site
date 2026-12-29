@@ -159,12 +159,12 @@
     if (!slotStatusEl) return;
     var lines = [];
     if (wifi) lines.push(tr('speed.slotWifi', null, 'Wi-Fi hotspot') + ' ' + NP.formatMbps(wifi.mbps));
-    if (usb) lines.push(tr('speed.slotUsb', null, 'USB tethering / FluxBridge') + ' ' + NP.formatMbps(usb.mbps));
+    if (usb) lines.push(tr('speed.slotUsb', null, 'USB tethering / GetFluxLabs Bridge') + ' ' + NP.formatMbps(usb.mbps));
     if (!lines.length) {
       slotStatusEl.textContent = tr('speed.slotStatusNone', null, 'No saved results yet — run the test on one connection, save it, then run it again on the other to compare.');
       slotStatusEl.className = 'status-line tst-slot-status';
     } else if (lines.length === 1) {
-      var missing = wifi ? tr('speed.slotUsb', null, 'USB tethering / FluxBridge') : tr('speed.slotWifi', null, 'Wi-Fi hotspot');
+      var missing = wifi ? tr('speed.slotUsb', null, 'USB tethering / GetFluxLabs Bridge') : tr('speed.slotWifi', null, 'Wi-Fi hotspot');
       slotStatusEl.textContent = tr('speed.slotStatusOne', { line: lines[0], missing: missing }, 'Saved: ' + lines[0] + ' — now test ' + missing + ' and save it to compare.');
       slotStatusEl.className = 'status-line tst-slot-status is-ok';
     } else {
@@ -215,7 +215,7 @@
             '<span class="tst-cmp-side-value">' + esc(sideValue(m, 'wifi')) + '</span>' +
           '</div>' +
           '<div class="tst-cmp-side' + (m.winner === 'usb' ? ' is-winner' : '') + '" data-side="usb">' +
-            '<span class="tst-cmp-side-name">' + esc(tr('speed.slotUsb', null, 'USB tethering / FluxBridge')) + '</span>' +
+            '<span class="tst-cmp-side-name">' + esc(tr('speed.slotUsb', null, 'USB tethering / GetFluxLabs Bridge')) + '</span>' +
             '<span class="tst-cmp-side-value">' + esc(sideValue(m, 'usb')) + '</span>' +
           '</div>' +
         '</div>' +
@@ -229,7 +229,7 @@
 
     if (compareMetaEl) {
       compareMetaEl.textContent = tr('speed.compareMeta', { wifi: NP.formatStamp(cmp.wifi.at), usb: NP.formatStamp(cmp.usb.at) }, 'Wi-Fi hotspot saved ' + NP.formatStamp(cmp.wifi.at) +
-        ' · USB tethering / FluxBridge saved ' + NP.formatStamp(cmp.usb.at) +
+        ' · USB tethering / GetFluxLabs Bridge saved ' + NP.formatStamp(cmp.usb.at) +
         ' · stored only in this browser. HTTP to Cloudflare edge — not an ICMP ping.');
     }
     /* "USB faster? Keep it — ..." after a USB win; a gentler line when Wi-Fi wins. */
@@ -379,7 +379,7 @@
         renderResult();
         renderDevice();
         if (lastResult) {
-          setRunMeta(tr('speed.finishedMeta', null, 'Test finished — save it as Wi-Fi hotspot or USB tethering / FluxBridge below to compare.'), 'ok');
+          setRunMeta(tr('speed.finishedMeta', null, 'Test finished — save it as Wi-Fi hotspot or USB tethering / GetFluxLabs Bridge below to compare.'), 'ok');
           setSaveStatus(tr('speed.resultReady', null, 'Result ready — not saved yet.'));
         } else {
           finishFailed('The speed test returned an unexpected result. Nothing was saved — try again.');

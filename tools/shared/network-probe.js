@@ -43,7 +43,7 @@
      on the page, in the comparison card and in the copied report. */
   var SLOTS = [
     { id: 'wifi', label: 'Wi-Fi hotspot', short: 'Wi-Fi' },
-    { id: 'usb', label: 'USB tethering / FluxBridge', short: 'USB' }
+    { id: 'usb', label: 'USB tethering / GetFluxLabs Bridge', short: 'USB' }
   ];
 
   var COMPARE_METRICS = [
@@ -842,7 +842,7 @@
     lines.push('https://getfluxlabs.com/tools/tethering-speed-test/');
     if (isoTime) lines.push('Time: ' + isoTime);
     lines.push(slotLine('Wi-Fi hotspot', cmp.wifi));
-    lines.push(slotLine('USB tethering / FluxBridge', cmp.usb));
+    lines.push(slotLine('USB tethering / GetFluxLabs Bridge', cmp.usb));
     lines.push('Delta (USB - Wi-Fi):');
     for (var i = 0; i < cmp.metrics.length; i++) {
       var m = cmp.metrics[i];

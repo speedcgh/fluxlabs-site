@@ -62,6 +62,8 @@ img { max-width: 100%; }
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .brand .bolt { color: var(--accent); font-size: 22px; line-height: 1; }
 .brand.small { font-size: 18px; }
@@ -450,10 +452,15 @@ section.alt { background: var(--surface); border-top: 1px solid var(--line); bor
   .plan.featured:last-child { order: -1; }
 }
 @media (max-width: 720px) {
+  .site-header .wrap { gap: 10px; }
+  .brand { font-size: 16px; gap: 6px; }
+  .brand .bolt { font-size: 18px; }
   .hero.compact { padding: 44px 0 40px; }
   .compare-table th, .compare-table td { padding: 12px 14px; }
   .faq { grid-template-columns: 1fr; }
-  .nav { gap: 4px 12px; font-size: 14px; }
+  .nav { flex-wrap: nowrap; gap: 10px; font-size: 13.5px; flex-shrink: 0; }
+  .nav a { white-space: nowrap; }
+  .nav .nav-cta { padding: 7px 11px; }
   .nav a:not(.nav-cta):not(.nav-tools) { display: none; }
   .tools-band { padding: 40px 0 0; }
   .tools-band-inner { padding: 22px; }

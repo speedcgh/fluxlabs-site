@@ -73,31 +73,31 @@
       "slot": "fluxlabs",
       "enabled": true,
       "url": "https://getfluxlabs.com/",
-      "badge": "FLUXBRIDGE",
+      "badge": "GETFLUXLABS BRIDGE",
       "bg": "#1E3A8A",
       "accent": "#FACC15",
-      "title": "FluxBridge — Phone internet on your laptop over USB",
+      "title": "GetFluxLabs Bridge — Phone internet on your laptop over USB",
       "subtitle": "From the same GetFluxLabs studio: one-button USB network bridge for Windows & Android",
-      "cta": "See FluxBridge",
+      "cta": "See GetFluxLabs Bridge",
       "en": {
-        "title": "FluxBridge — Phone internet on your laptop over USB",
+        "title": "GetFluxLabs Bridge — Phone internet on your laptop over USB",
         "subtitle": "From the same GetFluxLabs studio: one-button USB network bridge for Windows & Android",
-        "cta": "See FluxBridge"
+        "cta": "See GetFluxLabs Bridge"
       },
       "ko": {
-        "title": "FluxBridge — USB 한 가닥으로 노트북에서 폰 인터넷 사용",
+        "title": "GetFluxLabs Bridge — USB 한 가닥으로 노트북에서 폰 인터넷 사용",
         "subtitle": "같은 GetFluxLabs 스튜디오의 원버튼 USB 네트워크 브리지 (Windows · Android)",
-        "cta": "FluxBridge 보기"
+        "cta": "GetFluxLabs Bridge 보기"
       },
       "ja": {
-        "title": "FluxBridge — USBケーブル1本でノートPCからスマホのネットを使う",
+        "title": "GetFluxLabs Bridge — USBケーブル1本でノートPCからスマホのネットを使う",
         "subtitle": "同じGetFluxLabsスタジオのワンボタンUSBネットワークブリッジ（Windows・Android）",
-        "cta": "FluxBridgeを見る"
+        "cta": "GetFluxLabs Bridgeを見る"
       },
       "es": {
-        "title": "FluxBridge — Internet del móvil en tu portátil por USB",
+        "title": "GetFluxLabs Bridge — Internet del móvil en tu portátil por USB",
         "subtitle": "Del mismo estudio GetFluxLabs: puente de red USB de un botón para Windows y Android",
-        "cta": "Ver FluxBridge"
+        "cta": "Ver GetFluxLabs Bridge"
       }
     },
     {
