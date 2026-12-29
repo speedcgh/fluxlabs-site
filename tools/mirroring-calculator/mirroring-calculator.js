@@ -287,7 +287,7 @@
     var audioKbps = toInt(info.audioKbps) || DEFAULTS.audioKbps;
     var usage = info.usage || dataUsage(info.videoMbps, audioOn ? audioKbps : 0);
     var lines = [];
-    lines.push('Screen Mirroring Fit & Bitrate Planner — FluxLabs Tools');
+    lines.push('Screen Mirroring Fit & Bitrate Planner — GetFluxLabs Tools');
     lines.push('https://getfluxlabs.com/tools/mirroring-calculator/');
     lines.push('PC display: ' + info.pcW + '×' + info.pcH + (info.hz ? ' · ~' + info.hz + ' Hz' : ''));
     lines.push('Device: ' + (info.deviceName || 'Custom') + ' — ' + info.devW + '×' + info.devH);

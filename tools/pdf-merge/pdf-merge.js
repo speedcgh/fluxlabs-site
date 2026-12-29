@@ -375,9 +375,9 @@
       });
       return chain;
     }).then(function () {
-      out.setProducer('FluxLabs Tools — PDF Merge (getfluxlabs.com/tools/pdf-merge/)');
-      out.setCreator('FluxLabs Tools — PDF Merge');
-      out.setSubject('Merged locally in the browser with FluxLabs Tools');
+      out.setProducer('GetFluxLabs Tools — PDF Merge (getfluxlabs.com/tools/pdf-merge/)');
+      out.setCreator('GetFluxLabs Tools — PDF Merge');
+      out.setSubject('Merged locally in the browser with GetFluxLabs Tools');
       return out.save({ useObjectStreams: true });
     }).then(function (bytes) {
       var blob = new Blob([bytes], { type: 'application/pdf' });
@@ -390,7 +390,7 @@
       showResult(true);
       setStatus(tr(ready.length === 1 ? 'pdf.mergedOne' : 'pdf.mergedMany', { files: ready.length, pages: tr(totalPages === 1 ? 'pdf.pageOne' : 'pdf.pageMany', { n: totalPages }, totalPages + (totalPages === 1 ? ' page' : ' pages')), name: result.name }, 'Merged ' + ready.length + (ready.length === 1 ? ' file' : ' files') + ' into ' + totalPages + (totalPages === 1 ? ' page' : ' pages') + ' — ' + result.name + '.'), 'ok');
       if (global.FluxUI && typeof global.FluxUI.showLocalSuccess === 'function') {
-        global.FluxUI.showLocalSuccess('pdf-success', { href: '/tools/', label: tr('common.moreFreeTools', null, 'More free FluxLabs tools') });
+        global.FluxUI.showLocalSuccess('pdf-success', { href: '/tools/', label: tr('common.moreFreeTools', null, 'More free GetFluxLabs tools') });
       }
     }).catch(function (err) {
       var msg = (err && err.message) ? err.message : 'unknown error';

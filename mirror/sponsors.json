@@ -9,7 +9,7 @@
       "slot": "pro",
       "enabled": true,
       "url": "https://getfluxlabs.com/mirror/#pricing",
-      "badge": "FLUXLABS MIRROR PRO",
+      "badge": "GETFLUXLABS MIRROR PRO",
       "bg": "#1E1B4B",
       "accent": "#38BDF8",
       "title": "Unlock 1440p/native · 60-120fps & Unlimited Mirroring",
@@ -41,31 +41,31 @@
       "slot": "fluxlabs",
       "enabled": true,
       "url": "https://getfluxlabs.com/",
-      "badge": "FLUXLABS",
+      "badge": "GETFLUXLABS",
       "bg": "#312E81",
       "accent": "#A5B4FC",
-      "title": "More tools from FluxLabs",
+      "title": "More tools from GetFluxLabs",
       "subtitle": "Handy utilities from the same studio — one hub for your PC",
-      "cta": "Explore FluxLabs",
+      "cta": "Explore GetFluxLabs",
       "en": {
-        "title": "More tools from FluxLabs",
+        "title": "More tools from GetFluxLabs",
         "subtitle": "Handy utilities from the same studio — one hub for your PC",
-        "cta": "Explore FluxLabs"
+        "cta": "Explore GetFluxLabs"
       },
       "ko": {
-        "title": "FluxLabs의 다른 도구도 만나보세요",
+        "title": "GetFluxLabs의 다른 도구도 만나보세요",
         "subtitle": "같은 스튜디오의 편리한 유틸리티를 한곳에서",
-        "cta": "FluxLabs 둘러보기"
+        "cta": "GetFluxLabs 둘러보기"
       },
       "ja": {
-        "title": "FluxLabsの他のツールもチェック",
+        "title": "GetFluxLabsの他のツールもチェック",
         "subtitle": "同じスタジオの便利なユーティリティをひとつのハブに",
-        "cta": "FluxLabsを見る"
+        "cta": "GetFluxLabsを見る"
       },
       "es": {
-        "title": "Más herramientas de FluxLabs",
+        "title": "Más herramientas de GetFluxLabs",
         "subtitle": "Utilidades prácticas del mismo estudio: un solo centro para tu PC",
-        "cta": "Explorar FluxLabs"
+        "cta": "Explorar GetFluxLabs"
       }
     },
     {
@@ -77,26 +77,26 @@
       "bg": "#1E3A8A",
       "accent": "#FACC15",
       "title": "FluxBridge — Phone internet on your laptop over USB",
-      "subtitle": "From the same FluxLabs studio: one-button USB network bridge for Windows & Android",
+      "subtitle": "From the same GetFluxLabs studio: one-button USB network bridge for Windows & Android",
       "cta": "See FluxBridge",
       "en": {
         "title": "FluxBridge — Phone internet on your laptop over USB",
-        "subtitle": "From the same FluxLabs studio: one-button USB network bridge for Windows & Android",
+        "subtitle": "From the same GetFluxLabs studio: one-button USB network bridge for Windows & Android",
         "cta": "See FluxBridge"
       },
       "ko": {
         "title": "FluxBridge — USB 한 가닥으로 노트북에서 폰 인터넷 사용",
-        "subtitle": "같은 FluxLabs 스튜디오의 원버튼 USB 네트워크 브리지 (Windows · Android)",
+        "subtitle": "같은 GetFluxLabs 스튜디오의 원버튼 USB 네트워크 브리지 (Windows · Android)",
         "cta": "FluxBridge 보기"
       },
       "ja": {
         "title": "FluxBridge — USBケーブル1本でノートPCからスマホのネットを使う",
-        "subtitle": "同じFluxLabsスタジオのワンボタンUSBネットワークブリッジ（Windows・Android）",
+        "subtitle": "同じGetFluxLabsスタジオのワンボタンUSBネットワークブリッジ（Windows・Android）",
         "cta": "FluxBridgeを見る"
       },
       "es": {
         "title": "FluxBridge — Internet del móvil en tu portátil por USB",
-        "subtitle": "Del mismo estudio FluxLabs: puente de red USB de un botón para Windows y Android",
+        "subtitle": "Del mismo estudio GetFluxLabs: puente de red USB de un botón para Windows y Android",
         "cta": "Ver FluxBridge"
       }
     },

@@ -24,7 +24,7 @@
 
   function buildCard(root) {
     var d = root.dataset;
-    var product = d.product || 'FluxLabs release';
+    var product = d.product || 'GetFluxLabs release';
     var version = d.version || '';
     var exeSize = formatBytes(d.exeSize);
     var releaseUrl = d.releaseUrl || '';

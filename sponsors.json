@@ -41,31 +41,31 @@
       "slot": "fluxlabs",
       "enabled": true,
       "url": "https://getfluxlabs.com/",
-      "badge": "FLUXLABS",
+      "badge": "GETFLUXLABS",
       "bg": "#312E81",
       "accent": "#A5B4FC",
-      "title": "More tools from FluxLabs",
+      "title": "More tools from GetFluxLabs",
       "subtitle": "Handy utilities from the same studio — one hub for your PC",
-      "cta": "Explore FluxLabs",
+      "cta": "Explore GetFluxLabs",
       "en": {
-        "title": "More tools from FluxLabs",
+        "title": "More tools from GetFluxLabs",
         "subtitle": "Handy utilities from the same studio — one hub for your PC",
-        "cta": "Explore FluxLabs"
+        "cta": "Explore GetFluxLabs"
       },
       "ko": {
-        "title": "FluxLabs의 다른 도구도 만나보세요",
+        "title": "GetFluxLabs의 다른 도구도 만나보세요",
         "subtitle": "같은 스튜디오의 편리한 유틸리티를 한곳에서",
-        "cta": "FluxLabs 둘러보기"
+        "cta": "GetFluxLabs 둘러보기"
       },
       "ja": {
-        "title": "FluxLabsの他のツールもチェック",
+        "title": "GetFluxLabsの他のツールもチェック",
         "subtitle": "同じスタジオの便利なユーティリティをひとつのハブに",
-        "cta": "FluxLabsを見る"
+        "cta": "GetFluxLabsを見る"
       },
       "es": {
-        "title": "Más herramientas de FluxLabs",
+        "title": "Más herramientas de GetFluxLabs",
         "subtitle": "Utilidades prácticas del mismo estudio: un solo centro para tu PC",
-        "cta": "Explorar FluxLabs"
+        "cta": "Explorar GetFluxLabs"
       }
     },
     {
@@ -73,31 +73,31 @@
       "slot": "fluxlabs",
       "enabled": true,
       "url": "https://getfluxlabs.com/mirror/",
-      "badge": "FLUXLABS MIRROR",
+      "badge": "GETFLUXLABS MIRROR",
       "bg": "#4C1D95",
       "accent": "#F0ABFC",
-      "title": "FluxLabs Mirror — Android & Android TV on your PC",
+      "title": "GetFluxLabs Mirror — Android & Android TV on your PC",
       "subtitle": "One-click USB & wireless mirroring for Android phones, tablets, and Android TV",
-      "cta": "See FluxLabs Mirror",
+      "cta": "See GetFluxLabs Mirror",
       "en": {
-        "title": "FluxLabs Mirror — Android & Android TV on your PC",
+        "title": "GetFluxLabs Mirror — Android & Android TV on your PC",
         "subtitle": "One-click USB & wireless mirroring for Android phones, tablets, and Android TV",
-        "cta": "See FluxLabs Mirror"
+        "cta": "See GetFluxLabs Mirror"
       },
       "ko": {
-        "title": "FluxLabs Mirror — 안드로이드·Android TV를 PC로",
+        "title": "GetFluxLabs Mirror — 안드로이드·Android TV를 PC로",
         "subtitle": "안드로이드 폰·태블릿·Android TV 원클릭 USB·무선 미러링",
-        "cta": "FluxLabs Mirror 보기"
+        "cta": "GetFluxLabs Mirror 보기"
       },
       "ja": {
-        "title": "FluxLabs Mirror — Android・Android TVをPCで",
+        "title": "GetFluxLabs Mirror — Android・Android TVをPCで",
         "subtitle": "Androidスマホ・タブレット・Android TVのワンクリックUSB/ワイヤレスミラーリング",
-        "cta": "FluxLabs Mirrorを見る"
+        "cta": "GetFluxLabs Mirrorを見る"
       },
       "es": {
-        "title": "FluxLabs Mirror — Android y Android TV en tu PC",
+        "title": "GetFluxLabs Mirror — Android y Android TV en tu PC",
         "subtitle": "Duplicación USB e inalámbrica con un clic para Android, tabletas y Android TV",
-        "cta": "Ver FluxLabs Mirror"
+        "cta": "Ver GetFluxLabs Mirror"
       }
     },
     {

@@ -45,18 +45,18 @@
     },
     mirror: {
       key: 'mirror',
-      name: 'FluxLabs Mirror',
+      name: 'GetFluxLabs Mirror',
       url: '/mirror/',
-      recTitle: 'FluxLabs Mirror',
+      recTitle: 'GetFluxLabs Mirror',
       recDesc: 'Mirror your Android phone or Android TV on your PC over USB — screenshots, recording and control. Free to try.',
       productIds: ['prod_6tl5NIu9KcRu3ec9v7KMkv', 'prod_2SkeHU1KkUg8No2md0Q4MQ'],
       available: true
     },
     tools_pro: {
       key: 'tools_pro',
-      name: 'FluxLabs Tools Pro',
+      name: 'GetFluxLabs Tools Pro',
       url: '',
-      recTitle: 'FluxLabs Tools Pro',
+      recTitle: 'GetFluxLabs Tools Pro',
       recDesc: '',
       productIds: [], // not on sale yet — every tool is free
       available: false
@@ -300,8 +300,8 @@
       return tr('state.msgBadRequestPlain', null, 'Creem rejected that key. Check the key and try again.');
     }
     if (reason === 'unauthorized') return tr('state.msgUnauthorized', null, 'Creem refused to check this key (HTTP 401/403).');
-    if (reason === 'wrong_store') return tr('state.msgWrongStore', null, 'That key belongs to a different store, not FluxLabs.');
-    if (reason === 'product_mismatch') return tr('state.msgProductMismatch', null, 'That key is not for a FluxLabs product linked to these tools.');
+    if (reason === 'wrong_store') return tr('state.msgWrongStore', null, 'That key belongs to a different store, not GetFluxLabs.');
+    if (reason === 'product_mismatch') return tr('state.msgProductMismatch', null, 'That key is not for a GetFluxLabs product linked to these tools.');
     if (reason === 'disabled') return tr('state.msgDisabled', null, 'That license has been disabled.');
     if (reason === 'expired') return tr('state.msgExpired', null, 'That license has expired.');
     if (reason === 'limit_reached') return tr('state.msgLimit', null, 'This license has reached its activation limit.');
