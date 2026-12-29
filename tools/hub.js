@@ -82,14 +82,14 @@
   var FROM_INFO = {
     fluxbridge: {
       key: 'fluxbridge',
-      name: 'FluxBridge',
+      name: 'GetFluxLabs Bridge',
       backHref: '/',
-      backLabel: 'Back to FluxBridge ↗',
-      activateLabel: 'Activate FluxBridge key',
+      backLabel: 'Back to GetFluxLabs Bridge ↗',
+      activateLabel: 'Activate GetFluxLabs Bridge key',
       pageHref: '/',
-      pageLabel: 'FluxBridge page →',
-      openLabel: 'Open FluxBridge →',
-      upgradeTitle: 'Upgrade FluxBridge to Pro',
+      pageLabel: 'GetFluxLabs Bridge page →',
+      openLabel: 'Open GetFluxLabs Bridge →',
+      upgradeTitle: 'Upgrade GetFluxLabs Bridge to Pro',
       upgradeLead: 'Stop refilling every 30 minutes. Unlimited connection time, no ads.',
       desc: "Share your phone's internet with your PC over one USB cable.",
       devices: 'Up to 2 devices',
@@ -99,7 +99,7 @@
         'Watch an ad to add another 30 minutes',
         'Ads in the app window'
       ],
-      proTitle: 'FluxBridge Pro — what changes',
+      proTitle: 'GetFluxLabs Bridge Pro — what changes',
       proBenefits: [
         'Unlimited connection time',
         'No ads, compact window',

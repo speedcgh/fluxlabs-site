@@ -36,9 +36,9 @@
   var PRODUCTS = {
     fluxbridge: {
       key: 'fluxbridge',
-      name: 'FluxBridge',
+      name: 'GetFluxLabs Bridge',
       url: '/',
-      recTitle: 'FluxBridge',
+      recTitle: 'GetFluxLabs Bridge',
       recDesc: "Share your phone's internet with your PC over USB — free to try.",
       productIds: ['prod_29dGk7mtOGbMMFWZSmTxFZ', 'prod_5OAM3ITEUefk5zYvTBhrwA'],
       available: true

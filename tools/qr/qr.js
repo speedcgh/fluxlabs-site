@@ -297,7 +297,7 @@
   function showSuccess() {
     if (!global.FluxUI || typeof global.FluxUI.showLocalSuccess !== 'function') return;
     var href = typeof global.FluxUI.productHref === 'function' ? global.FluxUI.productHref('fluxbridge') : '/';
-    global.FluxUI.showLocalSuccess('qr-success', { href: href, label: tr('common.tryFree', { name: 'FluxBridge' }, 'Try FluxBridge free →'), arrow: false });
+    global.FluxUI.showLocalSuccess('qr-success', { href: href, label: tr('common.tryFree', { name: 'GetFluxLabs Bridge' }, 'Try GetFluxLabs Bridge free →'), arrow: false });
   }
 
   function downloadPng() {

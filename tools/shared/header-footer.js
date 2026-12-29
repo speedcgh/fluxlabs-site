@@ -55,7 +55,7 @@
   var toastEl = null, toastTimer = null;
 
   function licenseHint(productKey) {
-    if (productKey === 'fluxbridge') return t('sheet.hintFluxbridge', null, 'Enter your FluxBridge license key from your Creem receipt.');
+    if (productKey === 'fluxbridge') return t('sheet.hintFluxbridge', null, 'Enter your GetFluxLabs Bridge license key from your Creem receipt.');
     if (productKey === 'mirror') return t('sheet.hintMirror', null, 'Enter your GetFluxLabs Mirror license key from your Creem receipt.');
     return t('sheet.hintDefault', null, 'Enter the license key from your Creem receipt.');
   }
@@ -127,7 +127,7 @@
         '<a class="brand" href="/tools/" aria-label="GetFluxLabs Tools home" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>GetFluxLabs</a>' +
         '<nav class="nav-desktop" aria-label="Main" data-i18n-aria="common.mainNav">' +
           '<a class="nav-link is-active" href="/tools/" aria-current="page" data-i18n="common.navTools">Tools</a>' +
-          '<a class="nav-link" href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
+          '<a class="nav-link" href="/" data-i18n="common.navFluxBridge">GetFluxLabs Bridge</a>' +
           '<a class="nav-link" href="/mirror/" data-i18n="common.navMirror">Mirror</a>' +
           '<button type="button" class="nav-link js-license-open" id="fl-license-btn" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-dot js-license-dot" aria-hidden="true"></span><span class="license-label js-license-label" data-i18n="common.navLicense">License</span></button>' +
           '<select class="lang-select js-lang-select" id="fl-lang-select" aria-label="Language" data-i18n-aria="common.language">' + langOptionsHtml() + '</select>' +
@@ -138,7 +138,7 @@
       '</div>' +
       '<nav class="mobile-menu" id="fl-mobile-menu" aria-label="Mobile" data-i18n-aria="common.mobileNav" hidden>' +
         '<a class="mm-active" href="/tools/" aria-current="page" data-i18n="common.navTools">Tools</a>' +
-        '<a href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
+        '<a href="/" data-i18n="common.navFluxBridge">GetFluxLabs Bridge</a>' +
         '<a href="/mirror/" data-i18n="common.navMirror">Mirror</a>' +
         '<button type="button" class="js-license-open" aria-haspopup="dialog" aria-controls="fl-license-sheet"><span class="license-label js-license-label" data-i18n="common.navLicense">License</span><span class="license-dot js-license-dot" aria-hidden="true"></span></button>' +
         '<label class="mm-lang"><span class="visually-hidden" data-i18n="common.language">Language</span><select class="lang-select js-lang-select" id="fl-lang-select-mobile" aria-label="Language" data-i18n-aria="common.language">' + langOptionsHtml() + '</select></label>' +
@@ -153,7 +153,7 @@
         '<div class="footer-row">' +
           '<a class="brand small" href="/tools/" data-i18n-aria="common.brandHome"><span class="bolt" aria-hidden="true">⚡</span>GetFluxLabs</a>' +
           '<nav class="footer-links" aria-label="GetFluxLabs links" data-i18n-aria="common.footerLinksAria">' +
-            '<a href="/" data-i18n="common.navFluxBridge">FluxBridge</a>' +
+            '<a href="/" data-i18n="common.navFluxBridge">GetFluxLabs Bridge</a>' +
             '<a href="/mirror/">GetFluxLabs Mirror</a>' +
             '<a href="/terms.html" data-i18n="common.footerTerms">Terms</a>' +
             '<a href="/privacy.html" data-i18n="common.footerPrivacy">Privacy</a>' +
@@ -176,7 +176,7 @@
         '<div class="sheet-body">' +
           '<div class="license-status-grid" id="fl-license-status"></div>' +
           '<form class="license-form" id="fl-license-form" novalidate>' +
-            '<label class="field-label" for="fl-license-key" data-i18n="sheet.keyLabel">Have a FluxBridge or GetFluxLabs Mirror license key?</label>' +
+            '<label class="field-label" for="fl-license-key" data-i18n="sheet.keyLabel">Have a GetFluxLabs Bridge or GetFluxLabs Mirror license key?</label>' +
             '<div class="license-form-row">' +
               '<input id="fl-license-key" name="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX" aria-describedby="fl-license-message">' +
               '<button type="submit" class="btn btn-primary" id="fl-license-submit" data-i18n="sheet.activate">Activate</button>' +
