@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "app": "GetFluxLabs Record",
+  "appMinVersion": "0.7.0",
+  "updatedAt": "2026-12-30",
+  "defaultModel": "gemini-2.5-flash",
+  "models": [
+    { "id": "gemini-2.5-flash", "label": "Gemini 2.5 Flash (Fast)", "provider": "gemini", "recommended": true },
+    { "id": "gemini-2.5-pro", "label": "Gemini 2.5 Pro (Deep)", "provider": "gemini", "recommended": false }
+  ],
+  "endpoints": [
+    { "path": "/api/timeline/latest", "label": "Latest Capture & AI Handoff JSON" },
+    { "path": "/api/status", "label": "Status JSON" },
+    { "path": "/api/frame", "label": "Current Frame (PNG/JPEG)" }
+  ],
+  "notes": "Remote AI model & endpoint config for GetFluxLabs Record. Edit this file to hot-patch deprecated model IDs without rebuilding the desktop app."
+}
