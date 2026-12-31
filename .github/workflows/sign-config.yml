@@ -1,0 +1,79 @@
+name: Sign config.json (Ed25519)
+
+on:
+  push:
+    paths:
+      - "config.json"
+      - "scripts/sign_config.py"
+      - ".github/workflows/sign-config.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sign-config-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install cryptography
+        run: python -m pip install --quiet cryptography
+
+      - name: Sign config.json
+        id: sign
+        env:
+          CONFIG_ED25519_PRIVATE_KEY: ${{ secrets.CONFIG_ED25519_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CONFIG_ED25519_PRIVATE_KEY:-}" ]; then
+            echo "::notice::CONFIG_ED25519_PRIVATE_KEY secret이 아직 없어 config.json 서명을 건너뜁니다. 조계환 님 키 등록 가이드(기획서 §2)로 Secret 등록 후 Actions에서 Re-run 하세요."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          output="$(python scripts/sign_config.py --config config.json --out config.json.sig)"
+          printf '%s\n' "$output"
+
+          pubkey_line="$(printf '%s\n' "$output" | grep -E '^PUBLIC_KEY_B64=' | head -n 1 || true)"
+          if [ -z "$pubkey_line" ]; then
+            echo "::error::Failed to extract PUBLIC_KEY_B64 from sign_config.py output."
+            exit 1
+          fi
+
+          echo "$pubkey_line" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify config.json.sig
+        if: steps.sign.outputs.signed == 'true'
+        run: |
+          python scripts/verify_config_sig.py --config config.json --sig config.json.sig --pubkey "$PUBLIC_KEY_B64"
+
+      - name: Commit and push config.json.sig
+        if: steps.sign.outputs.signed == 'true'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- config.json.sig)" ]; then
+            echo "signature already up to date"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config.json.sig
+          git commit -m "chore(config): update config.json.sig [skip ci]"
+          git push origin "HEAD:${REF_NAME}"

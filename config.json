@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "seq": 1,
   "updatedAt": "2026-12-31",
   "freeSessionMinutes": 30,
   "adIntervalMinutes": 30,
