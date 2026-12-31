@@ -352,6 +352,7 @@
     if (el.id === 'usb-promo') return mode === 'ok' ? 'product.' + primaryKey + '.recDesc' : 'product.' + primaryKey + '.usbFailDesc';
     if (el.id === 'tst-promo') return mode === 'fail' ? 'product.' + primaryKey + '.tstFailDesc' : 'product.' + primaryKey + '.recDesc';
     if (el.id === 'mrp-promo') return 'product.' + primaryKey + '.mrpDesc';
+    if (el.id === 'adb-promo') return 'product.' + primaryKey + '.adbDesc';
     return 'product.' + primaryKey + '.recDesc';
   }
 
