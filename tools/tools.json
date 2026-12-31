@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-31",
   "categories": [
     { "id": "subtitles", "label": "Subtitles" },
     { "id": "images", "label": "Images" },
@@ -107,6 +107,20 @@
       "relatedProduct": "mirror",
       "keywords": ["screen", "mirroring", "mirror", "aspect", "ratio", "letterbox", "pillarbox", "black", "bars", "scrcpy", "max-size", "bitrate", "data", "gb", "display", "android", "tv", "tablet", "resolution", "1080p", "1440p"],
       "added": "2026-12-28"
+    },
+    {
+      "id": "adb-check",
+      "slug": "adb-check",
+      "path": "adb-check/",
+      "category": "network",
+      "title": "ADB Connection Check",
+      "desc": "Fix unauthorized, offline, no device",
+      "longDesc": "Diagnose Android ADB unauthorized, offline, empty device list, Windows USB driver and wireless Wi-Fi debugging errors with OS and brand-specific checklists and copyable commands. Runs 100% locally in your browser.",
+      "icon": "network",
+      "status": "live",
+      "relatedProduct": "mirror",
+      "keywords": ["adb", "android", "unauthorized", "offline", "device not found", "usb debugging", "platform-tools", "driver", "wireless debugging", "troubleshoot"],
+      "added": "2026-12-31"
     }
   ]
 }
