@@ -25,7 +25,7 @@
                          name/description matches
      Product cards use the exact same .fl-card anatomy as the free-tool cards
      and differ only by the FREE vs green ✓ PRO badge and the action
-     (See Pro → | Manage license · Open →).
+     (Open → to the product's own page; active cards also show Manage license).
    - a quiet one-line "Already bought? Activate a license" link under the grid
      (#grid-quiet, hidden on ?intent=pro where the panel already offers it)
    URL context (from, intent) is preserved whenever search / category filters
@@ -668,7 +668,7 @@
   /* FluxBridge / FluxLabs Mirror are the first two cards of the ONE unified
      grid: the exact .fl-card anatomy of the free-tool cards beside them,
      differing only by the FREE vs ✓ PRO badge and the action
-     (See Pro → when free; Manage license · Open → when active). */
+     (Open → to the product's own page; Manage license too when active). */
   function productCardHtml(key) {
     var info = FROM_INFO[key];
     var active = FS.isActive(key);
@@ -679,7 +679,7 @@
       actions = '<button type="button" class="btn btn-ghost btn-sm state-manage" data-open-license="' + esc(key) + '" aria-haspopup="dialog">' + esc(tr('common.manageLicense', null, 'Manage license')) + '</button>' +
         '<a class="fl-card-cta fl-card-open" href="' + esc(withContext(info.pageHref)) + '" data-open="' + esc(key) + '">' + esc(tr('common.openArrow', null, 'Open →')) + '</a>';
     } else {
-      actions = '<a class="fl-card-cta" href="' + esc(upgradeHref(key)) + '" data-upgrade="' + esc(key) + '">' + esc(tr('common.seePro', null, 'See Pro →')) + '</a>';
+      actions = '<a class="fl-card-cta fl-card-open" href="' + esc(withContext(info.pageHref)) + '" data-open="' + esc(key) + '">' + esc(tr('common.openArrow', null, 'Open →')) + '</a>';
     }
     return '<article class="fl-card is-product' + (active ? ' is-active' : '') + '" data-app="' + esc(key) + '" data-status="' + status + '">' +
       '<span class="tool-icon" aria-hidden="true">' + (PRODUCT_ICONS[key] || PRODUCT_ICONS.fluxbridge) + '</span>' +
