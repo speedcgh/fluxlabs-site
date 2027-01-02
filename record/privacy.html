@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — GetFluxLabs Record</title>
+  <meta name="description" content="GetFluxLabs Record Privacy Policy: local-first screen capture, no account, no telemetry, captures saved on your PC, limited outbound connections, optional Google Gemini AI and Creem license validation, contact.">
+  <link rel="canonical" href="https://getfluxlabs.com/record/privacy.html">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="bolt" aria-hidden="true">⚡</span>GetFluxLabs Record</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-tools" href="../tools/">Tools</a>
+      <a class="nav-cta" href="index.html#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="legal">
+  <h1>Privacy Policy</h1>
+  <p class="updated">Software: GetFluxLabs Record · Operator: GetFluxLabs ("we", "us") · Effective date: January 1, 2027 · Contact: <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a> · Product page: <a href="https://getfluxlabs.com/record/">https://getfluxlabs.com/record/</a></p>
+
+  <h2>1. Local-First Design — No Account, No Telemetry</h2>
+  <p>GetFluxLabs Record is a screen capture and QA companion for Windows that is built to run on your own PC. This release is <strong>local-only</strong>:</p>
+  <ul>
+    <li>No account or sign-in is required, and we do <strong>not</strong> operate a server that receives your captures, recordings, screenshots, input logs or notes.</li>
+    <li>We do <strong>not</strong> collect usage analytics, behavioural metrics, crash telemetry or advertising identifiers, and the Software contains no third-party analytics SDK.</li>
+    <li>Screen frames, snapshots, WebM recordings, instant replays and their timestamped input logs stay <strong>on your PC</strong>. The Software never uploads them to us.</li>
+  </ul>
+
+  <h2>2. What Is Stored on Your PC</h2>
+  <ul>
+    <li><strong>Captures and input logs</strong>: snapshots, recordings, replays and their click/key logs are written to your Videos folder by default — <code>%USERPROFILE%\Videos\GetFluxLabs Record\timeline_captures</code> — or to the folder you choose with the <code>--timeline-dir</code> option.</li>
+    <li><strong>App settings and state</strong>: stored in the app's data folder under your Windows Roaming AppData folder (<code>%APPDATA%</code>) — <code>settings.json</code> (window, capture, language and AI preferences), <code>replay_quota.json</code> (daily Free instant-replay counter), a cache of the last public configuration file, and <code>license.dat</code> (a Pro licence record, only if you activate a key). A stored licence record is encrypted locally with <strong>Windows DPAPI (<code>CurrentUser</code> scope)</strong> so it is bound to your Windows user profile.</li>
+    <li><strong>Viewer data in your browser</strong>: the built-in viewer at <code>http://127.0.0.1:18420</code> keeps a few entries in your browser's <code>localStorage</code> on your PC — layout and language preferences, recording format and replay length settings, your optional Google Gemini API key and chosen model, and your optional AI chat log. This data remains in your browser profile until you clear the site data for <code>127.0.0.1:18420</code>.</li>
+    <li><strong>Microsoft Store (MSIX) builds</strong>: Windows may keep the app's <code>%APPDATA%</code> files in the package's private per-app data folder for the same Windows user. Your captures remain in your Videos folder outside the package, so they are kept if you later uninstall the app.</li>
+  </ul>
+
+  <h2>3. A Local Server Only</h2>
+  <p>The Software runs a small web server bound to the loopback address <code>127.0.0.1:18420</code> on your own computer. It accepts connections only from your own PC and streams the selected desktop or window to your browser on that PC. It is not a public server and does not relay your screen to anyone else.</p>
+
+  <h2>4. Limited Outbound Connections</h2>
+  <p>The Software contacts the internet only in the following limited cases:</p>
+  <ol>
+    <li><strong>Optional AI chat (Google Gemini) — off by default.</strong> If you open the AI tab, enter your own Google Gemini API key and ask a question, the viewer sends your question, the latest captured frame and related context (such as capture status and the input timeline) directly from your PC to Google's Generative Language API at <code>https://generativelanguage.googleapis.com</code>, using your key. Google processes that request under Google's own terms and privacy policy. Your API key is stored only in your browser's <code>localStorage</code> on your PC; we never receive your key, your questions or your captures.</li>
+    <li><strong>Public configuration files — read-only, no identifiers.</strong> The app downloads static files from <code>https://getfluxlabs.com</code>: <code>config.json</code> (with its Ed25519 signature <code>config.json.sig</code>) for runtime limits and notices, and <code>/config/record-ai.json</code> for the list of AI models offered in the AI tab. These requests carry no account, device serial number, hardware ID or capture content.</li>
+    <li><strong>Pro licence validation — only if you use a Pro key (when Pro is available).</strong> If you enter a Pro licence key, or have an activated licence stored locally, the app validates it with the <strong>Creem License API</strong> (<code>https://api.creem.io</code>) to activate, revalidate or deactivate the key. Creem acts as our Merchant of Record and handles checkout, invoices, taxes and payment data under Creem's privacy policy.</li>
+    <li><strong>Updates — Microsoft Store builds.</strong> When you install GetFluxLabs Record from the Microsoft Store, app updates are delivered by the Microsoft Store: the app does not contact its own update server. (Direct-download builds may check a public version file on <code>getfluxlabs.com</code>; that request contains no personal identifiers.)</li>
+  </ol>
+
+  <h2>5. No Remote Access in This Release</h2>
+  <p>This Microsoft Store release is local-only. Remote-access features (relay sessions, remote browser viewers or Tailscale sharing) are not included, the app connects to no relay server, and it does not expose your screen outside your PC. If a future version adds remote features, this policy will be updated before they are enabled.</p>
+
+  <h2>6. Sponsor Bar and External Links</h2>
+  <p>The Free plan shows a small sponsor bar at the bottom of the viewer. Sponsor slots link to external websites (secure https links only); a link opens in your browser only when you click it, and those websites are governed by their own privacy policies. The sponsor slots are fixed inside the app and do not track you.</p>
+
+  <h2>7. Your Choices and Data Rights</h2>
+  <p>Because we do not collect personal data on backend servers, you control your data directly on your PC:</p>
+  <ul>
+    <li><strong>Captures</strong>: delete any snapshot, recording or replay file in your capture folder at any time.</li>
+    <li><strong>App data</strong>: uninstalling the app and deleting its data folder under <code>%APPDATA%</code> removes your settings, replay counter, cached configuration and DPAPI-encrypted licence record.</li>
+    <li><strong>Browser data</strong>: clear the site data for <code>127.0.0.1:18420</code> in your browser to remove the stored Gemini API key, preferences and AI chat log.</li>
+    <li><strong>Purchase records</strong>: if you purchased a Pro licence through Creem, you can access, export or request deletion of your purchase and billing records through Creem's customer portal or by contacting support.</li>
+  </ul>
+  <p>If you are in the EEA/UK or another region with data-protection laws, you may also contact us at <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a> with any privacy request.</p>
+
+  <h2>8. Children</h2>
+  <p>GetFluxLabs Record is a general-purpose utility for game testers and developers and is not directed to children. We do not knowingly collect personal information from children.</p>
+
+  <h2>9. Changes to This Policy</h2>
+  <p>We may update this Privacy Policy when the Software changes. We will post the updated policy on this page and change the effective date above. Material changes will be announced before they take effect for an installed version that is affected.</p>
+
+  <h2>10. Contact</h2>
+  <p>Privacy questions or data-rights requests? Email <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a> or visit <a href="https://getfluxlabs.com/record/">https://getfluxlabs.com/record/</a> for the product, policy and licence pages.</p>
+
+  <a class="back-link" href="index.html">← Back to GetFluxLabs Record</a>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav class="footer-links" aria-label="Legal">
+      <a href="index.html">Home</a>
+      <a href="eula.html">EULA</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="../tools/">Free Tools</a>
+      <a href="https://getfluxlabs.com/mirror/">GetFluxLabs Mirror</a>
+      <a href="mailto:support@getfluxlabs.com">support@getfluxlabs.com</a>
+    </nav>
+    <p class="compliance-note">© 2026–2027 GetFluxLabs. GetFluxLabs Record is an independent Windows desktop utility. Windows is a registered trademark of Microsoft Corporation. Google and Gemini are trademarks of Google LLC. GetFluxLabs Record is not affiliated with or endorsed by Microsoft or Google.</p>
+  </div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab263b3adc254e0b9e4a69b07c1c20d0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

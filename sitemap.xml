@@ -36,6 +36,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://getfluxlabs.com/record/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://getfluxlabs.com/record/eula.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://getfluxlabs.com/record/privacy.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://getfluxlabs.com/vs-pdanet.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
